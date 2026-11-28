@@ -617,13 +617,50 @@ function genRegion(r){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if((x<2||y<2||x>=W-2||y>=H-2)&&!open[idx(x,y)]){g[idx(x,y)]=GR;obj[idx(x,y)]=null;}}
  const nearPass=(x,y)=>sides.some(sd=>Math.abs(x-sd.px)<6&&Math.abs(y-sd.pz)<6);
  const tw=th.objs.reduce((a,o)=>a+o.w,0),dn=vnoise(W,H,9,R),ho=th.objs.find(o=>o.t==="house");
- if(ho){for(let y=4;y<H-5;y++)for(let x=4;x<W-5;x++){if(R()>th.density*0.18)continue;let ok=true;for(let yy=y;yy<y+2&&ok;yy++)for(let xx=x;xx<x+2;xx++){const i=idx(xx,yy);if(g[i]!==G0||lm[i]||obj[i]||(Math.abs(xx-S.x)<=3&&Math.abs(yy-S.y)<=3)||nearPass(xx,yy)){ok=false;break;}}
+ if(!CLUSTER[r]){if(ho){for(let y=4;y<H-5;y++)for(let x=4;x<W-5;x++){if(R()>th.density*0.18)continue;let ok=true;for(let yy=y;yy<y+2&&ok;yy++)for(let xx=x;xx<x+2;xx++){const i=idx(xx,yy);if(g[i]!==G0||lm[i]||obj[i]||(Math.abs(xx-S.x)<=3&&Math.abs(yy-S.y)<=3)||nearPass(xx,yy)){ok=false;break;}}
   if(!ok)continue;obj[idx(x,y)]={t:"house2",c:ho.c,h:(ho.h[0]+R()*(ho.h[1]-ho.h[0]))*1.25,s:R(),ins:0.04};obj[idx(x+1,y)]=obj[idx(x,y+1)]=obj[idx(x+1,y+1)]={t:"occ"};}}
  for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){const i=idx(x,y);if(g[i]!==G0||lm[i]||obj[i])continue;if(Math.abs(x-S.x)<=3&&Math.abs(y-S.y)<=3)continue;if(nearPass(x,y))continue;
   if(R()>th.density*(0.45+dn[i]*1.1))continue;let k=R()*tw,o=th.objs[0];for(const ob of th.objs){k-=ob.w;if(k<=0){o=ob;break;}}
   obj[i]={t:o.t,c:o.c,h:o.h?(o.h[0]+R()*(o.h[1]-o.h[0]))*1.15:0,s:R(),ins:0.02+R()*0.06};}
+ } else placeClusters(r,g,obj,lm,S,nearPass,R,W,H);
  return{th,g,obj,lm,L:{x:lx,y:ly,F},S,sides};
 }
+// ================= v6: 3D props from Tripo, placed in clusters (regions 0..4) =================
+// fit: "w" = model width in tiles, "h" = model height in world units; f = footprint in tiles
+const PROPM={
+ kerpic:{n:"p/11_kerpic_ev",fit:"w",v:1.95,f:2},firin:{n:"p/12_comlek_firini",fit:"w",v:1.5,f:2},palm:{n:"p/13_palmiye",fit:"h",v:3.3,f:1},
+ kaya:{n:"p/14_col_kayasi",fit:"w",v:1.1,f:1},kemik:{n:"p/15_kemik_yigini",fit:"w",v:1.9,f:2},tuzev:{n:"p/16_tuz_evi",fit:"w",v:1.95,f:2},
+ kristal:{n:"p/17_tuz_kristali",fit:"h",v:1.4,f:1},saz:{n:"p/18_saz_obegi",fit:"h",v:1.5,f:1},kulube:{n:"p/19_kamis_kulube",fit:"w",v:1.9,f:2},
+ kkaya:{n:"p/20_karli_kaya",fit:"w",v:1.1,f:1},ocak:{n:"p/21_demirci_ocagi",fit:"w",v:1.9,f:2},cam:{n:"p/22_cam_agaci",fit:"h",v:3.1,f:1}};
+const PROPS_ON=true;
+const PROPT=["p/06_tapinak_urusa","p/07_tapinak_karakum","p/08_tapinak_tuz","p/09_tapinak_sazlik","p/10_tapinak_hayasa"];
+// per region: building quarters, rock hills, and small groups
+const CLUSTER={
+ 0:{b:"kerpic",bq:[9,5,8],bx:["firin",0.15],g:[["palm",10,[2,4]],["firin",3,[1,1]]]},
+ 1:{r:"kaya",rh:[10,4,7],g:[["kemik",6,[1,2]]]},
+ 2:{b:"tuzev",bq:[6,5,8],g:[["kristal",9,[2,4]]],r:"kristal",rh:[3,3,5]},
+ 3:{b:"kulube",bq:[5,3,5],g:[["saz",16,[3,6]]]},
+ 4:{r:"kkaya",rh:[9,4,7],b:"ocak",bq:[3,1,2],g:[["cam",11,[3,5]]]}};
+function placeClusters(r,g,obj,lm,S,nearPass,R,W,H){const C=CLUSTER[r];if(!C)return;const idx=(x,y)=>y*W+x;
+ const freeT=(x,y)=>x>=4&&y>=4&&x<W-4&&y<H-4&&g[idx(x,y)]===G0&&!lm[idx(x,y)]&&!obj[idx(x,y)]&&!(Math.abs(x-S.x)<=4&&Math.abs(y-S.y)<=4)&&!nearPass(x,y);
+ const freeF=(x,y,f)=>{for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(!freeT(x+a,y+b))return false;return true;};
+ const put=(x,y,k,sc,rot)=>{const P=PROPM[k],f=P.f*(sc>1.6?2:1);if(!freeF(x,y,f))return false;obj[idx(x,y)]={t:"m",k,sc,rot,f};for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(a||b)obj[idx(x+a,y+b)]={t:"occ"};return true;};
+ const centers=[],farFrom=(x,y,d)=>centers.every(c=>Math.hypot(c[0]-x,c[1]-y)>=d);
+ const pick=(d)=>{for(let t=0;t<400;t++){const x=5+Math.floor(R()*(W-10)),y=5+Math.floor(R()*(H-10));if(freeT(x,y)&&farFrom(x,y,d)){centers.push([x,y]);return[x,y];}}return null;};
+ const rot4=()=>Math.floor(R()*4)*Math.PI/2;
+ // building quarters: houses side by side in rows, no gaps between them
+ if(C.b){const[n,a,b]=C.bq;for(let q=0;q<n;q++){const c=pick(11);if(!c)break;const want=a+Math.floor(R()*(b-a+1)),cols=2+Math.floor(R()*2);let done=0;
+   for(let i=0;i<want*3&&done<want;i++){const col=done%cols,row=Math.floor(done/cols),x=c[0]+col*2-(cols-1),y=c[1]+row*2-1;
+    let k=C.b;if(C.bx&&R()<C.bx[1])k=C.bx[0];if(put(x,y,k,1,rot4()))done++;else{done++;}}}}
+ // rock hills: big and small rocks pushed together, the biggest in the middle
+ if(C.r){const[n,a,b]=C.rh;for(let q=0;q<n;q++){const c=pick(9);if(!c)break;const cnt=a+Math.floor(R()*(b-a+1));let done=0;
+   put(c[0],c[1],C.r,2.2+R()*0.9,R()*6.283);
+   for(let i=0;i<cnt*4&&i<40;i++){const ang=R()*6.283,rad=1.2+R()*1.6,x=Math.round(c[0]+Math.cos(ang)*rad),y=Math.round(c[1]+Math.sin(ang)*rad);if(put(x,y,C.r,R()<0.35?1.7+R()*0.4:0.8+R()*0.5,R()*6.283)){done++;if(done>=cnt)break;}}}}
+ // small groups (trees, reeds, crystals, bones) at the edges of quarters and hills, and on their own
+ for(const[k,n,[a,b]]of C.g||[]){for(let q=0;q<n;q++){let c=null;
+   if(centers.length&&R()<0.55){const base=centers[Math.floor(R()*centers.length)],ang=R()*6.283,d=4+R()*3;const x=Math.round(base[0]+Math.cos(ang)*d),y=Math.round(base[1]+Math.sin(ang)*d);if(freeT(x,y))c=[x,y];}
+   if(!c)c=pick(5);if(!c)continue;const cnt=a+Math.floor(R()*(b-a+1));let done=0;
+   for(let i=0;i<cnt*5&&done<cnt;i++){const x=c[0]+Math.round((R()-0.5)*3),y=c[1]+Math.round((R()-0.5)*3);if(put(x,y,k,0.8+R()*0.45,R()*6.283))done++;}}}}
 function genWorld(){
  const g=new Uint8Array(WS*WS),obj=new Array(WS*WS).fill(null),lm=new Uint8Array(WS*WS),reg=new Uint8Array(WS*WS),regions=[],passes=[];
  for(let r=0;r<9;r++){const L=genRegion(r),[cx,cz]=cellOf(r),ox=cx*N,oz=cz*N;
@@ -805,13 +842,13 @@ function buildChunk(ci,cj){
      for(let s=0;s<bl;s++){const a=rr()*6.283,lean=0.04+rr()*0.1,w=0.018,dx=Math.cos(a),dz=Math.sin(a),px=-dz*w,pz=dx*w,h=hh*(0.6+rr()*0.5);
       mb.triN([cx+px,0,cz+pz],[cx-px,0,cz-pz],[cx+dx*lean,h,cz+dz*lean],[dx*0.3,1,dz*0.3],[dx*0.3,1,dz*0.3],[dx*0.5,1,dz*0.5],mulc(cc,0.85+s%3*0.08),0);}}}
    if(rr()<pPeb){const n=1+(rr()*3|0);mb.smooth=true;for(let q=0;q<n;q++){const r0=0.035+rr()*0.07;mb.sph(i+0.1+rr()*0.8,0,j+0.1+rr()*0.8,r0*(1+rr()*0.5),r0*0.6,r0*(1+rr()*0.4),mulc(pebC,0.85+rr()*0.3),4,7);}mb.smooth=false;}}
-  const o=MAP.obj[k];if(o){MAP.th=th;buildObj(mb,o,i,j);}
+  const o=MAP.obj[k];if(o&&o.t!=="m"&&!(o.t==="altar"&&PROPS_ON)){MAP.th=th;buildObj(mb,o,i,j);}
  }
  const inside=x0c+CH>0&&z0c+CH>0&&x0c<W&&z0c<H;
  if(inside){
   // clouds over undiscovered regions
   for(let j=z0c;j<z0c+CH;j+=4)for(let i=x0c;i<x0c+CH;i+=4){sq(f,i,j,4,2.4,WHITE,7);sq(f,i,j,4,5.2,WHITE,7);}
-  for(const R of LMC[ci+","+cj]||[]){MAP.th=R.th;MAP.L=R.L;buildLandmark(mb);}
+  for(const R of LMC[ci+","+cj]||[]){if(PROPT[R.r])continue;MAP.th=R.th;MAP.L=R.L;buildLandmark(mb);}
   if(SHR&&Math.floor(SHR.x/CH)===ci&&Math.floor(SHR.z/CH)===cj)buildShrine(mb,SHR.x,SHR.z);
   for(const p of PASSC[ci+","+cj]||[]){const horiz=p.dir==="E"||p.dir==="W";for(const s of[-1,1])for(const e of[-1,1]){const x=horiz?p.x+e*2.6:p.x+s*(PASSW+1.2),z=horiz?p.z+s*(PASSW+1.2):p.z+e*2.6;
     mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076"),hex("#6e665e"),hex("#5e574f"),2);mb.cyl(x,1.5,z,0.2,0.24,0.14,8,hex("#4a2f18"));mb.sph(x,1.7,z,0.12,0.18,0.12,hex("#ff9a30"),3,6,1);}}
@@ -1905,7 +1942,7 @@ function drawOverlay(){oc.setTransform(dpr,0,0,dpr,0,0);oc.clearRect(0,0,W,H);if
 // ================= render =================
 const vigEl=document.getElementById("vig"),hpBar=document.querySelector("#hp i"),hpEl=document.getElementById("hp"),hpnEl=document.getElementById("hpn"),gateEl=document.getElementById("gate");
 function visibleChunks(R){const o=[];for(const c of WORLD.chunks.values())if(Math.hypot(c.cx-cam.x,c.cz-(cam.z-3))<R+CH*0.75)o.push(c);return o;}
-function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26),visF=visibleChunks(40);
+function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();propsSubmit();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26),visF=visibleChunks(40);
  if(shadowOK&&SETS.q>0){CUR=DEPTH;gl.useProgram(DEPTH.p);gl.bindFramebuffer(gl.FRAMEBUFFER,smFB);gl.viewport(0,0,SMS,SMS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(DEPTH.u.uLVP,false,LVP);for(const c of vis)draw(c.mesh,null);for(const [m,mx] of chars)draw(m,mx);for(const [m,mx] of ens)draw(m,mx);for(const g of GATEP)draw(g[0],g[1]);SK.drawDepth();gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
  CUR=MAIN;gl.useProgram(MAIN.p);gl.viewport(0,0,glc.width,glc.height);const sky=ENV.sky;gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -2642,7 +2679,7 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
   if(joints.length>MAXJ){const isJ=new Map(joints.map((n,k)=>[n,k]));const drop=n=>/(Thumb|Index|Middle|Ring|Pinky)\d|_End|HeadTop/.test(nodes[n].name);
    jk=[];joints.forEach((n,k)=>{if(!drop(n))jk.push(k);});jk=jk.slice(0,MAXJ);const pos=new Map(jk.map((k,i)=>[k,i]));
    jmap=joints.map((n,k)=>{let c=n;while(c>=0){const kk=isJ.get(c);if(kk!==undefined&&pos.has(kk))return pos.get(kk);c=par[c];}return 0;});}
-  const prims=[];let minY=1e9,maxY=-1e9,minX=1e9,maxX=-1e9;
+  const prims=[];let minY=1e9,maxY=-1e9,minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
   const texCache={};
   for(let ni=0;ni<nodes.length;ni++){const n=nodes[ni];if(n.mesh===undefined)continue;
    for(const pr of j.meshes[n.mesh].primitives){const A=pr.attributes;const P=acc(g,A.POSITION),N=A.NORMAL!==undefined?acc(g,A.NORMAL):new Float32Array(P.length),U=A.TEXCOORD_0!==undefined?acc(g,A.TEXCOORD_0):new Float32Array(P.length/3*2);
@@ -2650,7 +2687,7 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
     const skinned=!!(J&&W&&n.skin!==undefined);const st=skinned?16:8;const d=new Float32Array(nv*st);
     for(let v=0;v<nv;v++){const o=v*st;d[o]=P[v*3];d[o+1]=P[v*3+1];d[o+2]=P[v*3+2];d[o+3]=N[v*3];d[o+4]=N[v*3+1];d[o+5]=N[v*3+2];d[o+6]=U[v*2];d[o+7]=U[v*2+1];
      if(skinned){let ws=W[v*4]+W[v*4+1]+W[v*4+2]+W[v*4+3]||1;for(let k=0;k<4;k++){d[o+8+k]=jmap[J[v*4+k]]||0;d[o+12+k]=W[v*4+k]/ws;}}
-     minY=Math.min(minY,P[v*3+1]);maxY=Math.max(maxY,P[v*3+1]);minX=Math.min(minX,P[v*3]);maxX=Math.max(maxX,P[v*3]);}
+     minY=Math.min(minY,P[v*3+1]);maxY=Math.max(maxY,P[v*3+1]);minX=Math.min(minX,P[v*3]);maxX=Math.max(maxX,P[v*3]);minZ=Math.min(minZ,P[v*3+2]);maxZ=Math.max(maxZ,P[v*3+2]);}
     const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
     let ib=null,ic=0,it=gl.UNSIGNED_SHORT;if(pr.indices!==undefined){let I=acc(g,pr.indices);if(I instanceof Uint32Array){if(nv<65536)I=Uint16Array.from(I);else if(ext32)it=gl.UNSIGNED_INT;else continue;}
      ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);ic=I.length;}
@@ -2663,7 +2700,7 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
    for(const c of a.channels){const s=a.samplers[c.sampler];const tm=acc(g,s.input),val=acc(g,s.output);dur=Math.max(dur,tm[tm.length-1]);ch.push({n:c.target.node,p:c.target.path,tm,val,step:s.interpolation==="STEP"});}
    anims[a.name]={ch,dur};}
   // white texture for untextured primitives
-  return{nodes,par,order,joints,ibm,jk,prims,anims,h:maxY-minY,minY,w:maxX-minX};}
+  return{nodes,par,order,joints,ibm,jk,prims,anims,h:maxY-minY,minY,w:maxX-minX,d:maxZ-minZ,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2};}
  let WHITE=null;function white(){if(WHITE)return WHITE;WHITE=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,WHITE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([230,220,205,255]));gl.bindTexture(gl.TEXTURE_2D,null);return WHITE;}
 
  // ---------- registry & loading ----------
@@ -3187,9 +3224,22 @@ function goldEst(e){const r=Math.min(4,Math.max(0,e.r|0));if(e.boss)return GOLD_
 function drawGoldTag(x,y,g){const t=fmtN(g);oc.font="800 11px system-ui";const tw=oc.measureText(t).width,w=tw+20;
  oc.fillStyle="rgba(0,0,0,.55)";oc.beginPath();oc.roundRect?oc.roundRect(x-w/2,y-8,w,15,7):oc.rect(x-w/2,y-8,w,15);oc.fill();
  if(GTAG.complete)oc.drawImage(GTAG,x-w/2+2,y-6,12,12);oc.fillStyle="#ffd35a";oc.textAlign="left";oc.textBaseline="middle";oc.fillText(t,x-w/2+16,y);oc.textAlign="center";}
+// ================= v6: draw the 3D props, temples and the altar =================
+var PROPS=[];
+function propsInit(){PROPS=[];if(!MAP)return;const W=MAP.W;
+ for(let k=0;k<MAP.obj.length;k++){const o=MAP.obj[k];if(!o||o.t!=="m")continue;const P=PROPM[o.k],x=k%W,z=(k/W)|0,f=o.f;
+  PROPS.push({n:P.n,x:x+f/2,z:z+f/2,rot:o.rot,fit:P.fit,v:P.v*o.sc,R:f*0.9+1});}
+ for(const Rg of MAP.regions){const n=PROPT[Rg.r];if(!n)continue;const F=Rg.L.F;PROPS.push({n,x:Rg.L.x+F/2,z:Rg.L.y+F/2,rot:0,fit:"w",v:F*1.02,R:F,big:1});}
+ if(SHR)PROPS.push({n:"p/01_sunak",x:SHR.x,z:SHR.z-0.55,rot:0,fit:"w",v:3.6,R:3,big:1});}
+function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0;
+ return M4.chain(M4.T(p.x,gy-m.minY*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.T(-m.cx,0,-m.cz));}
+function propsSubmit(){if(!PROPS.length&&MAP)propsInit();
+ for(const p of PROPS){const dz=p.z-(cam.z-3),dx=p.x-cam.x;if(dx*dx+dz*dz>(26+p.R)*(26+p.R))continue;
+  const q=toScreen([p.x,0.5,p.z]),mg=120+p.R*40;if(q[2]<0||q[0]<-mg||q[0]>W+mg||q[1]<-mg*1.4||q[1]>H+mg)continue;
+  const m=SK.want(p.n);if(!m)continue;if(!p.M||p.m!==m){p.m=m;p.M=propM(p,m);}SK.submitStatic(m,p.M,null);}}
 // boss bar sits just under the top HUD so it never covers the quest box
 setInterval(()=>{const b=topEl.getBoundingClientRect().bottom;bossEl.style.top=Math.round(b+10)+"px";},300);
-window.__dbg={get E(){return ENEMIES;},P,get MAP(){return MAP;},get CURR(){return CURR;}};
+window.__dbg={get E(){return ENEMIES;},get PR(){return PROPS;},P,get MAP(){return MAP;},get CURR(){return CURR;}};
 }
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
