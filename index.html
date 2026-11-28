@@ -434,7 +434,7 @@ float regAt(vec2 c){return c.y==1.0?3.0+(2.0-c.x):c.y*3.0+c.x;}
 void regionBlend(vec2 p,out float rA,out float rB,out float w){vec2 c=clamp(floor(p/54.0),0.0,2.0);vec2 l=p-c*54.0;rA=regAt(c);rB=rA;w=0.0;
  float d=1e9;vec2 nc=c;if(c.x>0.0&&l.x<d){d=l.x;nc=c-vec2(1.0,0.0);}if(c.x<2.0&&54.0-l.x<d){d=54.0-l.x;nc=c+vec2(1.0,0.0);}
  if(c.y>0.0&&l.y<d){d=l.y;nc=c-vec2(0.0,1.0);}if(c.y<2.0&&54.0-l.y<d){d=54.0-l.y;nc=c+vec2(0.0,1.0);}
- if(d<10.0){rB=regAt(nc);w=0.5*(1.0-d/10.0);}}
+ if(d<3.0){rB=regAt(nc);w=0.5*(1.0-d/3.0);}}
 float kindOf(float r){return floor(rp(r,0.0).a*255.0/25.0+0.5);}
 float unpack(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -636,7 +636,7 @@ function blocked(x,y){if(x<0||y<0||x>=MAP.W||y>=MAP.H)return true;const i=y*MAP.
 // smooth region blend (same rule as the shader): nearest cell border within 10 tiles blends up to 50%
 function regionBlend(x,z){const cx=Math.max(0,Math.min(2,Math.floor(x/N))),cz=Math.max(0,Math.min(2,Math.floor(z/N))),lx=x-cx*N,lz=z-cz*N;
  let d=1e9,nc=null;if(cx>0&&lx<d){d=lx;nc=[cx-1,cz];}if(cx<2&&N-lx<d){d=N-lx;nc=[cx+1,cz];}if(cz>0&&lz<d){d=lz;nc=[cx,cz-1];}if(cz<2&&N-lz<d){d=N-lz;nc=[cx,cz+1];}
- const a=regionAtCell(cx,cz);if(d<10&&nc)return{a,b:regionAtCell(nc[0],nc[1]),w:0.5*(1-d/10)};return{a,b:a,w:0};}
+ const a=regionAtCell(cx,cz);if(d<3&&nc)return{a,b:regionAtCell(nc[0],nc[1]),w:0.5*(1-d/3)};return{a,b:a,w:0};}
 
 // ================= world: built in 16x16 chunks for culling =================
 const CH=16;
