@@ -3234,7 +3234,10 @@ function propsInit(){PROPS=[];if(!MAP)return;const W=MAP.W;
   PROPS.push({n:P.n,x:x+f/2,z:z+f/2,rot:o.rot,fit:P.fit,v:P.v*o.sc,R:f*0.9+1});}
  for(const Rg of MAP.regions){const n=PROPT[Rg.r];if(!n)continue;const F=Rg.L.F;PROPS.push({n,x:Rg.L.x+F/2,z:Rg.L.y+F/2,rot:PROPT_ROT[Rg.r]||0,fit:"w",v:F*1.02,R:F,big:1});}
  if(SHR)PROPS.push({n:"p/01_sunak",x:SHR.x,z:SHR.z-0.95,rot:0,fit:"w",v:3.6,R:3,big:1});}
-function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0;
+// some Tripo models came out slightly leaning; measured lean (degrees, sideways x / forward z) and the new lowest point after straightening
+const PROP_TILT={"p/11_kerpic_ev":[3.1,-2.7,0.0206],"p/09_tapinak_sazlik":[1.9,-1.6,0.0046]};
+function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0,tl=PROP_TILT[p.n],D=Math.PI/180;
+ if(tl)return M4.chain(M4.T(p.x,gy-tl[2]*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.Rx(-tl[1]*D),M4.Rz(tl[0]*D),M4.T(-m.cx,-m.minY,-m.cz));
  return M4.chain(M4.T(p.x,gy-m.minY*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.T(-m.cx,0,-m.cz));}
 function propsSubmit(){if(!PROPS.length&&MAP)propsInit();
  for(const p of PROPS){const dz=p.z-(cam.z-3),dx=p.x-cam.x;if(dx*dx+dz*dz>(26+p.R)*(26+p.R))continue;
