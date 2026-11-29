@@ -628,12 +628,13 @@ function genRegion(r){
 // ================= v6: 3D props from Tripo, placed in clusters (regions 0..4) =================
 // fit: "w" = model width in tiles, "h" = model height in world units; f = footprint in tiles
 const PROPM={
- kerpic:{n:"p/11_kerpic_ev",fit:"w",v:1.95,f:2},firin:{n:"p/12_comlek_firini",fit:"w",v:1.5,f:2},palm:{n:"p/13_palmiye",fit:"h",v:3.3,f:1},
- kaya:{n:"p/14_col_kayasi",fit:"w",v:1.1,f:1},kemik:{n:"p/15_kemik_yigini",fit:"w",v:1.9,f:2},tuzev:{n:"p/16_tuz_evi",fit:"w",v:1.95,f:2},
- kristal:{n:"p/17_tuz_kristali",fit:"h",v:1.4,f:1},saz:{n:"p/18_saz_obegi",fit:"h",v:1.5,f:1},kulube:{n:"p/19_kamis_kulube",fit:"w",v:1.9,f:2},
- kkaya:{n:"p/20_karli_kaya",fit:"w",v:1.1,f:1},ocak:{n:"p/21_demirci_ocagi",fit:"w",v:1.9,f:2},cam:{n:"p/22_cam_agaci",fit:"h",v:3.1,f:1}};
+ kerpic:{n:"p/11_kerpic_ev",fit:"w",v:2.75,f:2,bld:1},firin:{n:"p/12_comlek_firini",fit:"w",v:2.0,f:2,bld:1},palm:{n:"p/13_palmiye",fit:"h",v:3.3,f:1},
+ kaya:{n:"p/14_col_kayasi",fit:"w",v:1.1,f:1},kemik:{n:"p/15_kemik_yigini",fit:"w",v:1.9,f:2},tuzev:{n:"p/16_tuz_evi",fit:"w",v:2.75,f:2,bld:1},
+ kristal:{n:"p/17_tuz_kristali",fit:"h",v:1.4,f:1},saz:{n:"p/18_saz_obegi",fit:"h",v:1.5,f:1},kulube:{n:"p/19_kamis_kulube",fit:"w",v:2.75,f:2,bld:1},
+ kkaya:{n:"p/20_karli_kaya",fit:"w",v:1.1,f:1},ocak:{n:"p/21_demirci_ocagi",fit:"w",v:2.75,f:2,bld:1},cam:{n:"p/22_cam_agaci",fit:"h",v:3.1,f:1}};
 const PROPS_ON=true;
 const PROPT=["p/06_tapinak_urusa","p/07_tapinak_karakum","p/08_tapinak_tuz","p/09_tapinak_sazlik","p/10_tapinak_hayasa"];
+const PROPT_ROT=[0,0,0,Math.PI/2,Math.PI/2]; // turn each temple so its door faces the camera
 // per region: building quarters, rock hills, and small groups
 const CLUSTER={
  0:{b:"kerpic",bq:[9,5,8],bx:["firin",0.15],g:[["palm",10,[2,4]],["firin",3,[1,1]]]},
@@ -644,14 +645,15 @@ const CLUSTER={
 function placeClusters(r,g,obj,lm,S,nearPass,R,W,H){const C=CLUSTER[r];if(!C)return;const idx=(x,y)=>y*W+x;
  const freeT=(x,y)=>x>=4&&y>=4&&x<W-4&&y<H-4&&g[idx(x,y)]===G0&&!lm[idx(x,y)]&&!obj[idx(x,y)]&&!(Math.abs(x-S.x)<=4&&Math.abs(y-S.y)<=4)&&!nearPass(x,y);
  const freeF=(x,y,f)=>{for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(!freeT(x+a,y+b))return false;return true;};
- const put=(x,y,k,sc,rot)=>{const P=PROPM[k],f=P.f*(sc>1.6?2:1);if(!freeF(x,y,f))return false;obj[idx(x,y)]={t:"m",k,sc,rot,f};for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(a||b)obj[idx(x+a,y+b)]={t:"occ"};return true;};
+ const put=(x,y,k,sc,rot,ff)=>{const P=PROPM[k],f=ff||P.f*(sc>1.6?2:1);if(!freeF(x,y,f))return false;obj[idx(x,y)]={t:"m",k,sc,rot,f};for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(a||b)obj[idx(x+a,y+b)]={t:"occ"};return true;};
  const centers=[],farFrom=(x,y,d)=>centers.every(c=>Math.hypot(c[0]-x,c[1]-y)>=d);
  const pick=(d)=>{for(let t=0;t<400;t++){const x=5+Math.floor(R()*(W-10)),y=5+Math.floor(R()*(H-10));if(freeT(x,y)&&farFrom(x,y,d)){centers.push([x,y]);return[x,y];}}return null;};
  const rot4=()=>Math.floor(R()*4)*Math.PI/2;
  // building quarters: houses side by side in rows, no gaps between them
- if(C.b){const[n,a,b]=C.bq;for(let q=0;q<n;q++){const c=pick(11);if(!c)break;const want=a+Math.floor(R()*(b-a+1)),cols=2+Math.floor(R()*2);let done=0;
-   for(let i=0;i<want*3&&done<want;i++){const col=done%cols,row=Math.floor(done/cols),x=c[0]+col*2-(cols-1),y=c[1]+row*2-1;
-    let k=C.b;if(C.bx&&R()<C.bx[1])k=C.bx[0];if(put(x,y,k,1,rot4()))done++;else{done++;}}}}
+ if(C.b){const[n,a,b]=C.bq;for(let q=0;q<n;q++){const c=pick(14);if(!c)break;const want=a+Math.floor(R()*(b-a+1)),cols=2+Math.floor(R()*2);let done=0;
+   // neat rows of 3x3-tile lots, every house facing the camera; a blocked lot is skipped, the row keeps its line
+   for(let i=0;i<want+cols&&done<want;i++){const col=i%cols,row=Math.floor(i/cols),x=c[0]+col*3-Math.floor(cols*1.5),y=c[1]+row*3-2;
+    let k=C.b;if(C.bx&&R()<C.bx[1])k=C.bx[0];if(put(x,y,k,1,0,3))done++;}}}
  // rock hills: big and small rocks pushed together, the biggest in the middle
  if(C.r){const[n,a,b]=C.rh;for(let q=0;q<n;q++){const c=pick(9);if(!c)break;const cnt=a+Math.floor(R()*(b-a+1));let done=0;
    put(c[0],c[1],C.r,2.2+R()*0.9,R()*6.283);
@@ -660,7 +662,8 @@ function placeClusters(r,g,obj,lm,S,nearPass,R,W,H){const C=CLUSTER[r];if(!C)ret
  for(const[k,n,[a,b]]of C.g||[]){for(let q=0;q<n;q++){let c=null;
    if(centers.length&&R()<0.55){const base=centers[Math.floor(R()*centers.length)],ang=R()*6.283,d=4+R()*3;const x=Math.round(base[0]+Math.cos(ang)*d),y=Math.round(base[1]+Math.sin(ang)*d);if(freeT(x,y))c=[x,y];}
    if(!c)c=pick(5);if(!c)continue;const cnt=a+Math.floor(R()*(b-a+1));let done=0;
-   for(let i=0;i<cnt*5&&done<cnt;i++){const x=c[0]+Math.round((R()-0.5)*3),y=c[1]+Math.round((R()-0.5)*3);if(put(x,y,k,0.8+R()*0.45,R()*6.283))done++;}}}}
+   const tree=k==="palm"||k==="cam",sp=tree?4:3,mind=tree?2:0,mine=[];
+   for(let i=0;i<cnt*6&&done<cnt;i++){const x=c[0]+Math.round((R()-0.5)*sp),y=c[1]+Math.round((R()-0.5)*sp);if(mind&&mine.some(m=>Math.hypot(m[0]-x,m[1]-y)<mind))continue;if(put(x,y,k,0.85+R()*0.3,R()*6.283)){done++;mine.push([x,y]);}}}}}
 function genWorld(){
  const g=new Uint8Array(WS*WS),obj=new Array(WS*WS).fill(null),lm=new Uint8Array(WS*WS),reg=new Uint8Array(WS*WS),regions=[],passes=[];
  for(let r=0;r<9;r++){const L=genRegion(r),[cx,cz]=cellOf(r),ox=cx*N,oz=cz*N;
@@ -813,7 +816,7 @@ function waterH(x,z){const x2=x+Math.sin(z*1.7+Math.sin(x*0.9)*1.3)*0.22,z2=z+Ma
 function outH(x,z){const d=Math.max(-x,x-MAP.W,-z,z-MAP.H);if(d<=0)return 0;return 3.4*sst(0,13,d)+(Math.sin(x*0.37+Math.sin(z*0.21)*2)+Math.sin(z*0.29+x*0.13))*0.35*sst(0,6,d);}
 function ridgeH(x,z){const r=bilin(rhAt,x,z);return r*(0.85+0.15*Math.sin(x*1.3+z*0.7)*Math.sin(z*1.1-x*0.4));}
 function terrainH(x,z){return waterH(x,z)+ridgeH(x,z)+outH(x,z);}
-function groundY(x,z){let y=Math.max(0,ridgeH(x,z));if(SHR&&Math.abs(x-SHR.x)<1.72&&Math.abs(z-SHR.z)<1.72)y=Math.max(y,0.15);return y;}
+function groundY(x,z){let y=Math.max(0,ridgeH(x,z));if(!PROPS_ON&&SHR&&Math.abs(x-SHR.x)<1.72&&Math.abs(z-SHR.z)<1.72)y=Math.max(y,0.15);return y;}
 function buildChunk(ci,cj){
  const W=MAP.W,H=MAP.H,mb=new MB(),f=new MB(),x0c=ci*CH,z0c=cj*CH;
  const WY=-0.12,DEEP=-0.42,CHD=-6.5,UP=[0,1,0],WHITE=[1,1,1];
@@ -849,7 +852,7 @@ function buildChunk(ci,cj){
   // clouds over undiscovered regions
   for(let j=z0c;j<z0c+CH;j+=4)for(let i=x0c;i<x0c+CH;i+=4){sq(f,i,j,4,2.4,WHITE,7);sq(f,i,j,4,5.2,WHITE,7);}
   for(const R of LMC[ci+","+cj]||[]){if(PROPT[R.r])continue;MAP.th=R.th;MAP.L=R.L;buildLandmark(mb);}
-  if(SHR&&Math.floor(SHR.x/CH)===ci&&Math.floor(SHR.z/CH)===cj)buildShrine(mb,SHR.x,SHR.z);
+  if(!PROPS_ON&&SHR&&Math.floor(SHR.x/CH)===ci&&Math.floor(SHR.z/CH)===cj)buildShrine(mb,SHR.x,SHR.z);
   for(const p of PASSC[ci+","+cj]||[]){const horiz=p.dir==="E"||p.dir==="W";for(const s of[-1,1])for(const e of[-1,1]){const x=horiz?p.x+e*2.6:p.x+s*(PASSW+1.2),z=horiz?p.z+s*(PASSW+1.2):p.z+e*2.6;
     mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076"),hex("#6e665e"),hex("#5e574f"),2);mb.cyl(x,1.5,z,0.2,0.24,0.14,8,hex("#4a2f18"));mb.sph(x,1.7,z,0.12,0.18,0.12,hex("#ff9a30"),3,6,1);}}
  }
@@ -2581,7 +2584,7 @@ function clearPlaza(cx,cz,R){const W=MAP.W,at=(x,z)=>z*W+x;
   else if(o.t!=="occ"&&Math.hypot(x-cx,z-cz)<=R+0.5)MAP.obj[at(x,z)]=null;}
  for(let z=cz-R;z<=cz+R;z++)for(let x=cx-R;x<=cx+R;x++){if(Math.hypot(x-cx,z-cz)>R+0.3)continue;const k=at(x,z);if(MAP.g[k]===G0||MAP.g[k]===GW)MAP.g[k]=GP;
   if(MAP.obj[k]&&MAP.obj[k].t==="occ")MAP.obj[k]=null;}}
-function initWorld(){const t0=performance.now();MAP=genWorld();{const S=MAP.regions[0].S;clearPlaza(S.x,S.y,5);SHR={x:S.x+0.5,z:S.y+0.5};MAP.obj[S.y*MAP.W+S.x]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x-1]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x+1]={t:"altar"};}WORLD=prepWorld();uploadGD();buildMinimap();
+function initWorld(){const t0=performance.now();MAP=genWorld();{const S=MAP.regions[0].S;clearPlaza(S.x,S.y,5);SHR={x:S.x+0.5,z:S.y+0.5};MAP.obj[S.y*MAP.W+S.x]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x-1]={t:"altar"};MAP.obj[(S.y-1)*MAP.W+S.x+1]={t:"altar"};for(const dx of[-1,0,1])MAP.obj[(S.y-2)*MAP.W+S.x+dx]={t:"altar"};}WORLD=prepWorld();uploadGD();buildMinimap();
  let st={};try{st=JSON.parse(localStorage.getItem("stc3d_world1")||"{}");}catch(e){}
  if(Array.isArray(st.d))st.d.forEach((v,i)=>{DISC[i]=!!v;COV[i]=v?0:1;});
  P.x=SHR.x;P.z=SHR.z+1.9;spawnEnemies();setupSpecials();
@@ -3229,8 +3232,8 @@ var PROPS=[];
 function propsInit(){PROPS=[];if(!MAP)return;const W=MAP.W;
  for(let k=0;k<MAP.obj.length;k++){const o=MAP.obj[k];if(!o||o.t!=="m")continue;const P=PROPM[o.k],x=k%W,z=(k/W)|0,f=o.f;
   PROPS.push({n:P.n,x:x+f/2,z:z+f/2,rot:o.rot,fit:P.fit,v:P.v*o.sc,R:f*0.9+1});}
- for(const Rg of MAP.regions){const n=PROPT[Rg.r];if(!n)continue;const F=Rg.L.F;PROPS.push({n,x:Rg.L.x+F/2,z:Rg.L.y+F/2,rot:0,fit:"w",v:F*1.02,R:F,big:1});}
- if(SHR)PROPS.push({n:"p/01_sunak",x:SHR.x,z:SHR.z-0.55,rot:0,fit:"w",v:3.6,R:3,big:1});}
+ for(const Rg of MAP.regions){const n=PROPT[Rg.r];if(!n)continue;const F=Rg.L.F;PROPS.push({n,x:Rg.L.x+F/2,z:Rg.L.y+F/2,rot:PROPT_ROT[Rg.r]||0,fit:"w",v:F*1.02,R:F,big:1});}
+ if(SHR)PROPS.push({n:"p/01_sunak",x:SHR.x,z:SHR.z-0.95,rot:0,fit:"w",v:3.6,R:3,big:1});}
 function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0;
  return M4.chain(M4.T(p.x,gy-m.minY*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.T(-m.cx,0,-m.cz));}
 function propsSubmit(){if(!PROPS.length&&MAP)propsInit();
