@@ -2475,7 +2475,7 @@ const bossEl=document.createElement("div");bossEl.id="bossbar";bossEl.innerHTML=
 function updBossBar(){let b=null;for(const e of ENEMIES)if((e.boss||e.tg)&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<16)b=e;
  if(!b||invOpen){bossEl.style.opacity=0;return;}bossEl.style.opacity=1;bossEl.querySelector("b").textContent=b.tg?TABLETS[TAB_OF[b.r]].n+" Tableti Bekçisi":THEMES[b.r].name+" Muhafızı";bossEl.querySelector("i").style.width=(b.hp/b.hpMax*100)+"%";}
 function drawSpecials(){const tt=performance.now()/1000;for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);if(s[2]<0)continue;
-  const[,ppm]=ppmAt(e.x,0.05,e.z);const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);oc.save();oc.translate(s[0],s[1]);oc.scale(1,0.5);oc.globalCompositeOperation="lighter";
+  const[,ppm]=ppmAt(e.x,0.05,e.z);const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0)continue;oc.save();oc.translate(s[0],s[1]);oc.scale(1,0.5);oc.globalCompositeOperation="lighter";
   const c=e.boss?"255,80,50":e.tg?"200,120,255":"255,200,80";oc.strokeStyle=`rgba(${c},${0.55+0.3*Math.sin(tt*4)})`;oc.lineWidth=3;oc.beginPath();oc.arc(0,0,R,0,7);oc.stroke();
   const g=oc.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(${c},.25)`);g.addColorStop(1,`rgba(${c},0)`);oc.fillStyle=g;oc.beginPath();oc.arc(0,0,R,0,7);oc.fill();
   if(e.boss||e.tg){const k=(tt*0.7)%1,R2=R*(1+k*0.9);oc.strokeStyle=`rgba(${c},${0.6*(1-k)})`;oc.lineWidth=4*(1-k)+1;oc.beginPath();oc.arc(0,0,R2,0,7);oc.stroke();
@@ -2848,7 +2848,7 @@ function m3Preload(){SK.want("arin");if(typeof EQ!=="undefined"&&WEAP)SK.want("w
 let last=performance.now(),dtLast=0.016,fa=0,fn=0,stt=0;
 setTimeout(()=>{initWorld();last=performance.now();requestAnimationFrame(loop);},30);
 let slowN=0,fastN=0,needResize=false;
-function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));last=t;dtLast=dt;const gs=1;HITSTOP=Math.max(0,HITSTOP-dt);if(!chestOpen&&!invOpen&&!modalOpen&&!window.__uip)update(dt*gs);SHAKE*=Math.exp(-dt*11);VIGN*=Math.exp(-dt*3.2);vigEl.style.opacity=VIGN.toFixed(3);if(!window.__uip)render(t);fa+=dt;fn++;stt+=dt;
+function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));last=t;dtLast=dt;const gs=1;HITSTOP=Math.max(0,HITSTOP-dt);if(!chestOpen&&!invOpen&&!modalOpen&&!window.__uip){try{update(dt*gs);}catch(err){console.warn(err);}}SHAKE*=Math.exp(-dt*11);VIGN*=Math.exp(-dt*3.2);vigEl.style.opacity=VIGN.toFixed(3);if(!window.__uip){try{render(t);}catch(err){console.warn(err);}}fa+=dt;fn++;stt+=dt;
  if(stt>0.5){const fps=fn/fa;statsEl.textContent=SETS.fps?Math.round(fps)+" FPS":"";fa=0;fn=0;stt=0;
   slowN=fps<40?slowN+1:0;fastN=fps>57?fastN+1:0;if(false){dprScale=Math.max(0.55,dprScale-0.1);needResize=true;slowN=0;}else if(fastN>=6&&dprScale<1){dprScale=Math.min(1,dprScale+0.05);needResize=true;fastN=0;}}requestAnimationFrame(loop);}
 // ================= v3: alt menü, altın, özellikler, günlük ödüller, ayarlar =================
