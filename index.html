@@ -824,7 +824,9 @@ function outH(x,z){const d=Math.max(-x,x-MAP.W,-z,z-MAP.H);if(d<=0)return 0;retu
 function ridgeH(x,z){const r=bilin(rhAt,x,z);return r*(0.85+0.15*Math.sin(x*1.3+z*0.7)*Math.sin(z*1.1-x*0.4));}
 function terrainH(x,z){return waterH(x,z)+ridgeH(x,z)+outH(x,z);}
 function groundY(x,z){let y=Math.max(0,ridgeH(x,z));if(!PROPS_ON&&SHR&&Math.abs(x-SHR.x)<1.72&&Math.abs(z-SHR.z)<1.72)y=Math.max(y,0.15);return y;}
-function buildChunk(ci,cj){
+// v8: chunk building is split into small steps (one tile row each) so walking never freezes a frame
+function buildChunk(ci,cj){const g=buildChunkGen(ci,cj);let r;while(!(r=g.next()).done);return r.value;}
+function* buildChunkGen(ci,cj){
  const W=MAP.W,H=MAP.H,mb=new MB(),f=new MB(),x0c=ci*CH,z0c=cj*CH;
  const WY=-0.12,DEEP=-0.42,CHD=-6.5,UP=[0,1,0],WHITE=[1,1,1];
  const T=(i,j)=>(i<0||j<0||i>=W||j>=H)?GV:MAP.g[j*W+i];
@@ -834,7 +836,7 @@ function buildChunk(ci,cj){
  const vn=(x,z)=>{const e=0.2;return nrm([hf(x-e,z)-hf(x+e,z),2*e,hf(x,z-e)-hf(x,z+e)]);};
  const sq=(m,i,j,s,y,col,em)=>{m.triN([i,y,j],[i+s,y,j+s],[i+s,y,j],UP,UP,UP,col,em);m.triN([i,y,j],[i,y,j+s],[i+s,y,j+s],UP,UP,UP,col,em);};
  const rr=rng((ci+7)*7919+(cj+7)*104729);
- for(let j=z0c;j<z0c+CH;j++)for(let i=x0c;i<x0c+CH;i++){
+ for(let j=z0c;j<z0c+CH;j++){for(let i=x0c;i<x0c+CH;i++){
   if(i<0||j<0||i>=W||j>=H){const p=(x,z)=>[x,hf(x,z),z];mb.triN(p(i,j),p(i+1,j+1),p(i+1,j),vn(i,j),vn(i+1,j+1),vn(i+1,j),WHITE,3);mb.triN(p(i,j),p(i,j+1),p(i+1,j+1),vn(i,j),vn(i,j+1),vn(i+1,j+1),WHITE,3);
    if((i&1)===0&&(j&1)===0)sq(f,i,j,2,2.6,WHITE,6);continue;}
   const k=j*W+i,t=MAP.g[k],th=THEMES[MAP.reg[k]],gc=hex(th.ground[0]);
@@ -853,7 +855,7 @@ function buildChunk(ci,cj){
       mb.triN([cx+px,0,cz+pz],[cx-px,0,cz-pz],[cx+dx*lean,h,cz+dz*lean],[dx*0.3,1,dz*0.3],[dx*0.3,1,dz*0.3],[dx*0.5,1,dz*0.5],mulc(cc,0.85+s%3*0.08),0);}}}
    if(rr()<pPeb){const n=1+(rr()*3|0);mb.smooth=true;for(let q=0;q<n;q++){const r0=0.035+rr()*0.07;mb.sph(i+0.1+rr()*0.8,0,j+0.1+rr()*0.8,r0*(1+rr()*0.5),r0*0.6,r0*(1+rr()*0.4),mulc(pebC,0.85+rr()*0.3),4,7);}mb.smooth=false;}}
   const o=MAP.obj[k];if(o&&o.t!=="m"&&!(o.t==="altar"&&PROPS_ON)){MAP.th=th;buildObj(mb,o,i,j);}
- }
+ }yield;}
  const inside=x0c+CH>0&&z0c+CH>0&&x0c<W&&z0c<H;
  if(inside){
   // clouds over undiscovered regions
@@ -863,6 +865,7 @@ function buildChunk(ci,cj){
   for(const p of PASSC[ci+","+cj]||[]){const horiz=p.dir==="E"||p.dir==="W";for(const s of[-1,1])for(const e of[-1,1]){const x=horiz?p.x+e*2.6:p.x+s*(PASSW+1.2),z=horiz?p.z+s*(PASSW+1.2):p.z+e*2.6;
     mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076"),hex("#6e665e"),hex("#5e574f"),2);mb.cyl(x,1.5,z,0.2,0.24,0.14,8,hex("#4a2f18"));mb.sph(x,1.7,z,0.12,0.18,0.12,hex("#ff9a30"),3,6,1);}}
  }
+ yield;
  return{mesh:upload(mb),fx:upload(f),n:(mb.d.length+f.d.length)/10,cx:x0c+CH/2,cz:z0c+CH/2,ci,cj};}
 const RSTYLE={urusa:"wall",eski:"wall",yikik:"ruin",tuz:"wall",mezar:"wall",col:"dune",sazlik:"hill",hayasa:"mount",irkalla:"crag"};
 function buildRidge(mb,i,j,th,rr){const lx=i%N,lz=j%N,dl=lx,dr=N-1-lx,dt=lz,db=N-1-lz,m=Math.min(dl,dr,dt,db),st=RSTYLE[th.id]||"hill";
@@ -910,10 +913,20 @@ function buildShrine(mb,sx,sz){const c=["#e3bf86","#b88b56","#9a7446"].map(hex),
  mb.smooth=true;for(const[px,pz,s]of[[-1.15,0.95,1],[1.2,1.05,0.8],[-0.95,1.3,0.7]]){mb.sph(sx+px,0.15+0.17*s,sz+pz,0.15*s,0.18*s,0.15*s,hex("#a8623a"),6,10);mb.cyl(sx+px,0.15+0.32*s,sz+pz,0.07*s,0.08*s,0.06*s,8,hex("#8f5230"));}mb.smooth=false;}
 function freeChunk(c){if(c.mesh)gl.deleteBuffer(c.mesh.b);if(c.fx)gl.deleteBuffer(c.fx.b);}
 const BUILD_R=40,FREE_R=54;
+let CJOB=null;
 function streamChunks(maxBuild){const px=cam.x,pz=cam.z-3,need=[];
  for(let cj=-MARGINC;cj<CKN-MARGINC;cj++)for(let ci=-MARGINC;ci<CKN-MARGINC;ci++){const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;
   if(d<BUILD_R&&!WORLD.chunks.has(key))need.push([d,ci,cj,key]);}
- need.sort((a,b)=>a[0]-b[0]);for(let k=0;k<Math.min(maxBuild,need.length);k++){const[,ci,cj,key]=need[k];WORLD.chunks.set(key,buildChunk(ci,cj));}
+ need.sort((a,b)=>a[0]-b[0]);
+ if(maxBuild>50){for(let k=0;k<Math.min(maxBuild,need.length);k++){const[,ci,cj,key]=need[k];WORLD.chunks.set(key,buildChunk(ci,cj));}CJOB=null;}
+ else{// time-sliced: a few milliseconds per frame, more only when a missing chunk is close to the camera
+  if(CJOB&&!need.some(q=>q[3]===CJOB.key))CJOB=null;
+  // right next to the camera (after a respawn or jump) build at once so there is never a hole on screen
+  while(need.length&&need[0][0]<14){const q=need.shift();if(CJOB&&CJOB.key===q[3])CJOB=null;WORLD.chunks.set(q[3],buildChunk(q[1],q[2]));}
+  const t0=performance.now();let budget=need.length&&need[0][0]<22?8:4;
+  while(performance.now()-t0<budget){
+   if(!CJOB){if(!need.length)break;const q=need.shift();if(WORLD.chunks.has(q[3]))continue;CJOB={key:q[3],g:buildChunkGen(q[1],q[2])};}
+   const r=CJOB.g.next();if(r.done){WORLD.chunks.set(CJOB.key,r.value);const k=CJOB.key;CJOB=null;for(let i=need.length-1;i>=0;i--)if(need[i][3]===k)need.splice(i,1);}}}
  for(const[key,c]of WORLD.chunks){if(Math.hypot(c.cx-px,c.cz-pz)>FREE_R){freeChunk(c);WORLD.chunks.delete(key);}}
  let n=0;for(const c of WORLD.chunks.values())n+=c.n;WORLD.nv=n;}
 
@@ -2571,7 +2584,10 @@ function uploadGD(){const W=MAP.W,H=MAP.H,d=new Uint8Array(W*H*4),occ=new Float3
 const ENVR=THEMES.map(th=>{const sky=hex(th.sky),dark=th.id==="mezar"||th.id==="irkalla",lt=LIGHT[th.id]||[1,.42];
  return{sky,skyL:[0.55+sky[0]*0.45,0.6+sky[1]*0.4,0.68+sky[2]*0.32].map(v=>v*(dark?0.55:1)),gnd:mulc(hex(th.ground[0]),0.55),sun:mulc([1.0,0.94,0.82],lt[0]),amb:lt[1]*1.25,light:nrm(th.light),tint:th.tint||[1,1,1],torch:th.torch||0};});
 const lerp=(a,b,w)=>a+(b-a)*w,lerpv=(a,b,w)=>a.map((v,i)=>v+(b[i]-v)*w);
-let ENV=ENVR[0];
+let ENV=ENVR[0],ENVS=null;
+// region light/colour follows the region the hero is standing in; it only starts to change after the border is crossed, then fades in ~0.7 s
+function envFade(T,dt){const L=lerpv,l=lerp;if(!ENVS||dt>0.5){ENVS={sky:T.sky.slice(),skyL:T.skyL.slice(),gnd:T.gnd.slice(),sun:T.sun.slice(),amb:T.amb,light:T.light.slice(),tint:T.tint.slice(),torch:T.torch};return ENVS;}
+ const k=1-Math.exp(-dt*4.5);ENVS={sky:L(ENVS.sky,T.sky,k),skyL:L(ENVS.skyL,T.skyL,k),gnd:L(ENVS.gnd,T.gnd,k),sun:L(ENVS.sun,T.sun,k),amb:l(ENVS.amb,T.amb,k),light:nrm(L(ENVS.light,T.light,k)),tint:L(ENVS.tint,T.tint,k),torch:l(ENVS.torch,T.torch,k)};return ENVS;}
 function envAt(x,z){const{a,b,w}=regionBlend(x,z),A=ENVR[a],B=ENVR[b];return{sky:lerpv(A.sky,B.sky,w),skyL:lerpv(A.skyL,B.skyL,w),gnd:lerpv(A.gnd,B.gnd,w),sun:lerpv(A.sun,B.sun,w),amb:lerp(A.amb,B.amb,w),light:nrm(lerpv(A.light,B.light,w)),tint:lerpv(A.tint,B.tint,w),torch:lerp(A.torch,B.torch,w)};}
 // discovery: undiscovered regions stay under cloud
 const DISC=new Array(9).fill(false),COV=new Array(9).fill(1);let CURR=-1;const covData=new Uint8Array(36);
@@ -2579,7 +2595,7 @@ function regionOfPos(x,z){const cx=Math.max(0,Math.min(2,Math.floor(x/N))),cz=Ma
 function enterRegion(r){CURR=r;const th=THEMES[r];nameEl.textContent=th.name;statsEl.dataset.sub=th.sub;initParts();
  toastEl.querySelector("b").textContent=th.name;toastEl.querySelector("span").textContent=(DISC[r]?"":"Yeni bölge · ")+th.sub;toastEl.style.opacity=1;clearTimeout(enterRegion.t);enterRegion.t=setTimeout(()=>toastEl.style.opacity=0,2400);DISC[r]=true;save();}
 let saveT=0;function save(){try{localStorage.setItem("stc3d_world1",JSON.stringify({x:P.x,z:P.z,d:DISC}));}catch(e){}}
-function updRegion(dt){const r=regionOfPos(P.x,P.z);if(r!==CURR)enterRegion(r);ENV=envAt(cam.x,cam.z);
+function updRegion(dt){const r=regionOfPos(P.x,P.z);if(r!==CURR)enterRegion(r);ENV=envFade(ENVR[CURR]||ENVR[0],dt);
  for(let i=0;i<9;i++){COV[i]+=((DISC[i]?0:1)-COV[i])*Math.min(1,dt*0.8);covData[i*4]=Math.round(COV[i]*255);}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,covTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,9,1,gl.RGBA,gl.UNSIGNED_BYTE,covData);gl.activeTexture(gl.TEXTURE0);
  saveT+=dt;if(saveT>3){saveT=0;save();}}
@@ -3246,7 +3262,7 @@ const PROP_TILT={"p/11_kerpic_ev":[3.1,-2.7,0.0206],"p/09_tapinak_sazlik":[1.9,-
 function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0,tl=PROP_TILT[p.n],D=Math.PI/180;
  if(tl)return M4.chain(M4.T(p.x,gy-tl[2]*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.Rx(-tl[1]*D),M4.Rz(tl[0]*D),M4.T(-m.cx,-m.minY,-m.cz));
  return M4.chain(M4.T(p.x,gy-m.minY*f,p.z),M4.Ry(p.rot),M4.S(f,f,f),M4.T(-m.cx,0,-m.cz));}
-function propsSubmit(){if(!PROPS.length&&MAP)propsInit();
+function propsSubmit(){if(!PROPS.length&&MAP){propsInit();const seen=new Set();for(const p of PROPS)if(!seen.has(p.n)){seen.add(p.n);SK.want(p.n);}}
  for(const p of PROPS){const dz=p.z-(cam.z-3),dx=p.x-cam.x;if(dx*dx+dz*dz>(26+p.R)*(26+p.R))continue;
   const q=toScreen([p.x,0.5,p.z]),mg=120+p.R*40;if(q[2]<0||q[0]<-mg||q[0]>W+mg||q[1]<-mg*1.4||q[1]>H+mg)continue;
   const m=SK.want(p.n);if(!m)continue;if(!p.M||p.m!==m){p.m=m;p.M=propM(p,m);}SK.submitStatic(m,p.M,null);}}
