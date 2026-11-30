@@ -2993,6 +2993,14 @@ for(const k of["yet","gor","etk","mag","dly"]){const p=document.createElement("d
 function markTabs(){const a=invOpen?"kah":UIP.k;bbar.querySelectorAll("b").forEach(b=>b.classList.toggle("on",b.dataset.k===a));}
 function closeAllPanels(){if(invOpen)closeInv();if(modalOpen)closeModal();if(typeof chestOpen!=="undefined"&&chestOpen)closeChestUI();
  for(const k in PAN)PAN[k].classList.remove("show");UIP.k=null;window.__uip=false;document.body.classList.remove("uopen");markTabs();}
+// v9: phone back button: close whatever is open first; on the plain game screen press twice within 2 s to quit
+(function(){try{history.replaceState({g:0},"");history.pushState({g:1},"");}catch(e){return;}
+ let lastBack=0;
+ addEventListener("popstate",()=>{
+  const open=invOpen||modalOpen||mapOpen||(typeof chestOpen!=="undefined"&&chestOpen)||UIP.k||document.body.classList.contains("uopen");
+  if(open){mapOpen=false;closeAllPanels();history.pushState({g:1},"");return;}
+  const now=Date.now();if(now-lastBack<2000){history.back();return;}
+  lastBack=now;history.pushState({g:1},"");banner("Çıkmak için tekrar bas","");});})();
 function setTab(k){const same=(k==="kah"&&invOpen)||(UIP.k===k&&k!=="kah");closeAllPanels();if(same)return;joy.on=false;joy.ix=joy.iy=0;
  if(k==="kah"){openInv();}else{UIP.k=k;window.__uip=true;document.body.classList.add("uopen");renderPanel(k);PAN[k].classList.add("show");}markTabs();}
 openInv=(function(o){return function(){for(const k in PAN)PAN[k].classList.remove("show");UIP.k=null;window.__uip=false;document.body.classList.remove("uopen");o();markTabs();};})(openInv);
