@@ -632,16 +632,23 @@ const PROPM={
  kaya:{n:"p/14_col_kayasi",fit:"w",v:1.1,f:1},kemik:{n:"p/15_kemik_yigini",fit:"w",v:1.9,f:2},tuzev:{n:"p/16_tuz_evi",fit:"w",v:2.75,f:2,bld:1},
  kristal:{n:"p/17_tuz_kristali",fit:"h",v:1.4,f:1},saz:{n:"p/18_saz_obegi",fit:"h",v:1.5,f:1},kulube:{n:"p/19_kamis_kulube",fit:"w",v:2.75,f:2,bld:1},
  kkaya:{n:"p/20_karli_kaya",fit:"w",v:1.1,f:1},ocak:{n:"p/21_demirci_ocagi",fit:"w",v:2.75,f:2,bld:1},cam:{n:"p/22_cam_agaci",fit:"h",v:3.1,f:1}};
+// v7: clean low-poly buildings made in Blender (flat colors from one palette texture), front faces the camera
+Object.assign(PROPM,{
+ uev1:{n:"b/urusa_ev1",fit:"w",v:2.75,f:2,bld:1},uev2:{n:"b/urusa_ev2",fit:"w",v:2.75,f:2,bld:1},uev3:{n:"b/urusa_ev3",fit:"w",v:2.75,f:2,bld:1},
+ ufirin:{n:"b/urusa_firin",fit:"w",v:2.1,f:2,bld:1},
+ tev1:{n:"b/tuz_ev1",fit:"w",v:2.75,f:2,bld:1},tev2:{n:"b/tuz_ev2",fit:"w",v:2.75,f:2,bld:1},tev3:{n:"b/tuz_ev3",fit:"w",v:2.75,f:2,bld:1},
+ sev1:{n:"b/sazlik_ev1",fit:"w",v:2.6,f:2,bld:1},sev2:{n:"b/sazlik_ev2",fit:"w",v:2.6,f:2,bld:1},sev3:{n:"b/sazlik_ev3",fit:"w",v:2.6,f:2,bld:1},
+ hev1:{n:"b/hayasa_ev1",fit:"w",v:2.75,f:2,bld:1},hev2:{n:"b/hayasa_ev2",fit:"w",v:2.75,f:2,bld:1},hocak:{n:"b/hayasa_ocak",fit:"w",v:2.75,f:2,bld:1}});
 const PROPS_ON=true;
-const PROPT=["p/06_tapinak_urusa","p/07_tapinak_karakum","p/08_tapinak_tuz","p/09_tapinak_sazlik","p/10_tapinak_hayasa"];
-const PROPT_ROT=[0,0,0,Math.PI/2,Math.PI/2]; // turn each temple so its door faces the camera
+const PROPT=["b/urusa_tapinak","b/karakum_tapinak","b/tuz_tapinak","b/sazlik_tapinak","b/hayasa_tapinak"];
+const PROPT_ROT=[0,0,0,0,0]; // turn each temple so its door faces the camera
 // per region: building quarters, rock hills, and small groups
 const CLUSTER={
- 0:{b:"kerpic",bq:[9,5,8],bx:["firin",0.15],g:[["palm",10,[2,4]],["firin",3,[1,1]]]},
+ 0:{b:["uev1","uev2","uev3"],bq:[9,5,8],bx:["ufirin",0.12],g:[["palm",10,[2,4]],["ufirin",3,[1,1]]]},
  1:{r:"kaya",rh:[10,4,7],g:[["kemik",6,[1,2]]]},
- 2:{b:"tuzev",bq:[6,5,8],g:[["kristal",9,[2,4]]],r:"kristal",rh:[3,3,5]},
- 3:{b:"kulube",bq:[5,3,5],g:[["saz",16,[3,6]]]},
- 4:{r:"kkaya",rh:[9,4,7],b:"ocak",bq:[3,1,2],g:[["cam",11,[3,5]]]}};
+ 2:{b:["tev1","tev2","tev3"],bq:[6,5,8],g:[["kristal",9,[2,4]]],r:"kristal",rh:[3,3,5]},
+ 3:{b:["sev1","sev2","sev3"],bq:[5,3,5],g:[["saz",16,[3,6]]]},
+ 4:{r:"kkaya",rh:[9,4,7],b:["hev1","hev2","hocak"],bq:[4,2,3],g:[["cam",11,[3,5]]]}};
 function placeClusters(r,g,obj,lm,S,nearPass,R,W,H){const C=CLUSTER[r];if(!C)return;const idx=(x,y)=>y*W+x;
  const freeT=(x,y)=>x>=4&&y>=4&&x<W-4&&y<H-4&&g[idx(x,y)]===G0&&!lm[idx(x,y)]&&!obj[idx(x,y)]&&!(Math.abs(x-S.x)<=4&&Math.abs(y-S.y)<=4)&&!nearPass(x,y);
  const freeF=(x,y,f)=>{for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(!freeT(x+a,y+b))return false;return true;};
@@ -653,7 +660,7 @@ function placeClusters(r,g,obj,lm,S,nearPass,R,W,H){const C=CLUSTER[r];if(!C)ret
  if(C.b){const[n,a,b]=C.bq;for(let q=0;q<n;q++){const c=pick(14);if(!c)break;const want=a+Math.floor(R()*(b-a+1)),cols=2+Math.floor(R()*2);let done=0;
    // neat rows of 3x3-tile lots, every house facing the camera; a blocked lot is skipped, the row keeps its line
    for(let i=0;i<want+cols&&done<want;i++){const col=i%cols,row=Math.floor(i/cols),x=c[0]+col*3-Math.floor(cols*1.5),y=c[1]+row*3-2;
-    let k=C.b;if(C.bx&&R()<C.bx[1])k=C.bx[0];if(put(x,y,k,1,0,3))done++;}}}
+    let k=Array.isArray(C.b)?C.b[Math.floor(R()*C.b.length)]:C.b;if(C.bx&&R()<C.bx[1])k=C.bx[0];if(put(x,y,k,1,0,3))done++;}}}
  // rock hills: big and small rocks pushed together, the biggest in the middle
  if(C.r){const[n,a,b]=C.rh;for(let q=0;q<n;q++){const c=pick(9);if(!c)break;const cnt=a+Math.floor(R()*(b-a+1));let done=0;
    put(c[0],c[1],C.r,2.2+R()*0.9,R()*6.283);
@@ -3233,7 +3240,7 @@ function propsInit(){PROPS=[];if(!MAP)return;const W=MAP.W;
  for(let k=0;k<MAP.obj.length;k++){const o=MAP.obj[k];if(!o||o.t!=="m")continue;const P=PROPM[o.k],x=k%W,z=(k/W)|0,f=o.f;
   PROPS.push({n:P.n,x:x+f/2,z:z+f/2,rot:o.rot,fit:P.fit,v:P.v*o.sc,R:f*0.9+1});}
  for(const Rg of MAP.regions){const n=PROPT[Rg.r];if(!n)continue;const F=Rg.L.F;PROPS.push({n,x:Rg.L.x+F/2,z:Rg.L.y+F/2,rot:PROPT_ROT[Rg.r]||0,fit:"w",v:F*1.02,R:F,big:1});}
- if(SHR)PROPS.push({n:"p/01_sunak",x:SHR.x,z:SHR.z-0.95,rot:0,fit:"w",v:3.6,R:3,big:1});}
+ if(SHR)PROPS.push({n:"b/sunak",x:SHR.x,z:SHR.z-0.95,rot:0,fit:"w",v:3.6,R:3,big:1});}
 // some Tripo models came out slightly leaning; measured lean (degrees, sideways x / forward z) and the new lowest point after straightening
 const PROP_TILT={"p/11_kerpic_ev":[3.1,-2.7,0.0206],"p/09_tapinak_sazlik":[1.9,-1.6,0.0046]};
 function propM(p,m){const f=p.fit==="h"?p.v/m.h:p.v/Math.max(m.w,m.d),gy=MAP?Math.max(0,ridgeH(p.x,p.z)):0,tl=PROP_TILT[p.n],D=Math.PI/180;
