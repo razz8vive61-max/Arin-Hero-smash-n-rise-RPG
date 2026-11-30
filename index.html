@@ -866,7 +866,9 @@ function* buildChunkGen(ci,cj){
     mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076"),hex("#6e665e"),hex("#5e574f"),2);mb.cyl(x,1.5,z,0.2,0.24,0.14,8,hex("#4a2f18"));mb.sph(x,1.7,z,0.12,0.18,0.12,hex("#ff9a30"),3,6,1);}}
  }
  yield;
- return{mesh:upload(mb),fx:upload(f),n:(mb.d.length+f.d.length)/10,cx:x0c+CH/2,cz:z0c+CH/2,ci,cj};}
+ const regs=[];let out=!inside||x0c<0||z0c<0||x0c+CH>W||z0c+CH>H;
+ if(inside)for(let cz=Math.max(0,Math.floor(z0c/N));cz<=Math.min(2,Math.floor((z0c+CH-1)/N));cz++)for(let cx=Math.max(0,Math.floor(x0c/N));cx<=Math.min(2,Math.floor((x0c+CH-1)/N));cx++){const r=regionAtCell(cx,cz);if(!regs.includes(r))regs.push(r);}
+ return{mesh:upload(mb),fx:upload(f),n:(mb.d.length+f.d.length)/10,cx:x0c+CH/2,cz:z0c+CH/2,ci,cj,regs,out};}
 const RSTYLE={urusa:"wall",eski:"wall",yikik:"ruin",tuz:"wall",mezar:"wall",col:"dune",sazlik:"hill",hayasa:"mount",irkalla:"crag"};
 function buildRidge(mb,i,j,th,rr){const lx=i%N,lz=j%N,dl=lx,dr=N-1-lx,dt=lz,db=N-1-lz,m=Math.min(dl,dr,dt,db),st=RSTYLE[th.id]||"hill";
  const W=MAP.W,isR=(a,b)=>a<0||b<0||a>=W||b>=W||MAP.g[b*W+a]===GR,edgeX=(dl===m||dr===m),edgeZ=(dt===m||db===m),corner=edgeX&&edgeZ;
@@ -1870,7 +1872,7 @@ const fmtHP=v=>v>=1000?(v/1000).toFixed(2)+"K":String(Math.round(v));
 // ================= camera / light =================
 let W=0,H=0,dpr=1,VP=M4.id(),LVP=M4.id(),cam={x:0,z:0},eye=[0,0,0],tgt=[0,0,0];
 let DPRMAX=Math.min(window.devicePixelRatio||1,2),dprScale=1;
-function resize(){dpr=Math.max(1,DPRMAX*dprScale);W=innerWidth;H=innerHeight;glc.width=Math.round(W*dpr);glc.height=Math.round(H*dpr);ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr);}
+let odpr=1;function resize(){dpr=Math.max(1,DPRMAX*dprScale);odpr=Math.min(dpr,1.5);W=innerWidth;H=innerHeight;glc.width=Math.round(W*dpr);glc.height=Math.round(H*dpr);ov.width=Math.round(W*odpr);ov.height=Math.round(H*odpr);}
 addEventListener("resize",resize);resize();
 const PITCH=56*Math.PI/180,DIST=33,VISW=9;
 function computeVP(){const asp=W/H;const hfov=2*Math.atan(VISW/2/DIST);let fov=2*Math.atan(Math.tan(hfov/2)/asp);fov=Math.min(fov,1.25);if(asp>1)fov=0.62;
@@ -1929,7 +1931,7 @@ function buildMinimap(){const c=document.createElement("canvas");c.width=MAP.W;c
  for(let i=0;i<MAP.W*MAP.H;i++){const q=pal[MAP.reg[i]];let col=q.g;const t=MAP.g[i];if(t===GP)col=q.p;else if(t===GW)col=q.w;else if(t===GB)col=q.b;else if(t===GV)col=[0.08,0.08,0.1];else if(t===GR)col=mulc(q.g,0.6);if(MAP.obj[i])col=q.o;if(MAP.lm[i])col=q.l;
   im.data[i*4]=col[0]*255;im.data[i*4+1]=col[1]*255;im.data[i*4+2]=col[2]*255;im.data[i*4+3]=255;}x.putImageData(im,0,0);mmCanvas=c;}
 function arrow(x,y,up,fill){oc.fillStyle=fill;oc.strokeStyle="rgba(0,0,0,.7)";oc.lineWidth=1.5;oc.beginPath();const s=up?-1:1;oc.moveTo(x,y+s*7);oc.lineTo(x+6,y-s*3);oc.lineTo(x-6,y-s*3);oc.closePath();oc.fill();oc.stroke();}
-function drawOverlay(){oc.setTransform(dpr,0,0,dpr,0,0);oc.clearRect(0,0,W,H);if(!mapOpen)drawCombatOverlay();
+function drawOverlay(){oc.setTransform(odpr,0,0,odpr,0,0);oc.clearRect(0,0,W,H);if(!mapOpen)drawCombatOverlay();
  for(const p of parts){oc.fillStyle=PC[p.t];oc.beginPath();oc.arc(p.x,p.y,p.r,0,7);oc.fill();}
  const S=Math.min(122,W*0.3),x0=W-12-S,y0=20,R=S/2,cx=x0+R,cy=y0+R;MM.cx=cx;MM.cy=cy;MM.R=0;if(0){// eski köşe haritası kapalı, harita artık sol alttaki düğmeden açılıyor
  const cr=MAP.regions.find(g=>P.x>=g.ox&&P.x<g.ox+N&&P.z>=g.oz&&P.z<g.oz+N)||MAP.regions[0];
@@ -1964,10 +1966,14 @@ function drawOverlay(){oc.setTransform(dpr,0,0,dpr,0,0);oc.clearRect(0,0,W,H);if
 
 // ================= render =================
 const vigEl=document.getElementById("vig"),hpBar=document.querySelector("#hp i"),hpEl=document.getElementById("hp"),hpnEl=document.getElementById("hpn"),gateEl=document.getElementById("gate");
-function visibleChunks(R){const o=[];for(const c of WORLD.chunks.values())if(Math.hypot(c.cx-cam.x,c.cz-(cam.z-3))<R+CH*0.75)o.push(c);return o;}
-function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();propsSubmit();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26),visF=visibleChunks(40);
+function visibleChunks(R,mg){const o=[];for(const c of WORLD.chunks.values())if(Math.hypot(c.cx-cam.x,c.cz-(cam.z-3))<R+CH*0.75&&(mg===undefined||chunkOnScreen(c,mg)))o.push(c);return o;}
+// v8: is any part of this chunk (ground up to ~4 m high) inside the screen, plus a margin in pixels?
+function chunkOnScreen(c,mg){const h=CH/2;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(const dx of[-h,h])for(const dz of[-h,h])for(const y of[-0.5,4]){const q=toScreen([c.cx+dx,y,c.cz+dz]);if(q[2]<=0)return true;if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
+ return x1>-mg&&x0<W+mg&&y1>-mg&&y0<H+mg;}
+function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();propsSubmit();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26,40),visS=visibleChunks(26,260),visF=visibleChunks(40,40).filter(c=>c.out||!c.regs||c.regs.some(r=>COV[r]>0.01));
  if(shadowOK&&SETS.q>0){CUR=DEPTH;gl.useProgram(DEPTH.p);gl.bindFramebuffer(gl.FRAMEBUFFER,smFB);gl.viewport(0,0,SMS,SMS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(DEPTH.u.uLVP,false,LVP);for(const c of vis)draw(c.mesh,null);for(const [m,mx] of chars)draw(m,mx);for(const [m,mx] of ens)draw(m,mx);for(const g of GATEP)draw(g[0],g[1]);SK.drawDepth();gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+  gl.uniformMatrix4fv(DEPTH.u.uLVP,false,LVP);for(const c of visS)draw(c.mesh,null);for(const [m,mx] of chars)draw(m,mx);for(const [m,mx] of ens)draw(m,mx);for(const g of GATEP)draw(g[0],g[1]);SK.drawDepth();gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
  CUR=MAIN;gl.useProgram(MAIN.p);gl.viewport(0,0,glc.width,glc.height);const sky=ENV.sky;gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const u=MAIN.u;TINT=ENV.tint;
  gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLVP,false,LVP);gl.uniform3fv(u.uL,ENV.light);
@@ -2008,7 +2014,8 @@ function applyLv(){PL.hpMax=hpForLv(LV.l);PL.hp=Math.min(PL.hp,PL.hpMax);}
 applyLv();PL.hp=PL.hpMax;
 let SETS={q:2,fps:false};try{const s=JSON.parse(localStorage.getItem("arin_sets")||"null");if(s)SETS=Object.assign(SETS,s);}catch(e){}
 const saveSets=()=>{try{localStorage.setItem("arin_sets",JSON.stringify(SETS));}catch(e){}};
-function applyQ(){DPRMAX=Math.min(window.devicePixelRatio||1,[1,1.5,2][SETS.q]);needResize=true;}
+const IS_MOB=(()=>{try{return matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad/i.test(navigator.userAgent);}catch(e){return false;}})();
+function applyQ(){DPRMAX=Math.min(window.devicePixelRatio||1,(IS_MOB?[1,1.25,1.6]:[1,1.5,2])[SETS.q]);needResize=true;}
 setTimeout(applyQ,0);
 const nickEl=document.getElementById("nick"),lvbEl=document.getElementById("lvb"),xpbEl=document.getElementById("xpb");
 function updHUD(){const n=xpNeed(LV.l);nickEl.textContent=PROF.nick;lvbEl.textContent="Sv "+LV.l;xpbEl.querySelector("i").style.width=Math.min(100,LV.xp/n*100)+"%";xpbEl.querySelector("span").textContent=fmtN(LV.xp)+" / "+fmtN(n);}
@@ -2071,7 +2078,7 @@ const PED=(()=>{const mb=new MB();mb.smooth=true;const st=hex("#5e574e"),sd=hex(
 const PEDR=(()=>{const mb=new MB();mb.smooth=true;for(let k=0;k<48;k++){const a=k/48*6.283,a1=(k+1)/48*6.283,r0=0.48,r1=0.53,y=0.002;
  mb.quad([Math.cos(a)*r0,y,Math.sin(a)*r0],[Math.cos(a)*r1,y,Math.sin(a)*r1],[Math.cos(a1)*r1,y,Math.sin(a1)*r1],[Math.cos(a1)*r0,y,Math.sin(a1)*r0],[1,1,1],[0,1,0],1);}return upload(mb);})();
 function renderPreview(t){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0.06,0.04,0.025,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- oc.setTransform(dpr,0,0,dpr,0,0);oc.clearRect(0,0,W,H);const el=invUI.querySelector(".view");if(!el)return;const r=el.getBoundingClientRect();if(r.width<8||r.height<8)return;
+ oc.setTransform(odpr,0,0,odpr,0,0);oc.clearRect(0,0,W,H);const el=invUI.querySelector(".view");if(!el)return;const r=el.getBoundingClientRect();if(r.width<8||r.height<8)return;
  if(!HERO.drag)HERO.a+=dtLast*0.5;const gy=MAP?groundY(P.x,P.z):0,a=P.yaw+HERO.a,d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,P.z+Math.cos(a)*d];
  const fw=[Math.sin(a),0,Math.cos(a)],rt=[Math.cos(a),0,-Math.sin(a)],nrm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l];};
  const key=nrm([fw[0]*0.75-rt[0]*0.6,1.0,fw[2]*0.75-rt[2]*0.6]),rim=nrm([-fw[0]*0.8+rt[0]*0.45,0.35,-fw[2]*0.8+rt[2]*0.45]);
