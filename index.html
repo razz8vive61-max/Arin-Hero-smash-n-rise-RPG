@@ -3219,8 +3219,8 @@ M3.carry=0;
 function m3CarrySetup(I){if(I.carryHooked===I.post)return;const fist=I.post;I.post=(G,m)=>{const sh=invOpen,cfg=(sh&&CARRY.sh[EQ])||CARRY[EQ];if(cfg&&HASW()&&PL.dead<=0){const w=M3.carry;carryApply(I,G,cfg,w,Math.max(w,cfg.atkRot,M3.carryR||0));const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;if(c2)carryApply(I,G,c2,w,w);}if(fist)fist(G,m);};I.carryHooked=I.post;}
 
 // ---- hit feel: enemy shake, squash, finisher launch; camera distance ----
-let SLOMO=0;const CAMZS=[0.62,0.75,1];let CAMA=1;
-function camZ(){let a=1;try{a=(P.atk>0||(PL.target&&PL.target.state!=="dead"&&Math.hypot(PL.target.x-P.x,PL.target.z-P.z)<4))?0.92:1;}catch(e){}CAMA+=(a-CAMA)*Math.min(1,(dtLast||0.016)*3);const i=SETS.cz===undefined?1:SETS.cz;return (CAMZS[i]||0.75)*CAMA;}
+let SLOMO=0;const CAMZS=[0.88,1,1.12];let CAMA=1;
+function camZ(){let a=1;try{a=(P.atk>0||(PL.target&&PL.target.state!=="dead"&&Math.hypot(PL.target.x-P.x,PL.target.z-P.z)<4))?0.97:1;}catch(e){}CAMA+=(a-CAMA)*Math.min(1,(dtLast||0.016)*3);const i=SETS.cz===undefined?1:SETS.cz;return (CAMZS[i]||1)*CAMA;}
 function hitReact(e,crit){e.shk=crit?0.26:0.18;e.sq=Math.max(e.sq||0,crit?1:0.7);let fin=false;try{fin=cmbOn()&&cmbFin()&&P.atk>0;}catch(x){}
  if(fin&&!e.boss){e.vy=Math.max(e.vy||0,5.2);e.ly=Math.max(e.ly||0,0.01);}}
 function enemyPhys(e,dt){e.shk=Math.max(0,(e.shk||0)-dt);e.sq=Math.max(0,(e.sq||0)-dt*5);
