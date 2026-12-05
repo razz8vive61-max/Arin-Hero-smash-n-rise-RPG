@@ -2205,9 +2205,32 @@ const hintEl=document.getElementById("hint");let hinted=false;function hideHint(
 // ================= update =================
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 function free(x,z){const r=0.25;return!blocked(Math.floor(x-r),Math.floor(z-r))&&!blocked(Math.floor(x+r),Math.floor(z-r))&&!blocked(Math.floor(x-r),Math.floor(z+r))&&!blocked(Math.floor(x+r),Math.floor(z+r));}
+// ---- AUTO: when on and the joystick is left alone for 2 s, Arin hunts the nearest creature within 10 m of where AUTO resumed ----
+const AUTO={on:false,ax:0,az:0,idle:9,tg:null,stuck:0,bl:new Map(),rest:false,lx:0,lz:0};
+try{AUTO.on=localStorage.getItem("arin_auto")==="1";}catch(e){}
+function autoSteer(dt,lock){const manual=joy.on||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(manual){AUTO.idle=0;AUTO.tg=null;return null;}
+ if(!AUTO.on||lock||!HASW())return null;
+ if(AUTO.idle<2){AUTO.idle+=dt;if(AUTO.idle>=2){AUTO.ax=P.x;AUTO.az=P.z;AUTO.tg=null;}return null;}
+ const now=performance.now(),home=()=>{const d=Math.hypot(AUTO.ax-P.x,AUTO.az-P.z);return d>1.5?[(AUTO.ax-P.x)/d,(AUTO.az-P.z)/d]:null;};
+ if(PL.hp<PL.hpMax*0.3)AUTO.rest=true;if(AUTO.rest&&PL.hp>=PL.hpMax*0.9)AUTO.rest=false;
+ if(AUTO.rest){AUTO.tg=null;return home();}
+ const ok=e=>e&&e.state!=="dead"&&e.state!=="ret2"&&!(e.rise>0)&&!e.boss&&!e.tg&&Math.hypot(e.x-AUTO.ax,e.z-AUTO.az)<10&&!((AUTO.bl.get(e)||0)>now);
+ let tg=AUTO.tg;if(!ok(tg)){tg=null;let bd=1e9;for(const e of ENEMIES){if(!ok(e))continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;tg=e;}}AUTO.tg=tg;AUTO.stuck=0;}
+ if(!tg)return home();
+ const dx=tg.x-P.x,dz=tg.z-P.z,d=Math.hypot(dx,dz),rng=curAtk().range+ETYPE[tg.t].r-0.35;
+ if(d<=rng){AUTO.stuck=0;AUTO.lx=P.x;AUTO.lz=P.z;return null;}
+ const mv=Math.hypot(P.x-AUTO.lx,P.z-AUTO.lz);AUTO.lx=P.x;AUTO.lz=P.z;AUTO.stuck=mv<SPEED*dt*0.25?AUTO.stuck+dt:Math.max(0,AUTO.stuck-dt);
+ if(AUTO.stuck>1.2){AUTO.bl.set(tg,now+6000);AUTO.tg=null;AUTO.stuck=0;return null;}
+ return[dx/d,dz/d];}
+function autoBtn(){const b=document.createElement("div");b.id="abtn";b.textContent="AUTO";document.body.appendChild(b);
+ const st=document.createElement("style");st.textContent="#abtn{position:fixed;right:calc(10vw - 23px);bottom:calc(env(safe-area-inset-bottom,0px) + 72px);width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#6a4520,#2a1a0c 75%);border:2px solid #d9a24a;color:#e9cf9a;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 3px 10px rgba(0,0,0,.55);touch-action:none;cursor:pointer;font:900 11px system-ui;letter-spacing:.5px}#abtn.on{background:radial-gradient(circle at 50% 32%,#1fb5a8,#0b4a44 75%);border-color:#7ff3e4;color:#fff;box-shadow:0 0 14px rgba(80,240,220,.75),0 3px 10px rgba(0,0,0,.55)}body.inv #abtn,body.uopen #abtn{display:none}";document.head.appendChild(st);
+ const upd=()=>b.classList.toggle("on",AUTO.on);upd();
+ b.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();AUTO.on=!AUTO.on;AUTO.idle=2;AUTO.ax=P.x;AUTO.az=P.z;AUTO.tg=null;AUTO.rest=false;try{localStorage.setItem("arin_auto",AUTO.on?"1":"0");}catch(x){}upd();try{vib(15);}catch(x){}});}
 let busy=false;
 function update(dt){const lock=busy||mapOpen||PL.dead>0;let ix=lock?0:joy.ix,iy=lock?0:joy.iy;
  if(!joy.on&&!lock){const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky){const l=Math.hypot(kx,ky);ix=kx/l;iy=ky/l;hideHint();}}
+ {const a=autoSteer(dt,lock);if(a&&!lock){ix=a[0];iy=a[1];}}
  const mag=Math.min(1,Math.hypot(ix,iy));const target=mag*SPEED*ST_ms();
  P.spd+=(target-P.spd)*Math.min(1,dt*(target>P.spd?8:11));P.moving=P.spd>0.12;
  if(mag>0.01)P.tYaw=Math.atan2(ix,iy);
@@ -3355,7 +3378,7 @@ const bbar=document.createElement("div");bbar.id="bbar";
 bbar.innerHTML=BTABS.map(([k,n])=>k==="kah"?`<b data-k="${k}" class="mid"><span class="ring">${ICO[k]}</span><span>${n}</span></b>`
  :`<b data-k="${k}" class="${k==="etk"||k==="mag"?"soon":""}">${ICO[k]}<span>${n}</span></b>`).join("");
 document.body.appendChild(bbar);
-const dbtn=document.createElement("div");dbtn.id="dbtn";dbtn.innerHTML=ICO.dly+'<i class="dot"></i>';document.body.appendChild(dbtn);
+const dbtn=document.createElement("div");dbtn.id="dbtn";dbtn.innerHTML=ICO.dly+'<i class="dot"></i>';document.body.appendChild(dbtn);autoBtn();
 var UIP={k:null};const PAN={};
 for(const k of["yet","gor","etk","mag","dly"]){const p=document.createElement("div");p.className="upan";p.id="up_"+k;document.body.appendChild(p);PAN[k]=p;
  p.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===p)closeAllPanels();});}
