@@ -6,6 +6,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3a2410"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lilita+One&family=Luckiest+Guy&family=Rubik+Mono+One&display=swap&subset=latin-ext" rel="stylesheet">
 <title>Arin Hero: smash'n'rise RPG</title>
+<link rel="icon" href="icon-192.png">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #gl,#ov{position:fixed;inset:0;width:100vw;height:100vh;display:block}
@@ -1861,7 +1862,7 @@ function updCombat(dt){
  // enemies: shared path field toward the player
  {const px=Math.floor(P.x),pz=Math.floor(P.z);flowT-=dt;if(!FLOW||flowT<=0||FLOW.cx!==px||FLOW.cz!==pz){FLOW=bfsField(px,pz,FR);FLOW.cx=px;FLOW.cz=pz;flowT=0.6;}}
  for(const e of ENEMIES){const T=ETYPE[e.t];e.flash=Math.max(0,e.flash-dt);e.hitT=Math.max(0,(e.hitT||0)-dt);e.showHp=Math.max(0,e.showHp-dt);
-  if(e.state==="dead"){e.dead+=dt;e.respawn-=dt;if(e.respawn<=0){let sx=e.hx,sz=e.hz;if(Math.hypot(sx-P.x,sz-P.z)<2.5){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.random()*6.283,rr=2.5+Math.random()*1.8,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=3&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}if(!ok){e.respawn=1;continue;}}Object.assign(e,{x:sx,z:sz,hp:e.hpMax,dead:0,state:"idle",atk:0,spd:0,lost:0,stun:0,slow:0,burn:null,rise:0.7,flash:0,hitT:0});if(Math.hypot(e.x-P.x,e.z-P.z)<14){FX.push({k:"ring",x:e.x,y:0.05,z:e.z,t:0,life:0.6,r0:0.2,r1:1.3,col:"230,205,160"});}}continue;}
+  if(e.state==="dead"){e.dead+=dt;e.respawn-=dt;if(e.respawn<=0&&e.camp&&e.camp.id>=0&&!e.boss&&!e.tg&&ENEMIES.some(q=>q!==e&&q.camp===e.camp&&q.state!=="dead")){e.respawn=0.5;continue;}if(e.respawn<=0){let sx=e.hx,sz=e.hz;if(Math.hypot(sx-P.x,sz-P.z)<2.5){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.random()*6.283,rr=2.5+Math.random()*1.8,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=3&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}if(!ok){e.respawn=1;continue;}}Object.assign(e,{x:sx,z:sz,hp:e.hpMax,dead:0,state:"idle",atk:0,spd:0,lost:0,stun:0,slow:0,burn:null,rise:0.7,flash:0,hitT:0});if(Math.hypot(e.x-P.x,e.z-P.z)<14){FX.push({k:"ring",x:e.x,y:0.05,z:e.z,t:0,life:0.6,r0:0.2,r1:1.3,col:"230,205,160"});}}continue;}
   if(e.rise>0){e.rise-=dt;e.spd=0;e.atk=0;if(e.rise<=0)e.rise=0;continue;}
   if(e.boss){if(e.state!=="ret2"&&Math.hypot(e.x-e.hx,e.z-e.hz)>14){e.state="ret2";e.atk=0;e.lost=0;}
    if(e.state==="ret2"){const dx=e.hx-e.x,dz=e.hz-e.z,l=Math.hypot(dx,dz),sp=ETYPE[e.t].speed*3;e.hp=Math.min(e.hpMax,e.hp+e.hpMax*dt/1.5);e.stun=0;e.slow=0;e.burn=null;e.atk=0;
@@ -3055,7 +3056,7 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
  const BASE="models/";
  function want(name,small){let r=MODELS[name];if(r)return r.state==="ready"?r.m:null;r=MODELS[name]={state:"loading",m:null};
   if(!ok){r.state="fail";return null;}
-  fetch(BASE+name+".glb").then(x=>{if(!x.ok)throw new Error(x.status);return x.arrayBuffer();}).then(b=>build(b,{small:small||SETS.q===0})).then(m=>{r.m=m;r.state="ready";}).catch(e=>{console.warn("model",name,e);r.state="fail";});
+  fetch(BASE+name+".glb"+({arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]?"?v="+{arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]:"")).then(x=>{if(!x.ok)throw new Error(x.status);return x.arrayBuffer();}).then(b=>build(b,{small:small||SETS.q===0})).then(m=>{r.m=m;r.state="ready";}).catch(e=>{console.warn("model",name,e);r.state="fail";});
   return null;}
  const failed=name=>MODELS[name]&&MODELS[name].state==="fail";
 
@@ -3713,9 +3714,22 @@ const TX={kill:[__T("{n} gölge yaratığını sustur"),__T("Sessizliği bozan {
  type:[__T("{n} {t} devir"),__T("{t} sürüsünden {n} tanesini sustur"),__T("{n} {t} daha yere ser")],
  camp:[__T("{n} yaratık yuvasını dağıt"),__T("{n} yuvayı daha dağıt"),__T("Yaratıkların {n} yuvasını boşalt")],
  elite:[__T("{n} seçkin bekçiyi devir"),__T("Bölgenin {n} seçkin savaşçısını yen"),__T("{n} seçkin bekçi daha devir")],
- wup:[__T("Silahlarını toplam {n} seviye güçlendir"),__T("Silahlarına {n} seviye daha güç kat")],
+ wup:[__T("Silahlarını {n} seviye daha güçlendir"),__T("Silahlarına {n} seviye daha güç kat")],
  stat:[__T("Özellik ağacından {n} yükseltme yap"),__T("Kökünü güçlendir: {n} yükseltme yap")],
  bstat:[__T("{b}'ndan {n} yükseltme yap")]};
+// English quest lines built whole (no word-by-word joins)
+function qPl(w){return /Wolf$/.test(w)?w.replace(/Wolf$/,"Wolves"):/(ch|sh|s|x)$/.test(w)?w+"es":w+"s";}
+function qEN(r,S){if(window.LANG!=="en")return S;const reg=THEMES[r].name;let ik=0,it=0,ic=0,ie=0;
+ const KV=["Defeat {n} shadow creatures","Slay {n} creatures that broke the silence","Clear {n} creatures from the roads","Send {n} cursed creatures to the gods","Defeat {n} more creatures"];
+ return S.map(s=>{const n=s.n,o=Object.assign({},s);try{switch(s.k){
+  case"kill":if(r>0)o.x=KV[ik++%5].replace("{n}",n);break;
+  case"type":o.x=["Defeat {n} {t}","Hunt down {n} {t}","Defeat {n} more {t}"][it++%3].replace("{n}",n).replace("{t}",qPl(ETYPE[s.t].name));break;
+  case"camp":o.x=n===1?"Clear a creature nest":["Clear {n} creature nests","Clear {n} more nests","Empty {n} creature nests"][ic++%3].replace("{n}",n);break;
+  case"elite":o.x=(n===1?["Defeat an elite keeper","Defeat one of the region's elite warriors","Defeat another elite keeper"]:["Defeat {n} elite keepers","Defeat {n} of the region's elite warriors","Defeat {n} more elite keepers"])[ie++%3].replace("{n}",n);break;
+  case"wup":o.x=n===1?"Upgrade your weapon 1 level":"Upgrade your weapons "+n+" more levels";break;
+  case"boss":o.x="Defeat the "+reg+" Guardian";break;
+  case"enter":o.x="Cross the pass into "+reg;break;
+  case"tab":o.x="Take the "+TABLETS[TAB_OF[r]].n+" Tablet from its keeper";break;}}catch(e){}return o;});}
 function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
  if(r===0){const g=ETYPE[REGION_EN[0][0]].name;
   S.push({k:"pray",x:__T("Sunakta susan tanrılara seslen")},{k:"chest",x:__T("Sunağın yanındaki sandığı aç")},{k:"kill",n:10,x:__T("Uruşa'yı saran 10 gölge yaratığını sustur")},
@@ -3723,7 +3737,7 @@ function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
    {k:"type",t:REGION_EN[0][0],n:25,x:"25 "+g+__T(" devir")},{k:"disc",x:__T("Bölgenin kutsal taşını bul")},{k:"wup",n:3,x:__T("Silahlarını 3 seviye daha güçlendir")},
    {k:"camp",n:2,x:__T("2 yuva daha dağıt")},{k:"kill",n:40,x:__T("Uruşa'nın yollarını 40 yaratıktan temizle")},{k:"type",t:REGION_EN[0][0],n:50,x:"50 "+g+__T(" daha yere ser")},
    {k:"go",at:"alt",x:__T("Sunağa dön, tanrılara haber ver")},{k:"boss",x:THEMES[0].name+__T(" Muhafızı'nı yere ser")});
-  return chainFor.c[r]=S;}
+  return chainFor.c[r]=qEN(r,S);}
  const L=CH_LEN[r]||30,slot=new Array(L).fill(null);
  slot[0]={k:"enter",x:__T("Geçitten geç, ")+THEMES[r].name+__T(" topraklarına adım at")};
  slot[3]={k:"disc",x:__T("Bölgenin kutsal taşını bul")};
@@ -3748,7 +3762,7 @@ function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
   else if(k==="bstat"){const n=2+r;st={k:"stat",n,keys:br.k,x:TX.bstat[0].replace("{b}",br.n).replace("{n}",n)};}
   else{const n=Math.round(2+r+f*6);st={k:"stat",n,x:pick(TX.stat,sN++).replace("{n}",n)};}
   slot[i]=st;});
- return chainFor.c[r]=slot.filter(q=>q.k!=="skip");}
+ return chainFor.c[r]=qEN(r,slot.filter(q=>q.k!=="skip"));}
 chainFor.c={};
 // ödül: adımların %70'i XP, %30'u altın (eşit aralıklarla dağılmış)
 function stepReward(r,i){const S=chainFor(r),L=S.length,gold=Math.floor((i+1)*0.3)>Math.floor(i*0.3);
@@ -3757,6 +3771,7 @@ function stepReward(r,i){const S=chainFor(r),L=S.length,gold=Math.floor((i+1)*0.
 // durum
 var CHN={i:Array(9).fill(0),p:Array(9).fill(0),b:Array(9).fill(0)};
 try{const s=JSON.parse(localStorage.getItem("arin_chain")||"null");if(s&&Array.isArray(s.i))CHN=Object.assign(CHN,s);}catch(e){}
+try{if(!localStorage.getItem("arin_chmig1")){if(localStorage.getItem("arin_chain")){for(let r=0;r<ACTIVE_REGIONS;r++){const lv=r===0?12:(CH_LEN[r]||30)-2;if(CHN.i[r]>lv)CHN.i[r]--;}localStorage.setItem("arin_chain",JSON.stringify(CHN));}localStorage.setItem("arin_chmig1","1");}}catch(e){}
 const saveChain=()=>{try{localStorage.setItem("arin_chain",JSON.stringify(CHN));}catch(e){}};
 for(let r=0;r<ACTIVE_REGIONS;r++)if(PROG.guard[r]||PROG.open[r])CHN.i[r]=chainFor(r).length;
 const wTot=()=>Object.values(WSTATE).reduce((a,s)=>a+s.tier*100+s.lvl,0);
