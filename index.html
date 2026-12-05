@@ -2765,12 +2765,12 @@ function onKill(e){const r=e.r;PROG.kills[r]++;
  if(e.camp&&e.camp.id>=0&&!PROG.camps[r].includes(e.camp.id)&&ENEMIES.every(q=>q.camp!==e.camp||q.state==="dead"))PROG.camps[r].push(e.camp.id);
  if(e.elite){PROG.elite[r]++;e.respawn=120;
 }
- if(e.boss){PROG.guard[r]=true;e.respawn=1e9;banner(THEMES[r].name+__T(" Muhafızı yere serildi!"),LV.l>=LVREQ[r]?__T("Mühür çatlıyor…"):__T("Mührü kırmak için Sv ")+LVREQ[r]+__T(" gerekli"));
+ if(e.boss){PROG.guard[r]=true;e.respawn=1e9;banner(THEMES[r].name+__T(" Muhafızı yere serildi!"),__T("Mühür çatlıyor…"));
   FX.push({k:"ring",x:e.x,y:0.05,z:e.z,t:0,life:1,r0:0.5,r1:5,col:"255,214,110"});SHAKE=Math.max(SHAKE,0.4);}
  checkProgress();saveProg();}
 function checkProgress(){for(let r=0;r<8;r++){if(PROG.open[r])continue;
   if(!PROG.guard[r]&&questsDone(r)&&tabletDone(r))spawnGuardian(r);
-  if(PROG.guard[r]&&LV.l>=LVREQ[r]&&r+1<ACTIVE_REGIONS){PROG.open[r]=true;const p=MAP.passes.find(q=>q.a===r);
+  if(PROG.guard[r]&&r+1<ACTIVE_REGIONS){PROG.open[r]=true;const p=MAP.passes.find(q=>q.a===r);
    if(p){FX.push({k:"pillar",x:p.x,y:0,z:p.z,t:0,life:1.2,r:2});FX.push({k:"ring",x:p.x,y:0.05,z:p.z,t:0,life:1.2,r0:0.5,r1:6,col:"125,255,122"});}
    banner(__T("Mühür kırıldı!"),THEMES[r+1].name+__T(" yolu önünde açıldı"));}}
  updQuestUI();}
@@ -2789,7 +2789,7 @@ function updQuestUI(){const r=CURR<0?0:CURR;qR=r;const th=THEMES[r];
  let h= __TT`<div class="qh">📜 ${th.name} · Görevler ${done}/${qs.length} <i>${qOpen?"▾":"▸"}</i></div>`;
  if(qOpen){h+=qs.map(q=>{const v=qProg(r,q),ok=v>=q.n;return`<div class="ql ${ok?"ok":""}">${ok?"✓":"○"} ${q.n>1?fmtN(q.n)+" ":""}${q.t}${q.n>1&&!ok?` <b>${fmtN(v)}/${fmtN(q.n)}</b>`:""}</div>`;}).join("");
   if(r>0){const tb=TABLETS[TAB_OF[r]];h+= __TT`<div class="ql ${PROG.tab[r]?"ok":""}">${PROG.tab[r]?"✓":"○"} ${tb.n} Tableti <b>${PROG.tab[r]?"":questsDone(r)?__T("bekçiyi yen"):__T("görevleri bitir")}</b></div>`;}
-  h+= __TT`<div class="ql ${LV.l>=LVREQ[r]?"ok":""}">${LV.l>=LVREQ[r]?"✓":"○"} Seviye ${LVREQ[r]} <b>${Math.min(LV.l,LVREQ[r])}/${LVREQ[r]}</b></div>`;
+  
   h+= __TT`<div class="ql ${PROG.guard[r]?"ok":""}">${PROG.guard[r]?"✓":"○"} Muhafızı yen${!PROG.guard[r]&&!(questsDone(r)&&tabletDone(r))?__T(" <b>uyuyor</b>"):""}</div>`;}
  qEl.innerHTML=h;}
 // ---- per frame: altar prayer, landmark discovery, gate signs, barrier drawing ----
@@ -2800,7 +2800,7 @@ function progTick(dt){const r=regionOf(P.x,P.z);
  qTick+=dt;if(qTick>0.6||qR!==CURR){qTick=0;checkLevelGate();updQuestUI();}}
 let lastLv=0;function checkLevelGate(){if(LV.l!==lastLv){lastLv=LV.l;checkProgress();saveProg();}}
 function gateNeeds(r){const n=[];if(r+1>=ACTIVE_REGIONS)return[__T("Yeni bölüm yakında")];const qs=QDEF(r);const left=qs.filter(q=>qProg(r,q)<q.n).length;
- if(left)n.push(left+__T(" görev"));if(!tabletDone(r))n.push(TABLETS[TAB_OF[r]].n+__T(" Tableti"));if(LV.l<LVREQ[r])n.push(__T("Sv ")+LVREQ[r]);if(!PROG.guard[r])n.push(__T("Muhafız"));return n;}
+ if(left)n.push(left+__T(" görev"));if(!tabletDone(r))n.push(TABLETS[TAB_OF[r]].n+__T(" Tableti"));if(!PROG.guard[r])n.push(__T("Muhafız"));return n;}
 let drawGates=function(){const tt=performance.now()/1000;for(const p of MAP.passes){const st=gateState(p.a);if(st==="open")continue;if(Math.hypot(P.x-p.x,P.z-p.z)>26)continue;
   const ew=p.dir==="E"||p.dir==="W",w=PASSW+1.6,a0=ew?[p.x,p.z-w]:[p.x-w,p.z],a1=ew?[p.x,p.z+w]:[p.x+w,p.z];const H=2.6;
   const q=[toScreen([a0[0],0,a0[1]]),toScreen([a1[0],0,a1[1]]),toScreen([a1[0],H,a1[1]]),toScreen([a0[0],H,a0[1]])];if(q.some(v=>v[2]<0))continue;
@@ -3410,7 +3410,7 @@ function questHTML(){const r=CURR<0?0:CURR,th=THEMES[r];
  let h= __TT`<div class="sec">${th.name} · Bölüm görevleri</div>`;
  for(const q of QDEF(r)){const v=qProg(r,q),ok=v>=q.n;h+=row(ok,(q.n>1?fmtN(q.n)+" ":"")+q.t,q.n>1?fmtN(v)+" / "+fmtN(q.n):"");}
  if(r>0){const tb=TABLETS[TAB_OF[r]];h+=row(PROG.tab[r],tb.n+__T(" Tableti"),PROG.tab[r]?"":questsDone(r)?__T("bekçiyi yen"):__T("görevleri bitir"));}
- h+=row(LV.l>=LVREQ[r],__T("Seviye ")+LVREQ[r],Math.min(LV.l,LVREQ[r])+" / "+LVREQ[r]);
+
  h+=row(PROG.guard[r],__T("Muhafızı yen"),!PROG.guard[r]&&!(questsDone(r)&&tabletDone(r))?__T("uyuyor"):"");
  return h+ __TT`<p class="note">Hepsini tamamla, muhafızı yen ve bir sonraki bölgenin geçidini aç.</p>`;}
 function fillStat(el){const d=STD.find(x=>x.k===el.dataset.k),l=STV[d.k],mx=l>=d.max,c=stCost(d);
@@ -3719,7 +3719,7 @@ function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
    {k:"wup",n:1,x:__T("Silahını 1 seviye güçlendir")},{k:"kill",n:20,x:__T("20 yaratığı daha tanrılara gönder")},{k:"camp",n:1,x:__T("Bir yaratık yuvasını dağıt")},
    {k:"type",t:REGION_EN[0][0],n:25,x:"25 "+g+__T(" devir")},{k:"disc",x:__T("Bölgenin kutsal taşını bul")},{k:"wup",n:3,x:__T("Silahlarını 3 seviye daha güçlendir")},
    {k:"camp",n:2,x:__T("2 yuva daha dağıt")},{k:"kill",n:40,x:__T("Uruşa'nın yollarını 40 yaratıktan temizle")},{k:"type",t:REGION_EN[0][0],n:50,x:"50 "+g+__T(" daha yere ser")},
-   {k:"lvl",n:LVREQ[0],x:__T("Seviye ")+LVREQ[0]+__T(" ol")},{k:"go",at:"alt",x:__T("Sunağa dön, tanrılara haber ver")},{k:"boss",x:THEMES[0].name+__T(" Muhafızı'nı yere ser")});
+   {k:"go",at:"alt",x:__T("Sunağa dön, tanrılara haber ver")},{k:"boss",x:THEMES[0].name+__T(" Muhafızı'nı yere ser")});
   return chainFor.c[r]=S;}
  const L=CH_LEN[r]||30,slot=new Array(L).fill(null);
  slot[0]={k:"enter",x:__T("Geçitten geç, ")+THEMES[r].name+__T(" topraklarına adım at")};
@@ -3727,7 +3727,7 @@ function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
  slot[Math.round(L*0.35)]={k:"go",at:"L",x:__T("Kutsal taşın başında tanrılara seslen")};
  const ti=Math.round(L*0.58),tb=TABLETS[TAB_OF[r]],br=TREE.find(b=>b.t===TAB_OF[r]);
  slot[ti]={k:"tab",x:tb.n+__T(" Tableti'ni bekçisinden al")};
- slot[L-2]={k:"lvl",n:LVREQ[r],x:__T("Seviye ")+LVREQ[r]+__T(" ol")};slot[L-1]={k:"boss",x:THEMES[r].name+__T(" Muhafızı'nı yere ser")};
+ slot[L-2]={k:"skip"};slot[L-1]={k:"boss",x:THEMES[r].name+__T(" Muhafızı'nı yere ser")};
  const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];
  const free=[];for(let i=0;i<L;i++)if(!slot[i])free.push(i);
  const kinds=free.map((i,j)=>CYC[j%CYC.length]);
@@ -3745,7 +3745,7 @@ function chainFor(r){if(chainFor.c[r])return chainFor.c[r];const S=[];
   else if(k==="bstat"){const n=2+r;st={k:"stat",n,keys:br.k,x:TX.bstat[0].replace("{b}",br.n).replace("{n}",n)};}
   else{const n=Math.round(2+r+f*6);st={k:"stat",n,x:pick(TX.stat,sN++).replace("{n}",n)};}
   slot[i]=st;});
- return chainFor.c[r]=slot;}
+ return chainFor.c[r]=slot.filter(q=>q.k!=="skip");}
 chainFor.c={};
 // ödül: adımların %70'i XP, %30'u altın (eşit aralıklarla dağılmış)
 function stepReward(r,i){const S=chainFor(r),L=S.length,gold=Math.floor((i+1)*0.3)>Math.floor(i*0.3);
@@ -3787,7 +3787,7 @@ onKill=(function(o){return function(e){const r=e.r,s=chCur(r);
  o(e);saveChain();chTick();updQuestUI();};})(onKill);
 // tablet bekçisi zincirde sıra tablete gelince uyanır
 spawnTGuard=(function(o){return function(r){const s=chCur(r);if(!s||s.k!=="tab"||PROG.tab[r])return;const q=questsDone;questsDone=()=>true;try{o(r);}finally{questsDone=q;}};})(spawnTGuard);
-gateNeeds=function(r){if(r+1>=ACTIVE_REGIONS)return[__T("Yeni bölüm yakında")];const n=[],S=chainFor(r),left=S.length-CHN.i[r];if(left>0)n.push(__T("Bölüm görevleri ")+CHN.i[r]+"/"+S.length);if(LV.l<LVREQ[r])n.push(__T("Sv ")+LVREQ[r]);return n;};
+gateNeeds=function(r){if(r+1>=ACTIVE_REGIONS)return[__T("Yeni bölüm yakında")];const n=[],S=chainFor(r),left=S.length-CHN.i[r];if(left>0)n.push(__T("Bölüm görevleri ")+CHN.i[r]+"/"+S.length);return n;};
 const RWI=(r,i)=>{const w=stepReward(r,i);return w.xp?`<em class="rx">+${fmtN(w.xp)} XP</em>`:`<em class="rg"><i class="cn"></i>${fmtN(w.g)}</em>`;};
 updQuestUI=function(){const r=CURR<0?0:CURR;qR=r;if(r>=ACTIVE_REGIONS){qEl.innerHTML="";qEl.style.display="none";return;}
  const S=chainFor(r),s=chCur(r);
