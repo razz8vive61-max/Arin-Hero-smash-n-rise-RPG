@@ -2849,7 +2849,7 @@ const bossEl=document.createElement("div");bossEl.id="bossbar";bossEl.innerHTML=
 function updBossBar(){let b=null;for(const e of ENEMIES)if((e.boss||e.tg)&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<16)b=e;
  if(!b||invOpen){bossEl.style.opacity=0;return;}bossEl.style.opacity=1;bossEl.querySelector("b").textContent=b.tg?TABLETS[TAB_OF[b.r]].n+__T(" Tableti Bekçisi"):THEMES[b.r].name+__T(" Muhafızı");bossEl.querySelector("i").style.width=(b.hp/b.hpMax*100)+"%";}
 function drawSpecials(){const tt=performance.now()/1000;for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);if(s[2]<0)continue;
-  const[,ppm]=ppmAt(e.x,0.05,e.z);const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0)continue;oc.save();oc.translate(s[0],s[1]);oc.scale(1,0.5);oc.globalCompositeOperation="lighter";
+  const[,ppm]=ppmAt(e.x,0.05,e.z);const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0||R>Math.min(W,H)*0.35||s[0]<-R||s[0]>W+R||s[1]<-R||s[1]>H+R)continue;oc.save();oc.translate(s[0],s[1]);oc.scale(1,0.5);oc.globalCompositeOperation="lighter";
   const c=e.boss?"255,80,50":e.tg?"200,120,255":"255,200,80";oc.strokeStyle=`rgba(${c},${0.55+0.3*Math.sin(tt*4)})`;oc.lineWidth=3;oc.beginPath();oc.arc(0,0,R,0,7);oc.stroke();
   const g=oc.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(${c},.25)`);g.addColorStop(1,`rgba(${c},0)`);oc.fillStyle=g;oc.beginPath();oc.arc(0,0,R,0,7);oc.fill();
   if(e.boss||e.tg){const k=(tt*0.7)%1,R2=R*(1+k*0.9);oc.strokeStyle=`rgba(${c},${0.6*(1-k)})`;oc.lineWidth=4*(1-k)+1;oc.beginPath();oc.arc(0,0,R2,0,7);oc.stroke();

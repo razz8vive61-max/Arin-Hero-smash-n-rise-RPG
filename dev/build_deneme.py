@@ -31,6 +31,9 @@ rep1('const DEPTH=program(DVS,DFS,["uLVP","uM"]);',
      'const DEPTH=program(DVS,DFS,["uLVP","uM"]);const ZT={};function zLoad(k,src){const t=gl.createTexture();ZT[k]={t,on:0};const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);ZT[k].on=1;};im.src=src;}zLoad("ur","tex/urusa_zemin.jpg");zLoad("bg","tex/bolgeler_zemin.jpg");')
 rep1('gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE0);',
      'gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,ZT.ur.t);gl.uniform1i(u.uUR,4);gl.uniform1f(u.uURon,ZT.ur.on);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,ZT.bg.t);gl.uniform1i(u.uBG,5);gl.uniform1f(u.uBGon,ZT.bg.on);gl.activeTexture(gl.TEXTURE0);')
+# Seçkin/muhafız halkası: kameraya çok yakın ya da ekran dışındayken dev çizilip ekranı krem sise boğuyordu
+rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0)continue;',
+     'const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0||R>Math.min(W,H)*0.35||s[0]<-R||s[0]>W+R||s[1]<-R||s[1]>H+R)continue;')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
