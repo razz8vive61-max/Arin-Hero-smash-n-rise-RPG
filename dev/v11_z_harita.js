@@ -13,7 +13,7 @@
  hb.addEventListener("pointerdown",e=>{e.stopPropagation();open();});
  hp.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===hp)hp.classList.remove("show");});
  const css=document.createElement("style");css.textContent=`
- #tpbtn{position:fixed;left:10px;top:38%;z-index:20;width:44px;height:44px;border-radius:50%;background:linear-gradient(#c0392b,#7a1f14);border:2px solid #ffd35a;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 0 #3a0c02;cursor:pointer}
+ #tpbtn{position:fixed;left:10px;top:38%;z-index:9;width:44px;height:44px;border-radius:50%;background:linear-gradient(#c0392b,#7a1f14);border:2px solid #ffd35a;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 0 #3a0c02;cursor:pointer}
  #tppan{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,6,2,.6)}#tppan.show{display:flex}
  #tppan .tpi{width:min(300px,84vw);background:linear-gradient(#3a2614,#22160b);border:2px solid #a8742e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:7px;color:#fff}
  #tppan b{font-size:17px;text-align:center;color:#ffd35a;margin-bottom:3px}

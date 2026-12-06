@@ -113,15 +113,16 @@
  let sprPre=false;const sprLoad=()=>{if(sprPre)return;sprPre=true;for(let i=0;i<8;i++){const im=new Image();im.src=`tex/sandik3d/s${i}.webp`;}};
  function burstHTML(n,c){let h="";for(let i=0;i<n;i++){const a=Math.round(i*360/n+Math.random()*10),d=90+Math.round(Math.random()*110),z=4+Math.round(Math.random()*6);
   h+=`<i style="--a:${a}deg;--d:${d}px;--z:${z}px;background:${i%3?c:"#fff6c8"}"></i>`;}return h;}
- function playOpen(t,res,again){const one=res.length===1,col=t<7?TIER_COL[t]:"#ff5a2a";
-  const lv=res.some(q=>q.s)?"s":res.some(q=>q.hot)?"hot":"n",hc=lv==="s"?"#ff5a2a":lv==="hot"?"#ffd35a":col;
+ const CHCOL=["#ffa640","#ff7a2e","#ffc84d","#4de6ff","#b84dff","#5a8cff","#d6e8ff","#ff4714"];
+ function playOpen(t,res,again){const one=res.length===1;
+  const lv=res.some(q=>q.s)?"s":res.some(q=>q.hot)?"hot":"n",hc=lv==="s"&&t<7?"#ff5a2a":CHCOL[t];
   chop.innerHTML=`<div class="op"><div class="st2 ${lv}" style="--c:${hc}"><div class="halo"></div><div class="rays2"></div><div class="chw">${SPR(t)}</div><div class="bst"></div></div></div><div class="fl"></div>`;
   chop.classList.add("show");const st=chop.querySelector(".st2");let fin=false;const T=[];
   const reveal=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);T.forEach(clearInterval);clearInterval(jig);chop.onpointerup=null;showRes(t,hc,lv,res,again);};
   const sp=st.querySelector(".spr");setF(sp,0);let jig=null;
   T.push(setTimeout(()=>{st.classList.add("shk");vib(25);},420));
-  T.push(setTimeout(()=>{st.classList.add("shk2");vib(40);let k=1;jig=setInterval(()=>{setF(sp,k);k=k%5+1;},70);},1000));
-  T.push(setTimeout(()=>{clearInterval(jig);st.classList.remove("shk","shk2");st.classList.add("pop");let k=6;const an=setInterval(()=>{setF(sp,k);k++;if(k>23)clearInterval(an);},28);T.push(an);},1550));
+  T.push(setTimeout(()=>{st.classList.add("shk2");vib(40);let k=1;jig=setInterval(()=>{setF(sp,k);k=k%8+1;},65);},1000));
+  T.push(setTimeout(()=>{clearInterval(jig);st.classList.remove("shk","shk2");st.classList.add("pop");let k=9;const an=setInterval(()=>{setF(sp,k);k++;if(k>23)clearInterval(an);},32);T.push(an);},1550));
   T.push(setTimeout(()=>{chop.querySelector(".fl").classList.add("go");st.querySelector(".bst").innerHTML=burstHTML(lv==="s"?40:28,hc);vib(lv==="s"?[60,40,90]:70);
    fxSparks(P.x,1,P.z,lv==="s"?26:14,lv==="s"?"255,110,50":"255,205,70",4);},1740));
   T.push(setTimeout(reveal,2200));
