@@ -43,31 +43,35 @@
  let SHMSG="";
  function shopHTML(){dayFix();const cards=TIER_NAMES.map((nm,t)=>{const open=tierOpen(t),c=TIER_COL[t],n=CH2.c[t];
    return`<div class="chc ${open?"":"lk"}" style="border-color:${open?c:"rgba(255,255,255,.12)"}">${n?`<em class="cnt">x${n}</em>`:""}<i class="inf" data-t="${t}">!</i><div class="cpic">${chImg(t)}${open?"":LOCK}</div><b class="cnm" style="color:${open?c:"#aaa"}">${nm}</b>
-    ${open?`<div class="cbt"><u class="buy ${GOLD.g>=CPRICE[t]&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}" data-n="1"><i class="cn"></i>${fmtN(CPRICE[t])}</u><u class="opn ${n&&KEYS.k?"":"no"}" data-t="${t}" data-n="1">${__T("Aç")} ${KEY_SVG("#2a1708")}</u></div>
-     <div class="cbt sm"><u class="buy ${GOLD.g>=CPRICE[t]*10&&CH2.n+10<=DAY_LIM?"":"no"}" data-t="${t}" data-n="10">x10 <i class="cn"></i>${fmtN(CPRICE[t]*10)}</u><u class="opn ${n>=10&&KEYS.k>=10?"":"no"}" data-t="${t}" data-n="10">${__T("10 Aç")}</u></div>`
+    ${open?`<div class="cbt"><u class="buy ${GOLD.g>=CPRICE[t]&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}" data-n="1"><i class="cn"></i>${fmtN(CPRICE[t])}</u><u class="opn ${KEYS.k&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}" data-n="1">${KEY_SVG("#2a1708")} 1</u></div>
+     <div class="cbt sm"><u class="buy ${GOLD.g>=CPRICE[t]*10&&CH2.n+10<=DAY_LIM?"":"no"}" data-t="${t}" data-n="10">x10 <i class="cn"></i>${fmtN(CPRICE[t]*10)}</u><u class="opn ${KEYS.k>=10&&CH2.n+10<=DAY_LIM?"":"no"}" data-t="${t}" data-n="10">x10 ${KEY_SVG("#2a1708")}</u></div>`
      :`<small>${TABLETS[t-1].n} ${__T("Tableti gerekli")}</small>`}</div>`;}).join("");
-  return __TT`<div class="shtop"><span><i class="gm"></i><b>${fmtN(GEM.d)}</b></span><span>${KEY_SVG()}<b>${fmtN(KEYS.k)}</b></span><span class="lim">Bugün ${CH2.n}/${DAY_LIM}</span></div>
+  return __TT`<div class="shtop"><span><i class="gm"></i><b>${fmtN(GEM.d)}</b></span><span>${KEY_SVG()}<b>${fmtN(KEYS.k)}</b></span><span>${KEY_SVG("#ff6a3d")}<b>${fmtN(KEYS.s)}</b></span><span class="lim">Bugün ${CH2.n}/${DAY_LIM}</span></div>
    ${SHMSG?`<div class="shmsg">${SHMSG}</div>`:""}
    <div class="sec">Kademe sandıkları</div><div class="chg">${cards}</div>
-   <p class="note">Sandıktan o kademenin 5 silahından biri çıkar. Aynı silah tekrar çıkınca seviyesi artar; 300. seviyede tablet varsa bir üst kademeye geçer. Sandık açmak için 1 anahtar gerekir.</p>
+   <p class="note">Sandıktan o kademenin 5 silahından biri çıkar. Aynı silah tekrar çıkınca seviyesi artar; 300. seviyede tablet varsa bir üst kademeye geçer. Sandığı altınla ya da 1 anahtarla açabilirsin.</p>
    <div class="sec">Anahtar</div><div class="kyr"><div class="kic">${KEY_SVG()}</div><div class="kin"><b>Anahtar</b><small>Her görevden 1, her muhafızdan 2 anahtar düşer.</small></div>
     <u class="bk ${GEM.d>=KEY_GEM?"":"no"}" data-n="1">x1 <i class="gm"></i>${KEY_GEM}</u><u class="bk ${GEM.d>=KEY_GEM*10?"":"no"}" data-n="10">x10 <i class="gm"></i>${KEY_GEM*10}</u></div>
-   <div class="sec">S Sandığı</div><div class="sbox"><i class="inf" data-t="7">!</i><div class="shd"><div class="kic">${chImg(7)}</div><div class="kin"><b>S Sandığı</b><small>Seçtiğin S silahı + ${TIER_NAMES[hiTier()]} silahları · anahtarsız açılır</small></div></div>
+   <div class="sec">S Sandığı</div><div class="sbox"><i class="inf" data-t="7">!</i><div class="shd"><div class="kic">${chImg(7)}</div><div class="kin"><b>S Sandığı</b><small>Seçtiğin S silahı + ${TIER_NAMES[hiTier()]} silahları · elmasla ya da S anahtarıyla açılır</small></div></div>
     <div class="ssel">${SAPI.ST5.map(k=>`<i data-k="${k}" class="${SPC.sel===k?"on":""}"><img src="${(window.SIMG||{})[k]||""}" alt=""><small>${WNAME[k]}</small></i>`).join("")}</div>
     <div class="spit"><span>S silahı garanti: <b>${SPC.s}/${S_PITY}</b></span><span>5x garanti: <b>${SPC.f}/${F_PITY}</b></span></div>
-    <div class="cbt"><u class="sbuy ${GEM.d>=S_PRICE?"":"no"}" data-n="1">Aç <i class="gm"></i>${S_PRICE}</u><u class="sbuy ${GEM.d>=S_PRICE10?"":"no"}" data-n="10">10 Aç <i class="gm"></i>${fmtN(S_PRICE10)}</u></div></div>
+    <div class="cbt"><u class="sbuy ${GEM.d>=S_PRICE?"":"no"}" data-n="1">Aç <i class="gm"></i>${S_PRICE}</u><u class="sbuy ${GEM.d>=S_PRICE10?"":"no"}" data-n="10">10 Aç <i class="gm"></i>${fmtN(S_PRICE10)}</u></div>
+    <div class="cbt sm"><u class="skey ${KEYS.s>=1?"":"no"}" data-n="1">Aç ${KEY_SVG("#fff")} 1</u><u class="skey ${KEYS.s>=10?"":"no"}" data-n="10">10 Aç ${KEY_SVG("#fff")} 10</u></div></div>
    <p class="note">Elmas: her muhafız 5 elmas düşürür. Muhafızlar yenildikten 1 saat sonra yeniden doğar.</p>`;}
  function renderShop(){shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
   P2.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();showInfo(+el.dataset.t);});
   P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;dayFix();
    if(CH2.n+m>DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
    if(GOLD.g<CPRICE[t]*m){SHMSG=__T("Yeterli altının yok");renderShop();return;}
-   GOLD.g-=CPRICE[t]*m;saveGold();updGold();CH2.c[t]+=m;CH2.n+=m;saveCh2();vib(20);renderShop();});
-  P2.querySelectorAll(".opn").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;
-   if(CH2.c[t]<m){SHMSG=__T("Yeterli sandığın yok");renderShop();return;}if(KEYS.k<m){SHMSG=__T("Anahtarın yok · görevlerden ve muhafızlardan kazanılır");renderShop();return;}openTier(t,m);});
+   openTier(t,m,"g");});
+  P2.querySelectorAll(".opn").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;dayFix();
+   if(CH2.n+m>DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
+   if(KEYS.k<m){SHMSG=__T("Anahtarın yok · görevlerden ve muhafızlardan kazanılır");renderShop();return;}openTier(t,m,"k");});
+  P2.querySelectorAll(".skey").forEach(el=>el.onclick=()=>{const m=+el.dataset.n;if(KEYS.s<m){SHMSG=__T("Yeterli S anahtarın yok · geçişlerden kazanılır");renderShop();return;}
+   KEYS.s-=m;saveKeys();openS(m,"k");});
   P2.querySelectorAll(".ssel i").forEach(el=>el.onclick=()=>{SPC.sel=el.dataset.k;saveSpc();renderShop();});
   P2.querySelectorAll(".sbuy").forEach(el=>el.onclick=()=>{const m=+el.dataset.n,c=m===10?S_PRICE10:S_PRICE;if(GEM.d<c){SHMSG=__T("Yeterli elmasın yok");renderShop();return;}
-   GEM.d-=c;saveGem();updGem(true);openS(m);});
+   GEM.d-=c;saveGem();updGem(true);openS(m,"g");});
   P2.querySelectorAll(".bk").forEach(el=>el.onclick=()=>{const n=+el.dataset.n,c=n*KEY_GEM;if(GEM.d<c){SHMSG=__T("Yeterli elmasın yok");renderShop();return;}
    GEM.d-=c;saveGem();updGem(true);KEYS.k+=n;saveKeys();vib(20);renderShop();});}
  // ---- (!) içindekiler ve çıkma oranları ----
@@ -83,7 +87,7 @@
    <div class="ir sm"><b>5x S ${WNAME[k]}</b><em>1/1.000</em></div><div class="ir sm"><b>10x S ${WNAME[k]}</b><em>1/10.000</em></div>
    <div class="isec">${__T("Garantiler")}</div><div class="ir sm"><b>${__T("Her 30 sandıkta S silahı")}</b><em>${SPC.s}/${S_PITY}</em></div><div class="ir sm"><b>${__T("Her 140 sandıkta 5x")}</b><em>${SPC.f}/${F_PITY}</em></div>
    <div class="isec">${TIER_NAMES[h]} ${__T("silahları")} · %99,5</div>${WT5.map(q=>row(q,h,"19,9",c)).join("")}
-   <p class="inote">${__T("S sandığı, açtığın en yüksek kademenin silahlarını da içerir. Elmasla alınır ve anahtarsız açılır.")}</p>`;}
+   <p class="inote">${__T("S sandığı, açtığın en yüksek kademenin silahlarını da içerir. Elmasla ya da S anahtarıyla açılır.")}</p>`;}
  const chinf=document.createElement("div");chinf.id="chinf";document.body.appendChild(chinf);
  chinf.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===chinf||e.target.classList.contains("ix"))chinf.classList.remove("show");});
  function showInfo(t){chinf.innerHTML=`<div class="ip"><i class="ix">✕</i>${infoHTML(t)}</div>`;chinf.classList.add("show");}
@@ -98,29 +102,52 @@
   if(n){if(n>=5)SPC.f=0;SPC.s=0;saveSpc();const first=SAPI.sGive(k,n);return{k,s:true,n,first};}
   saveSpc();return rollTier(hiTier());}
  function resCard(r,t){if(r.s){const w=WSTATE[r.k],c=SAPI.S_COL;const head=r.n>=5?r.n+"x! "+(r.first?__T("Yeni S silahı!"):""):r.first?__T("Yeni S silahı!"):"+1 "+__T("seviye");
-   return{c,head,img:`<img class="wim big" src="${(window.SIMG||{})[r.k]||""}" alt="">`,name:"S "+WNAME[r.k],sub:__T("Sv ")+w.sl,hot:true};}
+   return{c,head,img:`<img class="wim big" src="${(window.SIMG||{})[r.k]||""}" alt="">`,name:"S "+WNAME[r.k],sub:__T("Sv ")+w.sl,hot:true,s:true};}
   const s=WSTATE[r.k],c=TIER_COL[s.tier];
   const head=r.kind==="new"?__T("Yeni silah!"):r.kind==="up"?__T("Kademe atladı!"):r.kind==="lvl"?"+"+r.n+" "+__T("seviye"):__T("Düşük kademe · altına çevrildi");
   const sub=r.kind==="gold"?"+"+fmtN(r.g)+" "+__T("altın"):__T("Sv ")+s.lvl+" · "+__T("Hasar ")+fmtN(weapDamage(r.k));
   return{c,head,img:wImg(r.k,s.tier,"big"),name:TIER_NAMES[s.tier]+" "+WNAME[r.k],sub,hot:r.kind==="new"||r.kind==="up"};}
- function showRes(img,col,res,again){const one=res.length===1;
-  const cards=res.map(q=>one?`<div class="rc" style="border-color:${q.c};box-shadow:0 0 30px ${q.c}66"><small>${q.head}</small><div class="pic">${q.img}</div><b style="color:${q.c}">${q.name}</b><span>${q.sub}</span></div>`
-   :`<div class="mc ${q.hot?"hot":""}" style="border-color:${q.c}"><div class="mp">${q.img}</div><b style="color:${q.c}">${q.name}</b><small>${q.head}</small></div>`).join("");
-  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays" style="--c:${col}"></div>${img}</div>${one?cards:`<div class="mg">${cards}</div>`}
-   <div class="obt">${again?`<u class="again">${again.t}</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
+ // ---- açılış animasyonu: düşüş → titreme → patlama → kartlar tek tek dönerek açılır ----
+ function burstHTML(n,c){let h="";for(let i=0;i<n;i++){const a=Math.round(i*360/n+Math.random()*10),d=90+Math.round(Math.random()*110),z=4+Math.round(Math.random()*6);
+  h+=`<i style="--a:${a}deg;--d:${d}px;--z:${z}px;background:${i%3?c:"#fff6c8"}"></i>`;}return h;}
+ function playOpen(t,res,again){const one=res.length===1,col=t<7?TIER_COL[t]:"#ff5a2a";
+  const lv=res.some(q=>q.s)?"s":res.some(q=>q.hot)?"hot":"n",hc=lv==="s"?"#ff5a2a":lv==="hot"?"#ffd35a":col;
+  chop.innerHTML=`<div class="op"><div class="st2 ${lv}" style="--c:${hc}"><div class="halo"></div><div class="rays2"></div><div class="chw">${chImg(t,"big")}</div><div class="bst"></div></div></div><div class="fl"></div>`;
+  chop.classList.add("show");const st=chop.querySelector(".st2");let fin=false;const T=[];
+  const reveal=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);chop.onpointerup=null;showRes(t,hc,lv,res,again);};
+  T.push(setTimeout(()=>{st.classList.add("shk");vib(25);},420));
+  T.push(setTimeout(()=>{st.classList.add("shk2");vib(40);},1000));
+  T.push(setTimeout(()=>{st.classList.add("pop");chop.querySelector(".fl").classList.add("go");st.querySelector(".bst").innerHTML=burstHTML(lv==="s"?40:28,hc);vib(lv==="s"?[60,40,90]:70);
+   fxSparks(P.x,1,P.z,lv==="s"?26:14,lv==="s"?"255,110,50":"255,205,70",4);},1550));
+  T.push(setTimeout(reveal,1850));
+  setTimeout(()=>{chop.onpointerup=()=>reveal();},250);}
+ function showRes(t,hc,lv,res,again){const one=res.length===1;
+  const cards=res.map((q,i)=>one?`<div class="rc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c}"><small>${q.head}</small><div class="pic">${q.img}</div><b style="color:${q.c}">${q.name}</b><span>${q.sub}</span></div>`
+   :`<div class="mc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c};animation-delay:${(i*0.11).toFixed(2)}s"><div class="mp">${q.img}</div><b style="color:${q.c}">${q.name}</b><small>${q.head}</small></div>`).join("");
+  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays2 on" style="--c:${hc}"></div><div class="chw open">${chImg(t,"big")}</div></div>${lv==="s"?`<div class="sstamp">S!</div>`:""}${one?cards:`<div class="mg">${cards}</div>`}
+   <div class="obt" style="animation-delay:${one?0.35:(res.length*0.11+0.3).toFixed(2)}s">${again?`<u class="again">${again.t}</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
+  chop.classList.add("show");
   const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};chop.querySelector(".ok").onclick=done;
-  const ag=chop.querySelector(".again");if(ag)ag.onclick=again.f;fxSparks(P.x,1,P.z,14,"255,205,70",4);}
- function openS(m){if(opBusy)return;opBusy=true;chop.innerHTML=`<div class="op"><div class="stage shake">${chImg(7,"big")}</div></div>`;chop.classList.add("show");vib(30);
-  setTimeout(()=>{const res=[];for(let i=0;i<m;i++)res.push(resCard(rollS()));opBusy=false;
-   const c=m===10?S_PRICE10:S_PRICE;showRes(chImg(7,"big"),"#ff5a2a",res,GEM.d>=c?{t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" · "+fmtN(c)+" 💎",f:()=>{GEM.d-=c;saveGem();updGem(true);openS(m);}}:null);},950);}
- // ---- sandık açma ----
+  const ag=chop.querySelector(".again");if(ag)ag.onclick=again.f;}
+ function openS(m,pay){if(opBusy)return;opBusy=true;
+  const res=[];for(let i=0;i<m;i++)res.push(resCard(rollS()));opBusy=false;
+  const c=m===10?S_PRICE10:S_PRICE;let ag=null;
+  if(pay==="k"){if(KEYS.s>=m)ag={t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" · "+m+" 🔑",f:()=>{KEYS.s-=m;saveKeys();openS(m,"k");}};}
+  else if(GEM.d>=c)ag={t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" · "+fmtN(c)+" 💎",f:()=>{GEM.d-=c;saveGem();updGem(true);openS(m,"g");}};
+  playOpen(7,res,ag);}
+ // ---- sandık açma: altınla (alıp hemen açar) ya da 1 anahtarla ----
  const chop=document.createElement("div");chop.id="chop";document.body.appendChild(chop);
  chop.addEventListener("pointerdown",e=>e.stopPropagation());
  let opBusy=false;
- function openTier(t,m=1){if(opBusy||CH2.c[t]<m||KEYS.k<m)return;opBusy=true;CH2.c[t]-=m;KEYS.k-=m;saveCh2();saveKeys();
-  chop.innerHTML=`<div class="op"><div class="stage shake">${chImg(t,"big")}</div></div>`;chop.classList.add("show");vib(30);
-  setTimeout(()=>{const res=[];for(let i=0;i<m;i++)res.push(resCard(rollTier(t),t));opBusy=false;
-   const ok=CH2.c[t]>=m&&KEYS.k>=m;showRes(chImg(t,"big"),TIER_COL[t],res,ok?{t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" ("+CH2.c[t]+")",f:()=>openTier(t,m)}:null);},900);}
+ // eski sürümde alınıp açılmamış sandıklar altın olarak geri verilir
+ try{const r=CH2.c.reduce((a,n,t)=>a+n*CPRICE[t],0);if(r>0){GOLD.g+=r;saveGold();CH2.c=[0,0,0,0,0,0,0];saveCh2();}}catch(e){}
+ const canPay=(t,m,pay)=>{dayFix();return CH2.n+m<=DAY_LIM&&(pay==="k"?KEYS.k>=m:GOLD.g>=CPRICE[t]*m);};
+ function openTier(t,m=1,pay="g"){if(opBusy||!canPay(t,m,pay))return;opBusy=true;
+  if(pay==="k"){KEYS.k-=m;saveKeys();}else{GOLD.g-=CPRICE[t]*m;saveGold();updGold();}
+  CH2.n+=m;saveCh2();
+  const res=[];for(let i=0;i<m;i++)res.push(resCard(rollTier(t),t));opBusy=false;
+  const lbl=(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" · "+(pay==="k"?m+" 🔑":fmtN(CPRICE[t]*m)+" 🪙");
+  playOpen(t,res,canPay(t,m,pay)?{t:lbl,f:()=>openTier(t,m,pay)}:null);}
 
  // ---- altınla geliştirme kalktı: silah detayında sandık bilgisi ve kademe atlama ----
  upWeap=function(k){const s=WSTATE[k];if(s.tier===6&&s.lvl>=WMAX)return 0;
@@ -226,7 +253,42 @@
  #chop .rc b{font-size:19px}#chop .rc span{font-size:13px;opacity:.85}
  #chop .obt{display:flex;gap:8px}
  #chop .obt u{text-decoration:none;padding:10px 16px;border-radius:11px;font-weight:800;cursor:pointer;background:linear-gradient(#f0c35a,#c48a2c);color:#2a1708;box-shadow:0 2px 0 #7a4e18}
- #chop .obt u.again{background:linear-gradient(#5fc24a,#2f8a25);color:#fff;box-shadow:0 2px 0 #1c5a16}`;
+ #chop .obt u.again{background:linear-gradient(#5fc24a,#2f8a25);color:#fff;box-shadow:0 2px 0 #1c5a16}
+ #up_mag .skey{background:linear-gradient(#b8452a,#6a1a08);box-shadow:0 2px 0 #3a0c02;color:#fff}#up_mag .skey .ksv{width:14px;height:14px}
+ #chop .st2{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+ #chop .chw{position:relative;z-index:2;animation:chdrop .45s cubic-bezier(.5,0,.6,1.5) both}
+ #chop .chw .big{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+ @keyframes chdrop{0%{transform:translateY(-120vh) scale(.8)}70%{transform:translateY(0) scale(1.08,.86)}85%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
+ #chop .halo{position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle,var(--c) 0,transparent 68%);opacity:0;transition:opacity .4s}
+ #chop .st2.shk .halo{opacity:.55;animation:hpl .5s ease-in-out infinite alternate}
+ #chop .st2.shk2 .halo{opacity:.9;animation-duration:.2s}
+ @keyframes hpl{from{transform:scale(.85)}to{transform:scale(1.15)}}
+ #chop .st2.shk .chw{animation:chsh2 .16s linear infinite}
+ #chop .st2.shk2 .chw{animation:chsh3 .08s linear infinite;filter:brightness(1.25)}
+ @keyframes chsh2{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) translateX(-3px)}75%{transform:rotate(5deg) translateX(3px)}}
+ @keyframes chsh3{0%,100%{transform:rotate(0) scale(1.06)}25%{transform:rotate(-8deg) translate(-5px,-3px) scale(1.1)}75%{transform:rotate(8deg) translate(5px,-3px) scale(1.1)}}
+ #chop .st2.pop .chw{animation:chpop .3s ease-out forwards}
+ @keyframes chpop{0%{transform:scale(1.1);filter:brightness(2.5)}100%{transform:scale(1.7);opacity:0;filter:brightness(4)}}
+ #chop .rays2{position:absolute;inset:-70px;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,var(--c) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 0,#000 25%,transparent 68%)}
+ #chop .st2.pop .rays2,#chop .rays2.on{opacity:.75;animation:rspin 6s linear infinite,rin .4s ease-out}
+ #chop .st2.s .rays2,#chop .st2.s.pop .rays2{inset:-110px}
+ @keyframes rspin{to{transform:rotate(360deg)}}@keyframes rin{from{opacity:0}}
+ #chop .stage .rays2.on{inset:-80px}
+ #chop .chw.open{animation:none;opacity:.35;transform:scale(.8)}
+ #chop .bst{position:absolute;left:50%;top:50%;z-index:3}
+ #chop .bst i{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z)/-2);border-radius:50%;box-shadow:0 0 8px currentColor;animation:bfly .75s cubic-bezier(.1,.8,.3,1) forwards}
+ @keyframes bfly{0%{transform:rotate(var(--a)) translateY(0) scale(1.4);opacity:1}100%{transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(.2);opacity:0}}
+ #chop .fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+ #chop .fl.go{animation:flsh .45s ease-out}
+ @keyframes flsh{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
+ #chop .fp{animation:cflip .5s cubic-bezier(.3,1.5,.5,1) both}
+ @keyframes cflip{0%{transform:perspective(500px) rotateY(100deg) scale(.5);opacity:0;filter:brightness(3)}60%{opacity:1}100%{transform:perspective(500px) rotateY(0) scale(1);filter:brightness(1)}}
+ #chop .fp.hot{box-shadow:0 0 16px var(--g)}
+ #chop .fp.sx{box-shadow:0 0 22px #ff5a2a,0 0 44px rgba(255,90,42,.5);animation:cflip .5s cubic-bezier(.3,1.5,.5,1) both,sgl 1s ease-in-out .5s infinite alternate}
+ @keyframes sgl{to{box-shadow:0 0 30px #ffb38a,0 0 60px rgba(255,90,42,.8)}}
+ #chop .sstamp{font:900 54px system-ui;color:#ff6a3d;text-shadow:0 0 18px #ff5a2a,0 3px 0 #6a1a08;margin:-30px 0 -10px;animation:stmp .5s cubic-bezier(.3,1.8,.5,1) both}
+ @keyframes stmp{0%{transform:scale(3) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+ #chop .obt{animation:chp .3s ease-out both}`;
  document.head.appendChild(css);
  if(window.__d3)Object.defineProperties(window.__d3,{KEYS:{get:()=>KEYS},CH2:{get:()=>CH2},GEM:{get:()=>GEM},GOLD:{get:()=>GOLD},openTier:{get:()=>openTier},rollTier:{get:()=>rollTier},BOSST:{get:()=>BOSST}});
 }
