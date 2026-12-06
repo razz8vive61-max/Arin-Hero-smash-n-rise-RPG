@@ -40,7 +40,5 @@
  const oStrike=weapStrike;weapStrike=function(i){if(EQ===SW)return swordStrike(i);return oStrike(i);};
  // 3D ikonlar (Tripo modellerinden)
  Object.assign(WIMG,{sword:__SWORD_ICONS__});
- // deneme: kılıcı başlangıç sandığının sırasına ekle (sunağın yanındaki sandıktan çıkar)
- if(SORDER.indexOf(SW)<0)SORDER.push(SW);
  saveWeap();saveChest();
 }

@@ -10,6 +10,8 @@ ls = r'''<script>window.__LS=(function(){var P="dnm_";try{if(!localStorage.getIt
 for(var j=0;j<ks.length;j++)localStorage.setItem(P+ks[j],localStorage.getItem(ks[j]));localStorage.setItem(P+"_init","1");}}catch(e){}
 return{getItem:function(k){return localStorage.getItem(P+k);},setItem:function(k,v){localStorage.setItem(P+k,v);},removeItem:function(k){localStorage.removeItem(P+k);}};})();</script>'''
 out = src.replace('localStorage.getItem', '__LS.getItem').replace('localStorage.setItem', '__LS.setItem')
+# silah seviye sınırı 300
+out = out.replace('const WMAX=150;', 'const WMAX=300;').replace('" / 150"', '" / 300"').replace('/150 · ', '/300 · ').replace('"/ 150"','"/ 300"')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
