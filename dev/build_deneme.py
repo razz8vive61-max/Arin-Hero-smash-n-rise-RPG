@@ -16,6 +16,19 @@ assert out.count('"w/"+EQ+WEAP.tier')==2
 out = out.replace('"w/"+EQ+WEAP.tier', '(WEAP&&WEAP.__s?"w/s_"+EQ:"w/"+EQ+WEAP.tier)')
 # silah seviye sınırı 300
 out = out.replace('const WMAX=150;', 'const WMAX=300;').replace('" / 150"', '" / 300"').replace('/150 · ', '/300 · ').replace('"/ 150"','"/ 300"')
+# Uruşa çöl zemini: Blender'da pişirilen doku (tex/urusa_zemin.jpg) bölge 1'in kum rengini değiştirir
+def rep1(a, b):
+    global out
+    assert out.count(a) == 1, a
+    out = out.replace(a, b)
+rep1('uniform sampler2D uCov;', 'uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;')
+rep1(' float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);',
+     ' if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);}\n float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);')
+rep1('"uRimD","uRimC"]);', '"uRimD","uRimC","uUR","uURon"]);')
+rep1('const DEPTH=program(DVS,DFS,["uLVP","uM"]);',
+     'const DEPTH=program(DVS,DFS,["uLVP","uM"]);const urTex=gl.createTexture();let urOn=0;{const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,urTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);urOn=1;};im.src="tex/urusa_zemin.jpg";}')
+rep1('gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE0);',
+     'gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,urTex);gl.uniform1i(u.uUR,4);gl.uniform1f(u.uURon,urOn);gl.activeTexture(gl.TEXTURE0);')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
