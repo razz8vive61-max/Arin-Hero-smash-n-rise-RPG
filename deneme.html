@@ -615,7 +615,7 @@ const FS=`#extension GL_OES_standard_derivatives : enable
 `+HP+`varying vec3 vW;varying vec3 vN;varying vec3 vC;varying float vMat;varying vec4 vL;
 uniform vec3 uL;uniform vec3 uSky;uniform vec3 uGnd;uniform vec3 uSun;uniform vec3 uFog;uniform vec3 uEye;uniform vec3 uTgt;uniform vec3 uPl;uniform vec3 uTint;
 uniform vec3 uL2p;uniform vec3 uL2c;uniform float uStudio;uniform vec3 uRimD;uniform vec3 uRimC;uniform float uAmb;uniform float uTorch;uniform float uTime;uniform float uA;uniform float uShOn;uniform float uSMs;uniform sampler2D uSM;
-uniform sampler2D uGD;uniform vec2 uMS;uniform sampler2D uRT;uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;
+uniform sampler2D uGD;uniform vec2 uMS;uniform sampler2D uRT;uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;uniform sampler2D uBG;uniform float uBGon;
 vec4 rp(float r,float row){return texture2D(uRT,vec2((r+0.5)/9.0,(row+0.5)/8.0));}
 float regAt(vec2 c){return c.y==1.0?3.0+(2.0-c.x):c.y*3.0+c.x;}
 void regionBlend(vec2 p,out float rA,out float rB,out float w){vec2 c=clamp(floor(p/54.0),0.0,2.0);vec2 l=p-c*54.0;rA=regAt(c);rB=rA;w=0.0;
@@ -657,7 +657,7 @@ vec3 ground(vec2 uv,float rg,out float hgt,out float spark){spark=0.0;vec3 G0=rp
  else if(k<3.5){float bl=noise(uv*vec2(31.0,27.0));c*=0.78+0.36*bl;c=mix(c,vec3(0.40,0.33,0.22),smoothstep(0.3,0.15,n2)*0.55);hgt+=bl*0.15;}
  else if(k<4.5){hgt=n1*1.0+n2*0.25+n4*0.02;c=mix(c,c*vec3(0.86,0.9,1.0),smoothstep(0.45,0.25,n1)*0.6);spark=step(0.985,hash(floor(uv*38.0)));}
  else{vec2 v=vor(uv*0.95);float gap=1.0-smoothstep(0.02,0.08,v.y-v.x);c*=0.82+0.22*hash(floor(uv*0.95+v.x*0.0)+floor(v.y*3.0))*0.0+0.22*noise(uv*0.95*1.7);c*=0.92+0.1*n3;c=mix(c,c*0.42,gap);hgt+=-gap*0.4+n3*0.1;}
- if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);}
+ if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);} else if(rg<4.5&&uBGon>0.5){float ix=rg-1.0;vec2 lc=clamp((uv-floor(uv/54.0)*54.0)/54.0,0.004,0.996);vec2 tu=(vec2(mod(ix,2.0),floor(ix/2.0))+lc)*0.5; float mul=(rg>1.5&&rg<2.5)||rg>3.5?0.84:0.93;c=texture2D(uBG,tu).rgb*mul;PCc=(rg>2.5&&rg<3.5)?PCc*0.85:mix(PCc,c*1.1,0.5)*0.9;}
  float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);
  vec3 pc=PCc*(0.9+0.12*n3+0.07*n4);float ph=n3*0.1+n4*0.05;
  if(k>4.5||(k>1.5&&k<2.5)){vec2 v=vor(uv*1.7);float gp=1.0-smoothstep(0.02,0.07,v.y-v.x);pc*=0.9+0.16*noise(uv*5.3);pc=mix(pc,pc*(k>1.5&&k<2.5?0.82:0.5),gp);ph-=gp*0.35;}
@@ -717,8 +717,8 @@ function program(vs,fs,unis){const p=gl.createProgram();gl.attachShader(p,sh(gl.
  gl.bindAttribLocation(p,0,"aP");gl.bindAttribLocation(p,1,"aN");gl.bindAttribLocation(p,2,"aC");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const u={};for(const n of unis)u[n]=gl.getUniformLocation(p,n);return{p,u};}
 gl.getExtension("OES_standard_derivatives");
-const MAIN=program(VS,FS,["uVP","uM","uLVP","uL","uSky","uGnd","uSun","uFog","uEye","uTgt","uPl","uTint","uAmb","uTorch","uTime","uA","uShOn","uSMs","uSM","uGD","uMS","uRT","uCov","uL2p","uL2c","uStudio","uRimD","uRimC","uUR","uURon"]);
-const DEPTH=program(DVS,DFS,["uLVP","uM"]);const urTex=gl.createTexture();let urOn=0;{const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,urTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);urOn=1;};im.src="tex/urusa_zemin.jpg";}
+const MAIN=program(VS,FS,["uVP","uM","uLVP","uL","uSky","uGnd","uSun","uFog","uEye","uTgt","uPl","uTint","uAmb","uTorch","uTime","uA","uShOn","uSMs","uSM","uGD","uMS","uRT","uCov","uL2p","uL2c","uStudio","uRimD","uRimC","uUR","uURon","uBG","uBGon"]);
+const DEPTH=program(DVS,DFS,["uLVP","uM"]);const ZT={};function zLoad(k,src){const t=gl.createTexture();ZT[k]={t,on:0};const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);ZT[k].on=1;};im.src=src;}zLoad("ur","tex/urusa_zemin.jpg");zLoad("bg","tex/bolgeler_zemin.jpg");
 const OVS=`attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;uniform vec3 uEye;uniform float uW;
 void main(){vec4 w=uM*vec4(aP,1.0);vec3 n=normalize((uM*vec4(aN,0.0)).xyz);vec3 p=w.xyz+n*uW;p+=normalize(p-uEye)*uW*2.2;gl_Position=uVP*vec4(p,1.0);}`;
 const OFS=HP+`uniform vec3 uCol;void main(){gl_FragColor=vec4(uCol,1.0);}`;
@@ -2328,7 +2328,7 @@ function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smTex);gl.uniform1i(u.uSM,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdTex);gl.uniform1i(u.uGD,1);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,rtTex);gl.uniform1i(u.uRT,2);
- gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,covTex);gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,urTex);gl.uniform1i(u.uUR,4);gl.uniform1f(u.uURon,urOn);gl.activeTexture(gl.TEXTURE0);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,covTex);gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,ZT.ur.t);gl.uniform1i(u.uUR,4);gl.uniform1f(u.uURon,ZT.ur.on);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,ZT.bg.t);gl.uniform1i(u.uBG,5);gl.uniform1f(u.uBGon,ZT.bg.on);gl.activeTexture(gl.TEXTURE0);
  gl.uniform2f(u.uMS,MAP.W,MAP.H);{const bl=bowLight();gl.uniform3fv(u.uL2p,bl[0]);gl.uniform3fv(u.uL2c,bl[1]);}
  gl.disable(gl.BLEND);gl.depthMask(true);
  for(const c of vis)draw(c.mesh,null);
