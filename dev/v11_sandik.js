@@ -58,7 +58,7 @@
     <div class="cbt"><u class="sbuy ${GEM.d>=S_PRICE?"":"no"}" data-n="1">Aç <i class="gm"></i>${S_PRICE}</u><u class="sbuy ${GEM.d>=S_PRICE10?"":"no"}" data-n="10">10 Aç <i class="gm"></i>${fmtN(S_PRICE10)}</u></div>
     <div class="cbt sm"><u class="skey ${KEYS.s>=1?"":"no"}" data-n="1">Aç ${KEY_SVG("#fff")} 1</u><u class="skey ${KEYS.s>=10?"":"no"}" data-n="10">10 Aç ${KEY_SVG("#fff")} 10</u></div></div>
    <p class="note">Elmas: her muhafız 5 elmas düşürür. Muhafızlar yenildikten 1 saat sonra yeniden doğar.</p>`;}
- function renderShop(){shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
+ function renderShop(){sprLoad();shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
   P2.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();showInfo(+el.dataset.t);});
   P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;dayFix();
    if(CH2.n+m>DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
@@ -108,25 +108,30 @@
   const sub=r.kind==="gold"?"+"+fmtN(r.g)+" "+__T("altın"):__T("Sv ")+s.lvl+" · "+__T("Hasar ")+fmtN(weapDamage(r.k));
   return{c,head,img:wImg(r.k,s.tier,"big"),name:TIER_NAMES[s.tier]+" "+WNAME[r.k],sub,hot:r.kind==="new"||r.kind==="up"};}
  // ---- açılış animasyonu: düşüş → titreme → patlama → kartlar tek tek dönerek açılır ----
+ const SPR=t=>`<div class="spr" data-t="${t}" style="background-image:url(tex/sandik3d/s${t}.webp)"></div>`;
+ const setF=(el,k)=>{if(el)el.style.backgroundPosition=`${(k%6)*20}% ${Math.floor(k/6)*33.3333}%`;};
+ let sprPre=false;const sprLoad=()=>{if(sprPre)return;sprPre=true;for(let i=0;i<8;i++){const im=new Image();im.src=`tex/sandik3d/s${i}.webp`;}};
  function burstHTML(n,c){let h="";for(let i=0;i<n;i++){const a=Math.round(i*360/n+Math.random()*10),d=90+Math.round(Math.random()*110),z=4+Math.round(Math.random()*6);
   h+=`<i style="--a:${a}deg;--d:${d}px;--z:${z}px;background:${i%3?c:"#fff6c8"}"></i>`;}return h;}
  function playOpen(t,res,again){const one=res.length===1,col=t<7?TIER_COL[t]:"#ff5a2a";
   const lv=res.some(q=>q.s)?"s":res.some(q=>q.hot)?"hot":"n",hc=lv==="s"?"#ff5a2a":lv==="hot"?"#ffd35a":col;
-  chop.innerHTML=`<div class="op"><div class="st2 ${lv}" style="--c:${hc}"><div class="halo"></div><div class="rays2"></div><div class="chw">${chImg(t,"big")}</div><div class="bst"></div></div></div><div class="fl"></div>`;
+  chop.innerHTML=`<div class="op"><div class="st2 ${lv}" style="--c:${hc}"><div class="halo"></div><div class="rays2"></div><div class="chw">${SPR(t)}</div><div class="bst"></div></div></div><div class="fl"></div>`;
   chop.classList.add("show");const st=chop.querySelector(".st2");let fin=false;const T=[];
-  const reveal=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);chop.onpointerup=null;showRes(t,hc,lv,res,again);};
+  const reveal=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);T.forEach(clearInterval);clearInterval(jig);chop.onpointerup=null;showRes(t,hc,lv,res,again);};
+  const sp=st.querySelector(".spr");setF(sp,0);let jig=null;
   T.push(setTimeout(()=>{st.classList.add("shk");vib(25);},420));
-  T.push(setTimeout(()=>{st.classList.add("shk2");vib(40);},1000));
-  T.push(setTimeout(()=>{st.classList.add("pop");chop.querySelector(".fl").classList.add("go");st.querySelector(".bst").innerHTML=burstHTML(lv==="s"?40:28,hc);vib(lv==="s"?[60,40,90]:70);
-   fxSparks(P.x,1,P.z,lv==="s"?26:14,lv==="s"?"255,110,50":"255,205,70",4);},1550));
-  T.push(setTimeout(reveal,1850));
+  T.push(setTimeout(()=>{st.classList.add("shk2");vib(40);let k=1;jig=setInterval(()=>{setF(sp,k);k=k%5+1;},70);},1000));
+  T.push(setTimeout(()=>{clearInterval(jig);st.classList.remove("shk","shk2");st.classList.add("pop");let k=6;const an=setInterval(()=>{setF(sp,k);k++;if(k>23)clearInterval(an);},28);T.push(an);},1550));
+  T.push(setTimeout(()=>{chop.querySelector(".fl").classList.add("go");st.querySelector(".bst").innerHTML=burstHTML(lv==="s"?40:28,hc);vib(lv==="s"?[60,40,90]:70);
+   fxSparks(P.x,1,P.z,lv==="s"?26:14,lv==="s"?"255,110,50":"255,205,70",4);},1740));
+  T.push(setTimeout(reveal,2200));
   setTimeout(()=>{chop.onpointerup=()=>reveal();},250);}
  function showRes(t,hc,lv,res,again){const one=res.length===1;
   const cards=res.map((q,i)=>one?`<div class="rc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c}"><small>${q.head}</small><div class="pic">${q.img}</div><b style="color:${q.c}">${q.name}</b><span>${q.sub}</span></div>`
    :`<div class="mc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c};animation-delay:${(i*0.11).toFixed(2)}s"><div class="mp">${q.img}</div><b style="color:${q.c}">${q.name}</b><small>${q.head}</small></div>`).join("");
-  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays2 on" style="--c:${hc}"></div><div class="chw open">${chImg(t,"big")}</div></div>${lv==="s"?`<div class="sstamp">S!</div>`:""}${one?cards:`<div class="mg">${cards}</div>`}
+  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays2 on" style="--c:${hc}"></div><div class="chw open">${SPR(t)}</div></div>${lv==="s"?`<div class="sstamp">S!</div>`:""}${one?cards:`<div class="mg">${cards}</div>`}
    <div class="obt" style="animation-delay:${one?0.35:(res.length*0.11+0.3).toFixed(2)}s">${again?`<u class="again">${again.t}</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
-  chop.classList.add("show");
+  chop.classList.add("show");setF(chop.querySelector(".chw.open .spr"),23);
   const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};chop.querySelector(".ok").onclick=done;
   const ag=chop.querySelector(".again");if(ag)ag.onclick=again.f;}
  function openS(m,pay){if(opBusy)return;opBusy=true;
@@ -267,14 +272,16 @@
  #chop .st2.shk2 .chw{animation:chsh3 .08s linear infinite;filter:brightness(1.25)}
  @keyframes chsh2{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) translateX(-3px)}75%{transform:rotate(5deg) translateX(3px)}}
  @keyframes chsh3{0%,100%{transform:rotate(0) scale(1.06)}25%{transform:rotate(-8deg) translate(-5px,-3px) scale(1.1)}75%{transform:rotate(8deg) translate(5px,-3px) scale(1.1)}}
- #chop .st2.pop .chw{animation:chpop .3s ease-out forwards}
- @keyframes chpop{0%{transform:scale(1.1);filter:brightness(2.5)}100%{transform:scale(1.7);opacity:0;filter:brightness(4)}}
+ #chop .st2.pop .chw{animation:chpop .5s ease-out forwards}
+ @keyframes chpop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1.08)}}
+ #chop .spr{width:230px;height:230px;background-size:600% 400%;background-repeat:no-repeat;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+ #chop .stage .spr{width:200px;height:200px}#chop .stage.sm .spr{width:120px;height:120px}
  #chop .rays2{position:absolute;inset:-70px;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,var(--c) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 0,#000 25%,transparent 68%)}
  #chop .st2.pop .rays2,#chop .rays2.on{opacity:.75;animation:rspin 6s linear infinite,rin .4s ease-out}
  #chop .st2.s .rays2,#chop .st2.s.pop .rays2{inset:-110px}
  @keyframes rspin{to{transform:rotate(360deg)}}@keyframes rin{from{opacity:0}}
  #chop .stage .rays2.on{inset:-80px}
- #chop .chw.open{animation:none;opacity:.35;transform:scale(.8)}
+ #chop .chw.open{animation:none;opacity:.55;transform:scale(.85)}
  #chop .bst{position:absolute;left:50%;top:50%;z-index:3}
  #chop .bst i{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z)/-2);border-radius:50%;box-shadow:0 0 8px currentColor;animation:bfly .75s cubic-bezier(.1,.8,.3,1) forwards}
  @keyframes bfly{0%{transform:rotate(var(--a)) translateY(0) scale(1.4);opacity:1}100%{transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(.2);opacity:0}}
