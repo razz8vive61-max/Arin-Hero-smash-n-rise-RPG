@@ -43,7 +43,8 @@
  let SHMSG="";
  function shopHTML(){dayFix();const cards=TIER_NAMES.map((nm,t)=>{const open=tierOpen(t),c=TIER_COL[t],n=CH2.c[t];
    return`<div class="chc ${open?"":"lk"}" style="border-color:${open?c:"rgba(255,255,255,.12)"}">${n?`<em class="cnt">x${n}</em>`:""}<i class="inf" data-t="${t}">!</i><div class="cpic">${chImg(t)}${open?"":LOCK}</div><b class="cnm" style="color:${open?c:"#aaa"}">${nm}</b>
-    ${open?`<div class="cbt"><u class="buy ${GOLD.g>=CPRICE[t]&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}"><i class="cn"></i>${fmtN(CPRICE[t])}</u><u class="opn ${n&&KEYS.k?"":"no"}" data-t="${t}">${__T("Aç")} ${KEY_SVG("#2a1708")}</u></div>`
+    ${open?`<div class="cbt"><u class="buy ${GOLD.g>=CPRICE[t]&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}" data-n="1"><i class="cn"></i>${fmtN(CPRICE[t])}</u><u class="opn ${n&&KEYS.k?"":"no"}" data-t="${t}" data-n="1">${__T("Aç")} ${KEY_SVG("#2a1708")}</u></div>
+     <div class="cbt sm"><u class="buy ${GOLD.g>=CPRICE[t]*10&&CH2.n+10<=DAY_LIM?"":"no"}" data-t="${t}" data-n="10">x10 <i class="cn"></i>${fmtN(CPRICE[t]*10)}</u><u class="opn ${n>=10&&KEYS.k>=10?"":"no"}" data-t="${t}" data-n="10">${__T("10 Aç")}</u></div>`
      :`<small>${TABLETS[t-1].n} ${__T("Tableti gerekli")}</small>`}</div>`;}).join("");
   return __TT`<div class="shtop"><span><i class="gm"></i><b>${fmtN(GEM.d)}</b></span><span>${KEY_SVG()}<b>${fmtN(KEYS.k)}</b></span><span class="lim">Bugün ${CH2.n}/${DAY_LIM}</span></div>
    ${SHMSG?`<div class="shmsg">${SHMSG}</div>`:""}
@@ -51,16 +52,22 @@
    <p class="note">Sandıktan o kademenin 5 silahından biri çıkar. Aynı silah tekrar çıkınca seviyesi artar; 300. seviyede tablet varsa bir üst kademeye geçer. Sandık açmak için 1 anahtar gerekir.</p>
    <div class="sec">Anahtar</div><div class="kyr"><div class="kic">${KEY_SVG()}</div><div class="kin"><b>Anahtar</b><small>Her görevden 1, her muhafızdan 2 anahtar düşer.</small></div>
     <u class="bk ${GEM.d>=KEY_GEM?"":"no"}" data-n="1">x1 <i class="gm"></i>${KEY_GEM}</u><u class="bk ${GEM.d>=KEY_GEM*10?"":"no"}" data-n="10">x10 <i class="gm"></i>${KEY_GEM*10}</u></div>
-   <div class="sec">S Sandığı</div><div class="kyr soon sch"><i class="inf" data-t="7">!</i><div class="kic">${chImg(7)}</div><div class="kin"><b>S Sandığı</b><small>Çok yakında · elmasla alınır, anahtarsız açılır</small></div></div>
+   <div class="sec">S Sandığı</div><div class="sbox"><i class="inf" data-t="7">!</i><div class="shd"><div class="kic">${chImg(7)}</div><div class="kin"><b>S Sandığı</b><small>Seçtiğin S silahı + ${TIER_NAMES[hiTier()]} silahları · anahtarsız açılır</small></div></div>
+    <div class="ssel">${SAPI.ST5.map(k=>`<i data-k="${k}" class="${SPC.sel===k?"on":""}"><img src="${(window.SIMG||{})[k]||""}" alt=""><small>${WNAME[k]}</small></i>`).join("")}</div>
+    <div class="spit"><span>S silahı garanti: <b>${SPC.s}/${S_PITY}</b></span><span>5x garanti: <b>${SPC.f}/${F_PITY}</b></span></div>
+    <div class="cbt"><u class="sbuy ${GEM.d>=S_PRICE?"":"no"}" data-n="1">Aç <i class="gm"></i>${S_PRICE}</u><u class="sbuy ${GEM.d>=S_PRICE10?"":"no"}" data-n="10">10 Aç <i class="gm"></i>${fmtN(S_PRICE10)}</u></div></div>
    <p class="note">Elmas: her muhafız 5 elmas düşürür. Muhafızlar yenildikten 1 saat sonra yeniden doğar.</p>`;}
  function renderShop(){shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
   P2.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();showInfo(+el.dataset.t);});
-  P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t;dayFix();
-   if(CH2.n>=DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
-   if(GOLD.g<CPRICE[t]){SHMSG=__T("Yeterli altının yok");renderShop();return;}
-   GOLD.g-=CPRICE[t];saveGold();updGold();CH2.c[t]++;CH2.n++;saveCh2();vib(20);renderShop();});
-  P2.querySelectorAll(".opn").forEach(el=>el.onclick=()=>{const t=+el.dataset.t;
-   if(!CH2.c[t])return;if(!KEYS.k){SHMSG=__T("Anahtarın yok · görevlerden ve muhafızlardan kazanılır");renderShop();return;}openTier(t);});
+  P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;dayFix();
+   if(CH2.n+m>DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
+   if(GOLD.g<CPRICE[t]*m){SHMSG=__T("Yeterli altının yok");renderShop();return;}
+   GOLD.g-=CPRICE[t]*m;saveGold();updGold();CH2.c[t]+=m;CH2.n+=m;saveCh2();vib(20);renderShop();});
+  P2.querySelectorAll(".opn").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;
+   if(CH2.c[t]<m){SHMSG=__T("Yeterli sandığın yok");renderShop();return;}if(KEYS.k<m){SHMSG=__T("Anahtarın yok · görevlerden ve muhafızlardan kazanılır");renderShop();return;}openTier(t,m);});
+  P2.querySelectorAll(".ssel i").forEach(el=>el.onclick=()=>{SPC.sel=el.dataset.k;saveSpc();renderShop();});
+  P2.querySelectorAll(".sbuy").forEach(el=>el.onclick=()=>{const m=+el.dataset.n,c=m===10?S_PRICE10:S_PRICE;if(GEM.d<c){SHMSG=__T("Yeterli elmasın yok");renderShop();return;}
+   GEM.d-=c;saveGem();updGem(true);openS(m);});
   P2.querySelectorAll(".bk").forEach(el=>el.onclick=()=>{const n=+el.dataset.n,c=n*KEY_GEM;if(GEM.d<c){SHMSG=__T("Yeterli elmasın yok");renderShop();return;}
    GEM.d-=c;saveGem();updGem(true);KEYS.k+=n;saveKeys();vib(20);renderShop();});}
  // ---- (!) içindekiler ve çıkma oranları ----
@@ -70,32 +77,50 @@
   if(t<7){const c=TIER_COL[t];return`<div class="ih" style="color:${c}">${TIER_NAMES[t]} ${__T("Sandığı")}</div><div class="isec">${__T("İçindekiler")}</div>${WT5.map(k=>row(k,t,20,c)).join("")}
    <div class="isec">${__T("Aynı silah tekrar çıkarsa")}</div>${LVP.map(([n,p])=>`<div class="ir sm"><b>${n} ${__T("seviye")}</b><em>%${p}</em></div>`).join("")}
    <p class="inote">${__T("Elinde bu kademeden düşük bir silah varsa bu kademeye yükselir. Silahın zaten daha yüksek kademedeyse sandık fiyatının yarısı kadar altın verir.")}</p>`;}
-  const h=hiTier(),c=TIER_COL[h],SC=["sword","staff","bow","hammer","dagger"];
-  return`<div class="ih" style="color:#ff6a3d">${__T("S Sandığı")}</div><div class="isec">${__T("S sınıfı silahlar")} · %5</div>
-   ${SC.map(k=>`<div class="ir"><span class="iw"><img class="wim" src="${(window.SIMG||{})[k]||""}" alt=""></span><b style="color:#ff6a3d">S ${WNAME[k]}</b><em>%1</em></div>`).join("")}
-   <div class="isec">${TIER_NAMES[h]} ${__T("silahları")} · %95</div>${WT5.map(k=>row(k,h,19,c)).join("")}
+  const h=hiTier(),c=TIER_COL[h],k=SPC.sel;
+  return`<div class="ih" style="color:#ff6a3d">${__T("S Sandığı")}</div><div class="isec">${__T("Seçtiğin S silahı")}</div>
+   <div class="ir"><span class="iw"><img class="wim" src="${(window.SIMG||{})[k]||""}" alt=""></span><b style="color:#ff6a3d">S ${WNAME[k]}</b><em>%0,5</em></div>
+   <div class="ir sm"><b>5x S ${WNAME[k]}</b><em>1/1.000</em></div><div class="ir sm"><b>10x S ${WNAME[k]}</b><em>1/10.000</em></div>
+   <div class="isec">${__T("Garantiler")}</div><div class="ir sm"><b>${__T("Her 30 sandıkta S silahı")}</b><em>${SPC.s}/${S_PITY}</em></div><div class="ir sm"><b>${__T("Her 140 sandıkta 5x")}</b><em>${SPC.f}/${F_PITY}</em></div>
+   <div class="isec">${TIER_NAMES[h]} ${__T("silahları")} · %99,5</div>${WT5.map(q=>row(q,h,"19,9",c)).join("")}
    <p class="inote">${__T("S sandığı, açtığın en yüksek kademenin silahlarını da içerir. Elmasla alınır ve anahtarsız açılır.")}</p>`;}
  const chinf=document.createElement("div");chinf.id="chinf";document.body.appendChild(chinf);
  chinf.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===chinf||e.target.classList.contains("ix"))chinf.classList.remove("show");});
  function showInfo(t){chinf.innerHTML=`<div class="ip"><i class="ix">✕</i>${infoHTML(t)}</div>`;chinf.classList.add("show");}
  const oRP=renderPanel;renderPanel=function(k){if(k==="mag")return renderShop();return oRP.apply(this,arguments);};
 
+ // ---- S sandığı: seçmeli, %0,5 S silahı, 30'da garanti, 140'ta 5x garanti, 1/1000 5x, 1/10000 10x ----
+ const S_PRICE=250,S_PRICE10=2250,S_RATE=0.005,S_PITY=30,F_PITY=140,P5=1/1000,P10=1/10000;
+ let SPC={sel:"sword",s:0,f:0,tot:0};try{const v=JSON.parse(localStorage.getItem("arin_spc")||"null");if(v)Object.assign(SPC,v);}catch(e){}
+ const saveSpc=()=>{try{localStorage.setItem("arin_spc",JSON.stringify(SPC));}catch(e){}};
+ function rollS(){SPC.s++;SPC.f++;SPC.tot++;const k=SPC.sel;let n=0;
+  if(Math.random()<P10)n=10;else if(SPC.f>=F_PITY||Math.random()<P5)n=5;else if(SPC.s>=S_PITY||Math.random()<S_RATE)n=1;
+  if(n){if(n>=5)SPC.f=0;SPC.s=0;saveSpc();const first=SAPI.sGive(k,n);return{k,s:true,n,first};}
+  saveSpc();return rollTier(hiTier());}
+ function resCard(r,t){if(r.s){const w=WSTATE[r.k],c=SAPI.S_COL;const head=r.n>=5?r.n+"x! "+(r.first?__T("Yeni S silahı!"):""):r.first?__T("Yeni S silahı!"):"+1 "+__T("seviye");
+   return{c,head,img:`<img class="wim big" src="${(window.SIMG||{})[r.k]||""}" alt="">`,name:"S "+WNAME[r.k],sub:__T("Sv ")+w.sl,hot:true};}
+  const s=WSTATE[r.k],c=TIER_COL[s.tier];
+  const head=r.kind==="new"?__T("Yeni silah!"):r.kind==="up"?__T("Kademe atladı!"):r.kind==="lvl"?"+"+r.n+" "+__T("seviye"):__T("Düşük kademe · altına çevrildi");
+  const sub=r.kind==="gold"?"+"+fmtN(r.g)+" "+__T("altın"):__T("Sv ")+s.lvl+" · "+__T("Hasar ")+fmtN(weapDamage(r.k));
+  return{c,head,img:wImg(r.k,s.tier,"big"),name:TIER_NAMES[s.tier]+" "+WNAME[r.k],sub,hot:r.kind==="new"||r.kind==="up"};}
+ function showRes(img,col,res,again){const one=res.length===1;
+  const cards=res.map(q=>one?`<div class="rc" style="border-color:${q.c};box-shadow:0 0 30px ${q.c}66"><small>${q.head}</small><div class="pic">${q.img}</div><b style="color:${q.c}">${q.name}</b><span>${q.sub}</span></div>`
+   :`<div class="mc ${q.hot?"hot":""}" style="border-color:${q.c}"><div class="mp">${q.img}</div><b style="color:${q.c}">${q.name}</b><small>${q.head}</small></div>`).join("");
+  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays" style="--c:${col}"></div>${img}</div>${one?cards:`<div class="mg">${cards}</div>`}
+   <div class="obt">${again?`<u class="again">${again.t}</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
+  const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};chop.querySelector(".ok").onclick=done;
+  const ag=chop.querySelector(".again");if(ag)ag.onclick=again.f;fxSparks(P.x,1,P.z,14,"255,205,70",4);}
+ function openS(m){if(opBusy)return;opBusy=true;chop.innerHTML=`<div class="op"><div class="stage shake">${chImg(7,"big")}</div></div>`;chop.classList.add("show");vib(30);
+  setTimeout(()=>{const res=[];for(let i=0;i<m;i++)res.push(resCard(rollS()));opBusy=false;
+   const c=m===10?S_PRICE10:S_PRICE;showRes(chImg(7,"big"),"#ff5a2a",res,GEM.d>=c?{t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" · "+fmtN(c)+" 💎",f:()=>{GEM.d-=c;saveGem();updGem(true);openS(m);}}:null);},950);}
  // ---- sandık açma ----
  const chop=document.createElement("div");chop.id="chop";document.body.appendChild(chop);
  chop.addEventListener("pointerdown",e=>e.stopPropagation());
  let opBusy=false;
- function openTier(t){if(opBusy||!CH2.c[t]||!KEYS.k)return;opBusy=true;CH2.c[t]--;KEYS.k--;saveCh2();saveKeys();
+ function openTier(t,m=1){if(opBusy||CH2.c[t]<m||KEYS.k<m)return;opBusy=true;CH2.c[t]-=m;KEYS.k-=m;saveCh2();saveKeys();
   chop.innerHTML=`<div class="op"><div class="stage shake">${chImg(t,"big")}</div></div>`;chop.classList.add("show");vib(30);
-  setTimeout(()=>{const r=rollTier(t),s=WSTATE[r.k],c=TIER_COL[s.tier];
-   const head=r.kind==="new"?__T("Yeni silah!"):r.kind==="up"?__T("Kademe atladı!"):r.kind==="lvl"?"+"+r.n+" "+__T("seviye"):__T("Düşük kademe · altına çevrildi");
-   const sub=r.kind==="gold"?"+"+fmtN(r.g)+" "+__T("altın"):__T("Sv ")+s.lvl+" · "+__T("Hasar ")+fmtN(weapDamage(r.k));
-   const more=CH2.c[t]&&KEYS.k;
-   chop.innerHTML=`<div class="op"><div class="stage"><div class="rays" style="--c:${TIER_COL[t]}"></div>${chImg(t,"big")}</div>
-    <div class="rc" style="border-color:${c};box-shadow:0 0 30px ${c}66"><small>${head}</small><div class="pic">${wImg(r.k,s.tier,"big")}</div><b style="color:${c}">${weapName(r.k)}</b><span>${sub}</span></div>
-    <div class="obt">${more?`<u class="again">${__T("Bir tane daha aç")} (${CH2.c[t]})</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
-   const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};
-   chop.querySelector(".ok").onclick=done;const ag=chop.querySelector(".again");if(ag)ag.onclick=()=>{opBusy=false;openTier(t);};
-   opBusy=false;fxSparks(P.x,1,P.z,14,"255,205,70",4);},900);}
+  setTimeout(()=>{const res=[];for(let i=0;i<m;i++)res.push(resCard(rollTier(t),t));opBusy=false;
+   const ok=CH2.c[t]>=m&&KEYS.k>=m;showRes(chImg(t,"big"),TIER_COL[t],res,ok?{t:(m===10?__T("10 Aç"):__T("Bir tane daha aç"))+" ("+CH2.c[t]+")",f:()=>openTier(t,m)}:null);},900);}
 
  // ---- altınla geliştirme kalktı: silah detayında sandık bilgisi ve kademe atlama ----
  upWeap=function(k){const s=WSTATE[k];if(s.tier===6&&s.lvl>=WMAX)return 0;
@@ -157,6 +182,22 @@
  #up_mag .kin{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px}
  #up_mag .kin small{font-size:11px;opacity:.75}
  #up_mag .bk{flex:none;background:linear-gradient(#5aa8e0,#2a6aa8);box-shadow:0 2px 0 #1a4470;color:#fff;padding:7px 9px}
+ #up_mag .cbt.sm{margin-top:4px}#up_mag .cbt.sm u{padding:5px 4px;font-size:11.5px}
+ #up_mag .sbox{position:relative;border:2px solid #ff5a2a;border-radius:14px;padding:10px;background:linear-gradient(rgba(120,20,8,.35),rgba(0,0,0,.25));box-shadow:0 0 18px rgba(255,90,42,.25)}
+ #up_mag .shd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#up_mag .shd .kic{width:70px;height:70px}#up_mag .shd .kic .cim{width:70px;height:70px}
+ #up_mag .ssel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:8px}
+ #up_mag .ssel i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:10px;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);cursor:pointer}
+ #up_mag .ssel i.on{border-color:#ff5a2a;background:rgba(255,90,42,.2);box-shadow:0 0 10px rgba(255,90,42,.5)}
+ #up_mag .ssel img{height:44px;max-width:100%;object-fit:contain}#up_mag .ssel small{font-size:10px}
+ #up_mag .spit{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:8px;opacity:.9}#up_mag .spit b{color:#ffb38a}
+ #up_mag .sbuy{background:linear-gradient(#ff7a3a,#c0391b);box-shadow:0 2px 0 #6a1a08;color:#fff}
+ #chop .stage.sm{width:120px;height:110px}#chop .stage.sm .big{width:110px;height:110px}
+ #chop .mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(400px,94vw)}
+ #chop .mc{border:2px solid;border-radius:10px;background:linear-gradient(#3a2614,#22160b);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;animation:chp .35s cubic-bezier(.3,1.6,.5,1) both}
+ #chop .mc.hot{box-shadow:0 0 14px rgba(255,211,90,.6)}
+ #chop .mc .mp{height:62px;display:flex;align-items:center}#chop .mc .mp img{max-height:62px;max-width:100%}
+ #chop .mc b{font-size:9.5px;line-height:1.1}#chop .mc small{font-size:9px;opacity:.8}
+ #chop .rc .pic img.wim.big{max-height:120px}
  #chop{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,6,2,.72)}
  #chop.show{display:flex}
  #chop .op{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}

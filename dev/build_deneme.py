@@ -10,6 +10,10 @@ ls = r'''<script>window.__LS=(function(){var P="dnm_";try{if(!localStorage.getIt
 for(var j=0;j<ks.length;j++)localStorage.setItem(P+ks[j],localStorage.getItem(ks[j]));localStorage.setItem(P+"_init","1");}}catch(e){}
 return{getItem:function(k){return localStorage.getItem(P+k);},setItem:function(k,v){localStorage.setItem(P+k,v);},removeItem:function(k){localStorage.removeItem(P+k);}};})();</script>'''
 out = src.replace('localStorage.getItem', '__LS.getItem').replace('localStorage.setItem', '__LS.setItem')
+# S silahları: isim değişebilir, model anahtarı S'yi tanır
+out = out.replace('const weapName=(t=EQ)=>', 'let weapName=(t=EQ)=>')
+assert out.count('"w/"+EQ+WEAP.tier')==2
+out = out.replace('"w/"+EQ+WEAP.tier', '(WEAP&&WEAP.__s?"w/s_"+EQ:"w/"+EQ+WEAP.tier)')
 # silah seviye sınırı 300
 out = out.replace('const WMAX=150;', 'const WMAX=300;').replace('" / 150"', '" / 300"').replace('/150 · ', '/300 · ').replace('"/ 150"','"/ 300"')
 head = out.find('<head>') + len('<head>')
@@ -34,6 +38,9 @@ anchor='"Hançer": "Dagger",'
 assert anchor in out
 out=out.replace(anchor,anchor+''.join(' %s: %s,'%(json.dumps(k,ensure_ascii=False),json.dumps(v,ensure_ascii=False)) for k,v in tr.items()),1)
 
+# yamalar dahil tüm kayıtlar ayrı alana
+out = out.replace('localStorage.getItem', '__LS.getItem').replace('localStorage.setItem', '__LS.setItem')
+out = out.replace('__LS.getItem(P+', 'localStorage.getItem(P+').replace('__LS.setItem(P+', 'localStorage.setItem(P+').replace('__LS.getItem(ks[j])', 'localStorage.getItem(ks[j])')
 # 3) DENEME etiketi
 badge = '<div id="dnmtag" style="position:fixed;left:50%;transform:translateX(-50%);top:2px;z-index:99;background:#c0392b;color:#fff;font:700 10px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85">DENEME</div>'
 out = out.replace('</body>', badge + '</body>', 1)
