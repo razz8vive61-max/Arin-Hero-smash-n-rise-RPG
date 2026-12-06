@@ -4322,6 +4322,8 @@ showUpdate=(function(o){return function(){const r=o.apply(this,arguments);SHW.du
  document.head.appendChild(css);
  if(window.__d3)Object.defineProperties(window.__d3,{KEYS:{get:()=>KEYS},CH2:{get:()=>CH2},GEM:{get:()=>GEM},GOLD:{get:()=>GOLD},openTier:{get:()=>openTier},rollTier:{get:()=>rollTier},BOSST:{get:()=>BOSST}});
 }
+// ---- deneme hediyesi: bir kez +100.000 altın ve +100.000 elmas ----
+try{if(!__LS.getItem("arin_gift1")){GOLD.g+=100000;saveGold();updGold(true);GEM.d+=100000;saveGem();updGem(true);__LS.setItem("arin_gift1","1");}}catch(e){}
 
 }
 </script>
