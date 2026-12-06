@@ -5,6 +5,9 @@
  const DAY_LIM=100,KEY_GEM=10,BOSS_KEY=2,BOSS_GEM=5,BOSS_RESP=3600e3;
  const WT5=["staff","hammer","dagger","bow","sword"];
  const tierOpen=t=>t===0||!!PROG.tab[t];
+ const CHIMG=__CHEST_IMGS__;
+ window.SIMG=__S_ICONS__;
+ const chImg=(t,cls="cim")=>`<img class="${cls}" src="${CHIMG[t]}" alt="">`;
  window.KEYS={k:0,s:0};try{const v=JSON.parse(localStorage.getItem("arin_keys")||"null");if(v&&typeof v.k==="number")Object.assign(KEYS,v);}catch(e){}
  const saveKeys=()=>{try{localStorage.setItem("arin_keys",JSON.stringify(KEYS));}catch(e){}};
  let CH2={c:[0,0,0,0,0,0,0],day:"",n:0};try{const v=JSON.parse(localStorage.getItem("arin_ch2")||"null");if(v&&v.c)Object.assign(CH2,v);}catch(e){}
@@ -39,7 +42,7 @@
  const bm=bbar.querySelector('b[data-k="mag"]');if(bm)bm.classList.remove("soon");
  let SHMSG="";
  function shopHTML(){dayFix();const cards=TIER_NAMES.map((nm,t)=>{const open=tierOpen(t),c=TIER_COL[t],n=CH2.c[t];
-   return`<div class="chc ${open?"":"lk"}" style="border-color:${open?c:"rgba(255,255,255,.12)"}">${n?`<em class="cnt">x${n}</em>`:""}<div class="cpic">${chSvg(t,false)}${open?"":LOCK}</div><b class="cnm" style="color:${open?c:"#aaa"}">${nm}</b>
+   return`<div class="chc ${open?"":"lk"}" style="border-color:${open?c:"rgba(255,255,255,.12)"}">${n?`<em class="cnt">x${n}</em>`:""}<i class="inf" data-t="${t}">!</i><div class="cpic">${chImg(t)}${open?"":LOCK}</div><b class="cnm" style="color:${open?c:"#aaa"}">${nm}</b>
     ${open?`<div class="cbt"><u class="buy ${GOLD.g>=CPRICE[t]&&CH2.n<DAY_LIM?"":"no"}" data-t="${t}"><i class="cn"></i>${fmtN(CPRICE[t])}</u><u class="opn ${n&&KEYS.k?"":"no"}" data-t="${t}">${__T("Aç")} ${KEY_SVG("#2a1708")}</u></div>`
      :`<small>${TABLETS[t-1].n} ${__T("Tableti gerekli")}</small>`}</div>`;}).join("");
   return __TT`<div class="shtop"><span><i class="gm"></i><b>${fmtN(GEM.d)}</b></span><span>${KEY_SVG()}<b>${fmtN(KEYS.k)}</b></span><span class="lim">Bugün ${CH2.n}/${DAY_LIM}</span></div>
@@ -48,9 +51,10 @@
    <p class="note">Sandıktan o kademenin 5 silahından biri çıkar. Aynı silah tekrar çıkınca seviyesi artar; 300. seviyede tablet varsa bir üst kademeye geçer. Sandık açmak için 1 anahtar gerekir.</p>
    <div class="sec">Anahtar</div><div class="kyr"><div class="kic">${KEY_SVG()}</div><div class="kin"><b>Anahtar</b><small>Her görevden 1, her muhafızdan 2 anahtar düşer.</small></div>
     <u class="bk ${GEM.d>=KEY_GEM?"":"no"}" data-n="1">x1 <i class="gm"></i>${KEY_GEM}</u><u class="bk ${GEM.d>=KEY_GEM*10?"":"no"}" data-n="10">x10 <i class="gm"></i>${KEY_GEM*10}</u></div>
-   <div class="sec">S Sandığı</div><div class="kyr soon"><div class="kic">${chSvg(6,false)}</div><div class="kin"><b>S Sandığı</b><small>Çok yakında · elmasla alınır, anahtarsız açılır</small></div></div>
+   <div class="sec">S Sandığı</div><div class="kyr soon sch"><i class="inf" data-t="7">!</i><div class="kic">${chImg(7)}</div><div class="kin"><b>S Sandığı</b><small>Çok yakında · elmasla alınır, anahtarsız açılır</small></div></div>
    <p class="note">Elmas: her muhafız 5 elmas düşürür. Muhafızlar yenildikten 1 saat sonra yeniden doğar.</p>`;}
  function renderShop(){shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
+  P2.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();showInfo(+el.dataset.t);});
   P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t;dayFix();
    if(CH2.n>=DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
    if(GOLD.g<CPRICE[t]){SHMSG=__T("Yeterli altının yok");renderShop();return;}
@@ -59,6 +63,21 @@
    if(!CH2.c[t])return;if(!KEYS.k){SHMSG=__T("Anahtarın yok · görevlerden ve muhafızlardan kazanılır");renderShop();return;}openTier(t);});
   P2.querySelectorAll(".bk").forEach(el=>el.onclick=()=>{const n=+el.dataset.n,c=n*KEY_GEM;if(GEM.d<c){SHMSG=__T("Yeterli elmasın yok");renderShop();return;}
    GEM.d-=c;saveGem();updGem(true);KEYS.k+=n;saveKeys();vib(20);renderShop();});}
+ // ---- (!) içindekiler ve çıkma oranları ----
+ const LVP=[["+1",58.5],["+2",38],["+3",3.5]];
+ const hiTier=()=>{let h=0;for(let t=0;t<7;t++)if(tierOpen(t))h=t;return h;};
+ function infoHTML(t){const row=(k,tt,p,c)=>`<div class="ir"><span class="iw">${wImg(k,tt)}</span><b style="color:${c}">${tt>=0?TIER_NAMES[tt]+" ":""}${WNAME[k]}</b><em>%${p}</em></div>`;
+  if(t<7){const c=TIER_COL[t];return`<div class="ih" style="color:${c}">${TIER_NAMES[t]} ${__T("Sandığı")}</div><div class="isec">${__T("İçindekiler")}</div>${WT5.map(k=>row(k,t,20,c)).join("")}
+   <div class="isec">${__T("Aynı silah tekrar çıkarsa")}</div>${LVP.map(([n,p])=>`<div class="ir sm"><b>${n} ${__T("seviye")}</b><em>%${p}</em></div>`).join("")}
+   <p class="inote">${__T("Elinde bu kademeden düşük bir silah varsa bu kademeye yükselir. Silahın zaten daha yüksek kademedeyse sandık fiyatının yarısı kadar altın verir.")}</p>`;}
+  const h=hiTier(),c=TIER_COL[h],SC=["sword","staff","bow","hammer","dagger"];
+  return`<div class="ih" style="color:#ff6a3d">${__T("S Sandığı")}</div><div class="isec">${__T("S sınıfı silahlar")} · %5</div>
+   ${SC.map(k=>`<div class="ir"><span class="iw"><img class="wim" src="${(window.SIMG||{})[k]||""}" alt=""></span><b style="color:#ff6a3d">S ${WNAME[k]}</b><em>%1</em></div>`).join("")}
+   <div class="isec">${TIER_NAMES[h]} ${__T("silahları")} · %95</div>${WT5.map(k=>row(k,h,19,c)).join("")}
+   <p class="inote">${__T("S sandığı, açtığın en yüksek kademenin silahlarını da içerir. Elmasla alınır ve anahtarsız açılır.")}</p>`;}
+ const chinf=document.createElement("div");chinf.id="chinf";document.body.appendChild(chinf);
+ chinf.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===chinf||e.target.classList.contains("ix"))chinf.classList.remove("show");});
+ function showInfo(t){chinf.innerHTML=`<div class="ip"><i class="ix">✕</i>${infoHTML(t)}</div>`;chinf.classList.add("show");}
  const oRP=renderPanel;renderPanel=function(k){if(k==="mag")return renderShop();return oRP.apply(this,arguments);};
 
  // ---- sandık açma ----
@@ -66,12 +85,12 @@
  chop.addEventListener("pointerdown",e=>e.stopPropagation());
  let opBusy=false;
  function openTier(t){if(opBusy||!CH2.c[t]||!KEYS.k)return;opBusy=true;CH2.c[t]--;KEYS.k--;saveCh2();saveKeys();
-  chop.innerHTML=`<div class="op"><div class="stage shake">${chSvg(t,false)}</div></div>`;chop.classList.add("show");vib(30);
+  chop.innerHTML=`<div class="op"><div class="stage shake">${chImg(t,"big")}</div></div>`;chop.classList.add("show");vib(30);
   setTimeout(()=>{const r=rollTier(t),s=WSTATE[r.k],c=TIER_COL[s.tier];
    const head=r.kind==="new"?__T("Yeni silah!"):r.kind==="up"?__T("Kademe atladı!"):r.kind==="lvl"?"+"+r.n+" "+__T("seviye"):__T("Düşük kademe · altına çevrildi");
    const sub=r.kind==="gold"?"+"+fmtN(r.g)+" "+__T("altın"):__T("Sv ")+s.lvl+" · "+__T("Hasar ")+fmtN(weapDamage(r.k));
    const more=CH2.c[t]&&KEYS.k;
-   chop.innerHTML=`<div class="op"><div class="stage"><div class="rays" style="--c:${TIER_COL[t]}"></div>${chSvg(t,true)}</div>
+   chop.innerHTML=`<div class="op"><div class="stage"><div class="rays" style="--c:${TIER_COL[t]}"></div>${chImg(t,"big")}</div>
     <div class="rc" style="border-color:${c};box-shadow:0 0 30px ${c}66"><small>${head}</small><div class="pic">${wImg(r.k,s.tier,"big")}</div><b style="color:${c}">${weapName(r.k)}</b><span>${sub}</span></div>
     <div class="obt">${more?`<u class="again">${__T("Bir tane daha aç")} (${CH2.c[t]})</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
    const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};
@@ -114,8 +133,13 @@
  #up_mag .chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #up_mag .chc{position:relative;border:2px solid;border-radius:14px;background:rgba(0,0,0,.25);padding:8px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px}
  #up_mag .chc.lk{opacity:.6}
- #up_mag .chc .cnt{position:absolute;right:7px;top:6px;font-style:normal;font-weight:900;font-size:13px;background:#c0392b;border-radius:8px;padding:1px 7px}
- #up_mag .cpic{position:relative;width:74px;height:62px;display:flex;align-items:center;justify-content:center}
+ #up_mag .inf{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:linear-gradient(#f0c35a,#c48a2c);color:#2a1708;font-style:normal;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #7a4e18;cursor:pointer;z-index:2}
+ #up_mag .sch{position:relative}
+ #up_mag .cim{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+ #up_mag .kic .cim{width:52px;height:52px}
+ #up_mag .chc.lk .cim{filter:grayscale(.85) brightness(.7)}
+ #up_mag .chc .cnt{position:absolute;left:7px;top:6px;font-style:normal;font-weight:900;font-size:13px;background:#c0392b;border-radius:8px;padding:1px 7px}
+ #up_mag .cpic{position:relative;width:96px;height:92px;display:flex;align-items:center;justify-content:center}
  #up_mag .cpic .chsvg{width:74px;height:62px}
  #up_mag .cpic>svg:not(.chsvg){position:absolute;width:26px;height:26px}
  #up_mag .cnm{font-size:13.5px}
@@ -137,7 +161,19 @@
  #chop.show{display:flex}
  #chop .op{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
  #chop .stage{position:relative;width:170px;height:140px;display:flex;align-items:center;justify-content:center}
- #chop .stage .chsvg{width:160px;height:130px;position:relative}
+ #chop .stage .big{width:190px;height:190px;object-fit:contain;position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+ #chop .stage{width:200px;height:190px}
+ #chinf{position:fixed;inset:0;z-index:31;display:none;align-items:center;justify-content:center;background:rgba(10,6,2,.6)}
+ #chinf.show{display:flex}
+ #chinf .ip{position:relative;width:min(340px,88vw);max-height:80vh;overflow:auto;background:linear-gradient(#3a2614,#22160b);border:2px solid #a8742e;border-radius:16px;padding:14px 14px 12px;color:#fff}
+ #chinf .ix{position:absolute;right:10px;top:8px;font-style:normal;font-size:18px;cursor:pointer;opacity:.8}
+ #chinf .ih{font-weight:900;font-size:18px;margin:0 0 6px}
+ #chinf .isec{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#ffd35a;font-weight:800;margin:10px 0 4px}
+ #chinf .ir{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.05);margin:3px 0;font-size:13px}
+ #chinf .ir.sm{padding:5px 8px}
+ #chinf .ir b{flex:1}#chinf .ir em{font-style:normal;font-weight:900;color:#9be37f}
+ #chinf .iw{width:30px;height:38px;display:flex;align-items:center;justify-content:center}#chinf .iw img{max-height:38px;max-width:30px}
+ #chinf .inote{font-size:11.5px;opacity:.75;margin:10px 0 0;line-height:1.4}
  #chop .stage.shake{animation:chsh .18s infinite}
  @keyframes chsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
  #chop .rays{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,var(--c) 0,rgba(255,220,120,.35) 35%,transparent 70%);animation:chr 1.6s ease-out}

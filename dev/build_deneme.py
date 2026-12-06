@@ -20,6 +20,8 @@ icons = json.load(open(os.path.join(ROOT, 'dev', 'icons.json')))
 patch = ''
 for f in sorted(glob.glob(os.path.join(ROOT, 'dev', 'v11_*.js'))):
     patch += open(f, encoding='utf-8').read()
+ch = json.load(open(os.path.join(ROOT, 'dev', 'chests.json')))
+patch = patch.replace('__CHEST_IMGS__', json.dumps([ch[k] for k in ['sandik_0_ahsap','sandik_1_bakir','sandik_2_bronz','sandik_3_demir','sandik_4_obsidyen','sandik_5_altinlapis','sandik_6_goksel','sandik_S']]))
 patch = patch.replace('__SWORD_ICONS__', json.dumps([icons['sword%d' % i] for i in range(7)]))
 patch = patch.replace('__S_ICONS__', json.dumps({k: icons['s_' + k] for k in ['sword', 'staff', 'bow', 'hammer', 'dagger']}))
 end = out.find('\n}\n</script>\n<script>if("serviceWorker"')
