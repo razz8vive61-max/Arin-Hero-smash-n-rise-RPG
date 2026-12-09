@@ -6,20 +6,35 @@
   if (!AdMob) return;
 
   var REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917'; // Google test rewarded unit
-  var ready = false;
+  var lastError = '';
 
-  AdMob.initialize({ initializeForTesting: true }).then(function () { ready = true; });
+  function errText(stage, e) {
+    var m = (e && (e.message || e.errorMessage || e.code)) || String(e);
+    try { if (e && typeof e === 'object') m += ' ' + JSON.stringify(e); } catch (x) {}
+    return stage + ': ' + m;
+  }
 
-  // Game code can call: ArinAds.showRewarded().then(function (ok) { if (ok) giveReward(); })
+  var initPromise = AdMob.initialize({ initializeForTesting: true })
+    .then(function () { return true; }, function (e) { lastError = errText('BAŞLATMA', e); return false; });
+
   window.ArinAds = {
+    lastError: function () { return lastError; },
+    // Game code: ArinAds.showRewarded().then(function (ok) { if (ok) giveReward(); })
     showRewarded: function () {
-      if (!ready) return Promise.resolve(false);
+      var initErr = lastError;
       var rewarded = false;
       var sub = AdMob.addListener('onRewardedVideoAdReward', function () { rewarded = true; });
-      return AdMob.prepareRewardVideoAd({ adId: REWARDED_ID, isTesting: true })
-        .then(function () { return AdMob.showRewardVideoAd(); })
-        .then(function (item) { return rewarded || !!(item && (item.amount !== undefined || item.type !== undefined)); }, function () { return false; })
-        .then(function (ok) { Promise.resolve(sub).then(function (s) { s && s.remove && s.remove(); }); return ok; });
+      function cleanup() { Promise.resolve(sub).then(function (s) { s && s.remove && s.remove(); }); }
+      return initPromise.then(function (ok) {
+        if (!ok) { lastError = initErr; return false; }
+        lastError = '';
+        return AdMob.prepareRewardVideoAd({ adId: REWARDED_ID, isTesting: true })
+          .then(null, function (e) { lastError = errText('YÜKLEME', e); throw e; })
+          .then(function () { return AdMob.showRewardVideoAd(); })
+          .then(function (item) {
+            return rewarded || !!(item && (item.amount !== undefined || item.type !== undefined));
+          }, function (e) { if (!lastError) lastError = errText('GÖSTERME', e); return false; });
+      }).then(function (ok) { cleanup(); return ok; });
     }
   };
 
@@ -33,7 +48,7 @@
       b.disabled = true; b.textContent = '...';
       window.ArinAds.showRewarded().then(function (ok) {
         b.disabled = false; b.textContent = 'REKLAM TEST';
-        alert(ok ? 'Reklam izlendi, ödül verilecekti ✓' : 'Reklam gösterilemedi / yarıda kapatıldı');
+        alert(ok ? 'Reklam izlendi ✓' : ('Reklam olmadı.\n' + (window.ArinAds.lastError() || 'Reklam yarıda kapatıldı (ödül yok)')));
       });
     };
     document.body.appendChild(b);
