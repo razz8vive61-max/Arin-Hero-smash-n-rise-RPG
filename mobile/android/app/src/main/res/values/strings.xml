@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Arin Hero TEST</string>
+    <string name="title_activity_main">Arin Hero TEST</string>
+    <string name="package_name">com.smashnrise.arinhero.test</string>
+    <string name="custom_url_scheme">com.smashnrise.arinhero.test</string>
+    <!-- Google official TEST AdMob app id; replace with the real one before release -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

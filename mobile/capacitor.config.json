@@ -1,0 +1,8 @@
+{
+  "appId": "com.smashnrise.arinhero.test",
+  "appName": "Arin Hero TEST",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
