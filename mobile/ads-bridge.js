@@ -28,7 +28,7 @@
       return initPromise.then(function (ok) {
         if (!ok) { lastError = initErr; return false; }
         lastError = '';
-        return AdMob.prepareRewardVideoAd({ adId: REWARDED_ID, isTesting: true })
+        return AdMob.prepareRewardVideoAd({ adId: REWARDED_ID, isTesting: true, immersiveMode: true })
           .then(null, function (e) { lastError = errText('YÜKLEME', e); throw e; })
           .then(function () { return AdMob.showRewardVideoAd(); })
           .then(function (item) {
