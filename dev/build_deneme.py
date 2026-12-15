@@ -2,7 +2,7 @@
 """index.html'den deneme.html üretir: ayrı kayıt alanı (canlı oyunu etkilemez) + dev/v11_*.js yamaları."""
 import json, os, re, glob, sys
 LIVE = len(sys.argv) > 1 and sys.argv[1] == 'live'
-TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js'}
+TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js'}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dev', 'base.html'), encoding='utf-8').read()
@@ -36,13 +36,36 @@ rep1('gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE0);',
 # Seçkin/muhafız halkası: kameraya çok yakın ya da ekran dışındayken dev çizilip ekranı krem sise boğuyordu
 rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0)continue;',
      'const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0||R>Math.min(W,H)*0.35||s[0]<-R||s[0]>W+R||s[1]<-R||s[1]>H+R)continue;')
+# ===== v12: Uruşa bölümleri, yeni görevler =====
+# kamptaki son yaratık ölmeden de herkes kendi 10 sn'siyle doğar; "yuva dağıt" görevi kamptan 5 yaratık sayar
+rep1('&&e.camp&&e.camp.id>=0&&!e.boss&&!e.tg&&!campGo(e)){e.respawn=0.3;continue;}', '&&false){continue;}')
+rep1('ENEMIES.every(q=>q.camp!==e.camp||q===e||q.state==="dead"))CHN.p[r]++;}', 'campHit(e))CHN.p[r]++;}')
+rep1('function campGo(e){', 'function campHit(e){const c=e.camp;c.kc=(c.kc||0)+1;if(c.kc>=5){c.kc=0;return true;}return false;}\nfunction campGo(e){')
+# yaratık üstü: "Sv 12 · altın" tek satırda; "Seçkin" yazısı yok
+rep1('if(near)drawGoldTag(s[0],s[1]-10,goldEst(e));', 'if(near)drawMobTag(s[0],s[1]-10,e);')
+i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z]);'); i1 = out.index('}}}', i0)
+out = out[:i0] + '}}' + out[i1+3:]
+# silah yükseltme görevleri yerine yetenek görevleri
+rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
+# kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
+rep1(',smoothstep(0.32,0.5,bw)*0.5);a=cov*', ',smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*')
+rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOG&&c.regs.includes(0)));')
+rep1(' // clouds over undiscovered regions', ' if(window.V12DECO)V12DECO(mb,x0c,z0c);\n  // clouds over undiscovered regions')
+# yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
+rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name)+".glb"+(')
+# "seçkin" kelimesi oyuncuya gösterilmez (metinler ve İngilizce sözlük birlikte değişir)
+for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('seçkin bekçiyi devir','iri yarı yaratığı devir'),('seçkin bekçi daha devir','iri yarı yaratık daha devir'),
+             ('seçkin düşman yen','iri yarı yaratık yen'),('Seçkin düşmanlardan','İri yarı yaratıklardan'),('seçkin düşmanlardan','iri yarı yaratıklardan'),
+             ('an elite keeper','a hulking creature'),("the region's elite warriors","the region's hulking creatures"),('another elite keeper','another hulking creature'),
+             ('elite warriors of the region','hulking creatures of the region'),('more elite keepers','more hulking creatures'),('elite keepers','hulking creatures'),('elite enemies','hulking creatures'),('seçkin yaratı','iri yarı yaratı')]:
+    out = out.replace(a, b)
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
 # 2) yamalar ana betiğin sonuna (aynı blok içine) eklenir
 icons = json.load(open(os.path.join(ROOT, 'dev', 'icons.json')))
 patch = ''
-for f in sorted(glob.glob(os.path.join(ROOT, 'dev', 'v11_*.js'))):
+for f in sorted(glob.glob(os.path.join(ROOT, 'dev', 'v1[12]_*.js'))):
     if LIVE and os.path.basename(f) in TEST_ONLY: continue
     patch += open(f, encoding='utf-8').read()
 ch = json.load(open(os.path.join(ROOT, 'dev', 'chests.json')))
@@ -70,6 +93,8 @@ else:
     # yamalar dahil tüm kayıtlar ayrı alana
     out = out.replace('localStorage.getItem', '__LS.getItem').replace('localStorage.setItem', '__LS.setItem')
     out = out.replace('__LS.getItem(P+', 'localStorage.getItem(P+').replace('__LS.setItem(P+', 'localStorage.setItem(P+').replace('__LS.getItem(ks[j])', 'localStorage.getItem(ks[j])')
+    # deneme kaydını silen yardımcı: yalnız "dnm_" önekli anahtarlar (canlı kayda dokunmaz)
+    out = out.replace('__v12wipe()', '(function(){for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("dnm_")===0&&k!=="dnm__init")localStorage.removeItem(k);}})()')
     # 3) DENEME etiketi
     badge = '<div id="dnmtag" style="position:fixed;left:50%;transform:translateX(-50%);top:2px;z-index:99;background:#c0392b;color:#fff;font:700 10px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85">DENEME</div>'
     out = out.replace('</body>', badge + '</body>', 1)
