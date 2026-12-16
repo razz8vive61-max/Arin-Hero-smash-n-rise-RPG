@@ -33,7 +33,8 @@ function yItems(){const P0=pwNow(),cw=onW(),r=[];
  for(const k of Object.keys(WNAME)){if(CHEST.own[k]){const w={k,s:false},on=sameW(w,cw);r.push({ty:"w",w,t:WSTATE[k].tier,l:WSTATE[k].lvl,on,up:!on&&pwWith(w)>P0*1.02});}
   if(WSTATE[k].s){const w={k,s:true},on=sameW(w,cw);r.push({ty:"w",w,t:7,l:WSTATE[k].sl,on,up:!on&&pwWith(w)>P0*1.02});}}
  for(const s of GS)for(const q in GEAR[s].o){const t=+q,on=GEAR[s].e===t;r.push({ty:"z",s,t,l:GEAR[s].o[t],on,up:!on&&pwWith(null,{[s]:t})>P0*1.0001});}
- return r.sort((a,b)=>b.on-a.on||b.up-a.up||b.t-a.t||b.l-a.l);}
+ // kademe yüksekten düşüğe; aynı kademede silah, miğfer, göğüslük, bot sırası; sonra seviye
+ const od=i=>i.ty==="w"?0:1+GS.indexOf(i.s);return r.sort((a,b)=>b.t-a.t||od(a)-od(b)||b.l-a.l);}
 // en güçlü takım: her silah ve her zırh birleşimi denenir (set gücü de sayılır)
 function yBest(){const cand={};for(const s of GS){const o=Object.keys(GEAR[s].o).map(Number).sort((a,b)=>gVal(s,b,GEAR[s].o[b])-gVal(s,a,GEAR[s].o[a]));cand[s]=o.length?o:[-1];}
  let best=null,bp=-1;const cw=onW(),ws=yItems().filter(i=>i.ty==="w").map(i=>i.w);const g0={h:cand.h[0],c:cand.c[0],b:cand.b[0]};let bw=cw,wp=cw?pwWith(cw,g0)*1.02:-1;for(const w of ws){const p=pwWith(w,g0);if(!sameW(w,cw)&&p>wp){wp=p;bw=w;}}

@@ -5597,7 +5597,8 @@ function yItems(){const P0=pwNow(),cw=onW(),r=[];
  for(const k of Object.keys(WNAME)){if(CHEST.own[k]){const w={k,s:false},on=sameW(w,cw);r.push({ty:"w",w,t:WSTATE[k].tier,l:WSTATE[k].lvl,on,up:!on&&pwWith(w)>P0*1.02});}
   if(WSTATE[k].s){const w={k,s:true},on=sameW(w,cw);r.push({ty:"w",w,t:7,l:WSTATE[k].sl,on,up:!on&&pwWith(w)>P0*1.02});}}
  for(const s of GS)for(const q in GEAR[s].o){const t=+q,on=GEAR[s].e===t;r.push({ty:"z",s,t,l:GEAR[s].o[t],on,up:!on&&pwWith(null,{[s]:t})>P0*1.0001});}
- return r.sort((a,b)=>b.on-a.on||b.up-a.up||b.t-a.t||b.l-a.l);}
+ // kademe yüksekten düşüğe; aynı kademede silah, miğfer, göğüslük, bot sırası; sonra seviye
+ const od=i=>i.ty==="w"?0:1+GS.indexOf(i.s);return r.sort((a,b)=>b.t-a.t||od(a)-od(b)||b.l-a.l);}
 // en güçlü takım: her silah ve her zırh birleşimi denenir (set gücü de sayılır)
 function yBest(){const cand={};for(const s of GS){const o=Object.keys(GEAR[s].o).map(Number).sort((a,b)=>gVal(s,b,GEAR[s].o[b])-gVal(s,a,GEAR[s].o[a]));cand[s]=o.length?o:[-1];}
  let best=null,bp=-1;const cw=onW(),ws=yItems().filter(i=>i.ty==="w").map(i=>i.w);const g0={h:cand.h[0],c:cand.c[0],b:cand.b[0]};let bw=cw,wp=cw?pwWith(cw,g0)*1.02:-1;for(const w of ws){const p=pwWith(w,g0);if(!sameW(w,cw)&&p>wp){wp=p;bw=w;}}
@@ -5881,6 +5882,9 @@ body.uopen #top,body.uopen #cur,body.uopen #hband,body.uopen #menubtn,body.uopen
 .ysoon{height:auto;margin:22vh auto 0;width:min(86vw,330px);padding:34px 20px;box-sizing:border-box;border-radius:24px;border:2px solid var(--gd);background:rgba(27,16,41,.92);overflow:hidden}.ysoon>*{position:relative}.ysoon .sl{position:absolute}
 #invui .stage .it2.emp{background:rgba(20,11,31,.74)}.stats12 div,.acts .setc{background:rgba(20,11,31,.86)}.htop .x,.htop .chip{background:rgba(20,11,31,.82)!important}.bag{background:linear-gradient(rgba(48,30,68,.9),rgba(24,14,36,.84))}.it2.nil{background:rgba(10,4,16,.42)}
 #ysh{background:rgba(8,3,12,.45)}#modal,#chui,#chinf,#sdet{background:rgba(8,3,12,.42)!important}
+/* ---- eşya kutuları: koyu zemin, ince kademe çerçevesi, parça çevresinde boşluk ---- */
+.it2{border-width:1.5px;border-radius:13px;background:linear-gradient(160deg,rgba(38,24,54,.55),rgba(20,11,31,.9)),var(--c);box-shadow:inset 0 0 12px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)}.it2.s{box-shadow:0 0 10px rgba(255,90,42,.6),inset 0 0 12px rgba(0,0,0,.35)}.it2 .pc .zic{width:70%;height:70%}.it2 .pw.r{height:88%}.it2 .pw{max-width:70%;max-height:70%}.it2 em{font-size:9.5px;left:5px;top:4px}.it2 .soc svg{width:12px;height:12px}#invui{--sl:clamp(42px,6.4vh,57px)}
+.it2.emp{background:rgba(20,11,31,.74);box-shadow:none}.it2.nil{background:rgba(10,4,16,.42);box-shadow:none}.vs .it2 em{font-size:11px}
 /* ---- pencereler ---- */
 #modal,#chui,#chinf,#sdet,#srev{background:rgba(8,3,12,.66)}#modal .panel,#chui .panel,#chinf .ip,#srev .rc{background:linear-gradient(#4b3063,#1f132d);border:2px solid var(--gd);border-radius:24px;box-shadow:0 16px 50px rgba(0,0,0,.6)}#modal .hd,#chui .hd{font:900 20px var(--fT);color:#ffe9b8;text-shadow:0 2px 0 #43245c}#modal .sec,#chinf .isec{font:800 11.5px var(--fN);color:#ffe08a;opacity:.9}
 #modal .row,#modal .stats div,#modal .op{border-radius:13px;background:rgba(10,4,16,.4);border-color:transparent}#modal .op{font:800 13.5px var(--fN);color:#d9c9e6}#modal .op.on{background:linear-gradient(#37d6c5,#0f857b);color:#fff;border-color:transparent;box-shadow:0 2px 0 #0a4d47}#modal .save,#modal .gcb{font:900 14px var(--fN);border-radius:12px;background:linear-gradient(#7be45c,#34a028);color:#0c2f06;box-shadow:0 2px 0 #1c5a16}#modal input{border-radius:13px!important;background:rgba(10,4,16,.5)!important;border-color:rgba(229,184,67,.5)!important}
