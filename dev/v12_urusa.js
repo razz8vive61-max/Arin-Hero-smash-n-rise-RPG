@@ -76,10 +76,10 @@ function v12Map(){const W=MAP.W,I=(x,z)=>z*W+x,R=rng(1212);
 genWorld=(function(o){return function(){const m=o(),old=MAP;MAP=m;SECO=secOpenN();try{v12Map();}catch(e){console.warn(e);}MAP=old;return m;};})(genWorld);
 
 // ---- yeni nesnelerin şekilleri (az köşeli, düz renk) ----
-const K12={mud:["#dcae78","#bb8552","#9c6b41"].map(hex),stone:["#b9a88c","#97866c","#7c6c55"].map(hex),wood:hex("#8a5a30"),woodD:hex("#633d1f"),woodL:hex("#ab7742"),rope:hex("#d9b779"),bone:hex("#efe3c8"),boneD:hex("#cdbd9c"),red:hex("#c6432c"),redD:hex("#93301f"),teal:hex("#22a79b"),tealD:hex("#167a72"),sand:hex("#e6c88f"),sandD:hex("#c39a5f"),dark:hex("#2a1a10"),pot:hex("#c8683a"),potD:hex("#9a4a26"),leaf:hex("#8d9a4e"),leafD:hex("#6c7a38"),gold:hex("#e8b23a"),fire:hex("#ff8a2a"),fire2:hex("#ffd36a")};
+const K12={rock:hex("#b98552"),mud:["#dcae78","#bb8552","#9c6b41"].map(hex),stone:["#b9a88c","#97866c","#7c6c55"].map(hex),wood:hex("#8a5a30"),woodD:hex("#633d1f"),woodL:hex("#ab7742"),rope:hex("#d9b779"),bone:hex("#efe3c8"),boneD:hex("#cdbd9c"),red:hex("#c6432c"),redD:hex("#93301f"),teal:hex("#22a79b"),tealD:hex("#167a72"),sand:hex("#e6c88f"),sandD:hex("#c39a5f"),dark:hex("#2a1a10"),pot:hex("#c8683a"),potD:hex("#9a4a26"),leaf:hex("#8d9a4e"),leafD:hex("#6c7a38"),gold:hex("#e8b23a"),fire:hex("#ff8a2a"),fire2:hex("#ffd36a")};
 function bone12(mb,x,z,yaw,l){mb.xf(M4.chain(M4.T(x,0.05,z),M4.Ry(yaw),M4.Rz(Math.PI/2)));mb.smooth=true;mb.cyl(0,-l/2,0,0.035,0.035,l,6,K12.bone);for(const s of[-1,1])for(const d of[-1,1])mb.sph(d*0.03,s*l/2,0,0.045,0.045,0.045,K12.bone,4,6);mb.smooth=false;mb.xf(null);}
 function pot12(mb,x,z,s,br){mb.xf(br?M4.chain(M4.T(x,0.1*s,z),M4.Ry(x*7),M4.Rz(1.35)):M4.T(x,0,z));mb.smooth=true;mb.cyl(0,0,0,0.1*s,0.19*s,0.2*s,9,K12.pot,false);mb.cyl(0,0.2*s,0,0.19*s,0.09*s,0.16*s,9,K12.pot,false);mb.cyl(0,0.36*s,0,0.09*s,0.12*s,0.06*s,9,K12.potD,true,0,K12.dark);mb.smooth=false;mb.xf(null);}
-function rock12(mb,x,z,r,h,sd){rockMesh(mb,x,0,z,r,h,r*0.9,mulc(hex("#b98552"),0.92+(sd%7)*0.02),sd,null,6,9,false);}
+function rock12(mb,x,z,r,h,sd){rockMesh(mb,x,0,z,r,h,r*0.9,mulc(K12.rock,0.92+(sd%7)*0.02),sd,null,6,9,false);}
 const B12={
  wall(mb,o,i,j){const R=rng(i*91+j*57),c=K12.mud,h=o.nx?2.3:0.95+R()*1.15,a=0.16;// geçit yanındaki direkler yüksek
   const x0=o.hz&&!o.nx?i-0.01:i+(o.nx?0.02:a),x1=o.hz&&!o.nx?i+1.01:i+1-(o.nx?0.02:a),z0=o.hz||o.nx?j+(o.nx?0.02:a):j-0.01,z1=o.hz||o.nx?j+1-(o.nx?0.02:a):j+1.01;
@@ -155,7 +155,7 @@ spawnGuardian=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r==
 // ---- sis: kapalı bölümler zemin dokusunun alfa kanalında tutulur ----
 let GD12=null;const FOG12=[1,1,1];
 function fogUp(){if(!GD12)return;let any=false;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const s=GD12.s[z*N+x],f=s<0?0:FOG12[s];if(f>0.01)any=true;GD12.d[(z*N+x)*4+3]=Math.round(255*(1-f));}
- window.SECFOG=any;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,GD12.d);gl.activeTexture(gl.TEXTURE0);}
+ window.SECFOG=any;window.SECFOGS=window.SECFOGS||[];SECFOGS[0]=any;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,GD12.d);gl.activeTexture(gl.TEXTURE0);}
 uploadGD=(function(o){return function(){const ti=gl.texImage2D;let keep=null;gl.texImage2D=function(...a){if(a[3]===MAP.W&&a[8]&&a[8].length===MAP.W*MAP.H*4)keep=a[8];return ti.apply(gl,a);};try{o();}finally{delete gl.texImage2D;if(gl.texImage2D!==ti)gl.texImage2D=ti;}
  if(!keep)return;const d=new Uint8Array(N*N*4),s=new Int8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++){const a=(z*MAP.W+x)*4,b=(z*N+x)*4;d[b]=keep[a];d[b+1]=keep[a+1];d[b+2]=keep[a+2];d[b+3]=255;let v=secAt(x+0.5,z+0.5);if((x===SWX||z===SWZ)&&x>=12){const q=x===SWX?[secAt(x-0.5,z+0.5),1]:[secAt(x+0.5,z-0.5),0];v=Math.min(q[0],q[1]);}s[z*N+x]=v;}
  GD12={d,s};for(let k=0;k<3;k++)FOG12[k]=k<SECO?0:1;fogUp();};})(uploadGD);
@@ -176,9 +176,9 @@ update=(function(o){return function(dt){if(!CINE){o(dt);return;}const C=CINE,b0=
  const es=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};let a=[C.fx,C.fz],x,z;// oyuncu → geçit → yeni yer → oyuncu
  if(C.t<0.8){const k=es(C.t/0.8);x=C.fx+(C.g.x-C.fx)*k;z=C.fz+(C.g.z-C.fz)*k;}else if(C.t<1.9){x=C.g.x;z=C.g.z;}else if(C.t<3.1){const k=es((C.t-1.9)/1.2);x=C.g.x+(C.to.x-C.g.x)*k;z=C.g.z+(C.to.z-C.g.z)*k;}else if(C.t<4.2){x=C.to.x;z=C.to.z;}else{const k=es((C.t-4.2)/0.9);x=C.to.x+(P.x-C.to.x)*k;z=C.to.z+(P.z-C.to.z)*k;}
  cam.x=x;cam.z=z;
- if(!C.hit&&C.t>0.9){C.hit=true;SHAKE=Math.max(SHAKE,0.45);vib(120);for(const g of SGATE)if(g.s===C.s)fxSparks(g.x,0.6,g.z,16,"235,190,120",5);banner(SEC_N[C.s]+L2(" açıldı!"," is open!"),C.s===1?L2("Doğudaki moloz yıkıldı, yol açık","The rubble to the east has fallen"):L2("Kuzeydeki yol açıldı, tapınak seni bekliyor","The northern road is open, the temple awaits"));}
- if(C.t>1.0&&FOG12[C.s]>0){FOG12[C.s]=Math.max(0,1-(C.t-1.0)/1.9);fogUp();}
- if(C.t>=5.1){FOG12[C.s]=0;fogUp();CINE=null;}};})(update);
+ if(!C.hit&&C.t>0.9){C.hit=true;SHAKE=Math.max(SHAKE,0.45);vib(120);for(const g of C.gs||SGATE)if(g.s===C.s)fxSparks(g.x,0.6,g.z,16,"235,190,120",5);if(C.r)banner(C.nm+L2(" açıldı!"," is open!"),C.sub);else banner(SEC_N[C.s]+L2(" açıldı!"," is open!"),C.s===1?L2("Doğudaki moloz yıkıldı, yol açık","The rubble to the east has fallen"):L2("Kuzeydeki yol açıldı, tapınak seni bekliyor","The northern road is open, the temple awaits"));}
+ const fg=C.r?C.fog:FOG12,fu=C.r?C.fup:fogUp;if(C.t>1.0&&fg[C.s]>0){fg[C.s]=Math.max(0,1-(C.t-1.0)/1.9);fu();}
+ if(C.t>=5.1){fg[C.s]=0;fu();CINE=null;}};})(update);
 
 // ---- görevler ----
 const PZ_N=[L2("güneş","sun"),L2("su","water"),L2("yılan","snake"),L2("yıldız","star")];
@@ -242,10 +242,11 @@ function defWave(n){for(let k=0;k<n;k++){for(let t=0;t<30;t++){const a=Math.rand
 let TRZ=null,trzT=70;
 const card12=document.createElement("div");card12.id="q12";document.body.appendChild(card12);
 let cardS="";function card(h){if(h===cardS)return;cardS=h;card12.innerHTML=h;card12.className=h?"on":"";}
-function tick12(dt){if(!MAP||CURR!==0){card("");return;}const s=cur0();let h="";for(const g of SGATE)if(g.k>0&&g.k<1)g.k=Math.min(1,g.k+dt/1.1);
+function tick12(dt){if(!MAP||CURR!==0){if(!(CURR>0&&CURR<ACTIVE_REGIONS))card("");return;}const s=cur0();let h="";for(const g of SGATE)if(g.k>0&&g.k<1)g.k=Math.min(1,g.k+dt/1.1);
  if(ENEMIES.some(e=>e.tmp&&e.state==="dead"&&e.dead>2.4))ENEMIES=ENEMIES.filter(e=>!(e.tmp&&e.state==="dead"&&e.dead>2.4));
  if(!s||PL.dead>0){if(DEF.on)defStop();card("");}
  else{if(s.k!=="def"&&DEF.on)defStop(true);
+  if(s.k==="stat"&&TPC.n<tpNeed(1))tpFill();
   if(s.k==="find"&&Math.hypot(P.x-PL12[s.at].x,P.z-PL12[s.at].z)<4.2)done0();
   else if(s.k==="coll"){if(CHN.p[0]===0&&CRG){CRG=0;}GOODS.forEach((g,i)=>{if(CRG&(1<<i)||Math.hypot(P.x-g[0],P.z-g[1])>1.1)return;CRG|=1<<i;try{localStorage.setItem("arin_crg",String(CRG));}catch(e){}fxSparks(g[0],0.5,g[1],14,"255,205,70",4);vib(25);addFloat(g[0],1.4,g[1],L2("Yük alındı","Crate taken"),"#ffe08a",false);done0();});}
   else if(s.k==="puz"){const q=PUZ[s.at],d=Math.hypot(P.x-q.p.x,P.z-q.p.z);if(d<6.5&&!q.won){q.t+=dt;h=`<b>${L2("Taştaki yazı","The inscription")}</b><span>${q.clue}</span>${q.t>=75?`<em>${L2("İpucu: parlayan taşa bas","Hint: step on the glowing stone")}</em>`:""}`;

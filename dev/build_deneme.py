@@ -41,6 +41,8 @@ rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||
 rep1('&&e.camp&&e.camp.id>=0&&!e.boss&&!e.tg&&!campGo(e)){e.respawn=0.3;continue;}', '&&false){continue;}')
 rep1('ENEMIES.every(q=>q.camp!==e.camp||q===e||q.state==="dead"))CHN.p[r]++;}', 'campHit(e))CHN.p[r]++;}')
 rep1('function campGo(e){', 'function campHit(e){const c=e.camp;c.kc=(c.kc||0)+1;if(c.kc>=5){c.kc=0;return true;}return false;}\nfunction campGo(e){')
+# sayfa açılırken eski zincire göre görev tabanını sıfırlayan satır: yeni zincirlerde ilerlemeyi siliyordu
+rep1('for(let r=0;r<ACTIVE_REGIONS;r++)if(CHN.b[r]===0&&chCur(r)&&(chCur(r).k==="wup"||chCur(r).k==="stat"))chBase(r);', '')
 # yaratık üstü: "Sv 12 · altın" tek satırda; "Seçkin" yazısı yok
 rep1('if(near)drawGoldTag(s[0],s[1]-10,goldEst(e));', 'if(near)drawMobTag(s[0],s[1]-10,e);')
 i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z]);'); i1 = out.index('}}}', i0)
@@ -49,10 +51,13 @@ out = out[:i0] + '}}' + out[i1+3:]
 rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
 # kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
 rep1(',smoothstep(0.32,0.5,bw)*0.5);a=cov*', ',smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*')
-rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOG&&c.regs.includes(0)));')
+rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));')
 rep1(' // clouds over undiscovered regions', ' if(window.V12DECO)V12DECO(mb,x0c,z0c);\n  // clouds over undiscovered regions')
+# zırh: can barı uzun miğferlerin üstünde, envanter kamerası miğferi kesmez
+rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.36:1.85,P.z]);hpEl')
+rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
 # yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
-rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name)+".glb"+(')
+rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
 # "seçkin" kelimesi oyuncuya gösterilmez (metinler ve İngilizce sözlük birlikte değişir)
 for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('seçkin bekçiyi devir','iri yarı yaratığı devir'),('seçkin bekçi daha devir','iri yarı yaratık daha devir'),
              ('seçkin düşman yen','iri yarı yaratık yen'),('Seçkin düşmanlardan','İri yarı yaratıklardan'),('seçkin düşmanlardan','iri yarı yaratıklardan'),
