@@ -110,12 +110,13 @@
  // ---- açılış animasyonu: düşüş → titreme → patlama → kartlar tek tek dönerek açılır ----
  const SPR=t=>`<div class="spr" data-t="${t}" style="background-image:url(tex/sandik3d/s${t}.webp)"></div>`;
  const setF=(el,k)=>{if(el)el.style.backgroundPosition=`${(k%6)*20}% ${Math.floor(k/6)*33.3333}%`;};
- let sprPre=false;const sprLoad=()=>{if(sprPre)return;sprPre=true;for(let i=0;i<8;i++){const im=new Image();im.src=`tex/sandik3d/s${i}.webp`;}};
+ let sprPre=false;const sprLoad=()=>{if(sprPre||window.CHFX)return;sprPre=true;for(let i=0;i<8;i++){const im=new Image();im.src=`tex/sandik3d/s${i}.webp`;}};
  function burstHTML(n,c){let h="";for(let i=0;i<n;i++){const a=Math.round(i*360/n+Math.random()*10),d=90+Math.round(Math.random()*110),z=4+Math.round(Math.random()*6);
   h+=`<i style="--a:${a}deg;--d:${d}px;--z:${z}px;background:${i%3?c:"#fff6c8"}"></i>`;}return h;}
  const CHCOL=["#ffa640","#ff7a2e","#ffc84d","#4de6ff","#b84dff","#5a8cff","#d6e8ff","#ff4714"];
  function playOpen(t,res,again){const one=res.length===1;
   const lv=res.some(q=>q.s)?"s":res.some(q=>q.hot)?"hot":"n",hc=lv==="s"&&t<7?"#ff5a2a":CHCOL[t];
+  if(window.CHFX&&CHFX.ready)return CHFX.open({box:chop,t,res,hc,lv,img:CHIMG[t],show:()=>showRes(t,hc,lv,res,again)});
   chop.innerHTML=`<div class="op"><div class="st2 ${lv}" style="--c:${hc}"><div class="halo"></div><div class="rays2"></div><div class="chw">${SPR(t)}</div><div class="bst"></div></div></div><div class="fl"></div>`;
   chop.classList.add("show");const st=chop.querySelector(".st2");let fin=false;const T=[];
   const reveal=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);T.forEach(clearInterval);clearInterval(jig);chop.onpointerup=null;showRes(t,hc,lv,res,again);};
@@ -298,5 +299,5 @@
  @keyframes stmp{0%{transform:scale(3) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
  #chop .obt{animation:chp .3s ease-out both}`;
  document.head.appendChild(css);
- if(window.__d3)Object.defineProperties(window.__d3,{KEYS:{get:()=>KEYS},CH2:{get:()=>CH2},GEM:{get:()=>GEM},GOLD:{get:()=>GOLD},openTier:{get:()=>openTier},rollTier:{get:()=>rollTier},BOSST:{get:()=>BOSST}});
+ if(window.__d3)Object.defineProperties(window.__d3,{KEYS:{get:()=>KEYS},CH2:{get:()=>CH2},GEM:{get:()=>GEM},GOLD:{get:()=>GOLD},openTier:{get:()=>openTier},rollTier:{get:()=>rollTier},BOSST:{get:()=>BOSST},playOpen:{get:()=>playOpen},resCard:{get:()=>resCard}});
 }
