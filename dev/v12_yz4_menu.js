@@ -216,3 +216,5 @@ const BGX=[-0.05,-0.049,-0.039,-0.035,-0.043,-0.05,-0.09];
   const L=m3WeapL(M3.hero,A,0);if(L)for(const i of[0,1,2,8,9,10])L[i]*=WEAP.__s||WEAP.tier===6?1:0.72;if(L)SK.submitStatic(m,M4.mul(Mh,L),null);})(m3Weapon);}
 // menü açıkken telefon kilitlenip açılırsa arkadaki oyun görüntüsü boş kalmasın
 {const rd=()=>{if(UIP.k&&!document.hidden&&MAP)setTimeout(()=>{if(UIP.k)try{render(performance.now());}catch(e){}},120);};document.addEventListener("visibilitychange",rd);addEventListener("resize",rd);}
+// Kahraman ekranından başka sekmeye geçince arkaya yine oyun gelir
+setTab=(o=>function(k){const w=invOpen;o(k);if(w&&UIP.k&&MAP)try{render(performance.now());}catch(e){}})(setTab);
