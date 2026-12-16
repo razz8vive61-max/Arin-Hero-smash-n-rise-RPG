@@ -211,7 +211,7 @@ function tpNeed(n){let a=STD.filter(d=>stOpen(d.k)&&STV[d.k]<d.max).map(stCost).
 function tpFill(){const s=cur0();if(!s||s.k!=="stat")return;const left=s.n-chProg(0)[0],need=tpNeed(left);if(TPC.n<need){const g=need-TPC.n;TPC.n=need;saveTP();updTP(true);addFloat(P.x,2.9,P.z,"+"+g+L2(" tablet parçası"," tablet fragments"),"#ffcf7a",true);}}
 chTick=(function(o){return function(){const i0=CHN.i[0],r=o.apply(this,arguments);if(!MAP)return r;
  if(CHN.i[0]>i0){for(let i=i0;i<CHN.i[0]&&i<15;i++){const s=chainFor(0)[i];if(s.tp){TPC.n+=s.tp;saveTP();updTP(true);addFloat(P.x,2.9,P.z,"+"+s.tp+L2(" tablet parçası"," tablet fragments"),"#ffcf7a",true);}}tpFill();qPop();}
- const n=secOpenN();if(n>SECO&&!CINE&&PL.dead<=0&&!window.__uip&&!invOpen&&!modalOpen)openSec(SECO);return r;};})(chTick);
+ const n=secOpenN();if(n>SECO&&!CINE&&!(window.V12HOLD>performance.now())&&PL.dead<=0&&!window.__uip&&!invOpen&&!modalOpen)openSec(SECO);return r;};})(chTick);
 onKill=(function(o){return function(e){const s=cur0();if(s&&e.r===0&&s.k==="deep"&&e.s12===2&&!e.boss)CHN.p[0]++;o(e);if(e.tmp)e.respawn=1e9;};})(onKill);
 // hedefler; duvarın öte yanındaki hedefe en yakın açık geçitten gidilir
 const campOf=f=>{let b=null,d=1e9;for(const e of ENEMIES){if(e.r!==0||e.state==="dead"||!f(e))continue;const q=Math.hypot(e.x-P.x,e.z-P.z);if(q<d){d=q;b=e;}}return b?{x:b.x,z:b.z}:null;};

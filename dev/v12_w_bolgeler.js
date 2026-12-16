@@ -186,7 +186,7 @@ function doneR(r,v=1){CHN.p[r]+=v;saveChain();chTick();updQuestUI();}
 function tpFillR(r){const s=chCur(r);if(!s||s.k!=="stat")return;const left=s.n-chProg(r)[0],need=tpNeed(left);if(TPC.n<need){const g=need-TPC.n;TPC.n=need;saveTP();updTP(true);addFloat(P.x,2.9,P.z,"+"+g+L2(" tablet parçası"," tablet fragments"),"#ffcf7a",true);}}
 chTick=(function(o){return function(){const i0=CHN.i.slice(),q=o.apply(this,arguments);if(!MAP)return q;
  for(let r=1;r<RG.length;r++){if(CHN.i[r]>i0[r]){for(let i=i0[r];i<CHN.i[r]&&i<RLEN;i++){const s=chainFor(r)[i];if(s.tp){TPC.n+=s.tp;saveTP();updTP(true);addFloat(P.x,2.9,P.z,"+"+s.tp+L2(" tablet parçası"," tablet fragments"),"#ffcf7a",true);}if(s.k==="coll"||s.k==="enter"){RST.c[r]=0;saveRST();}}tpFillR(r);qPop();}}
- const r=CURR;if(inR(r)&&secNR(r)>SR[r]&&!CINE&&PL.dead<=0&&!window.__uip&&!invOpen&&!modalOpen)openSecR(r);return q;};})(chTick);
+ const r=CURR;if(inR(r)&&secNR(r)>SR[r]&&!CINE&&!(window.V12HOLD>performance.now())&&PL.dead<=0&&!window.__uip&&!invOpen&&!modalOpen)openSecR(r);return q;};})(chTick);
 onKill=(function(o){return function(e){const r=e.r;if(inR(r)){const s=chCur(r);if(s&&s.k==="deep"&&e.s12===2&&!e.boss&&!e.tg)CHN.p[r]++;}o(e);if(e.tmp)e.respawn=1e9;};})(onKill);
 // hedef ve yönlendirme
 const campR=(r,f)=>{let b=null,d=1e9;for(const e of ENEMIES){if(e.r!==r||e.state==="dead"||e.boss||e.tg||!f(e))continue;let q=Math.hypot(e.x-P.x,e.z-P.z);if(secR(r,e.x,e.z)!==secR(r,P.x,P.z))q+=25;if(q<d){d=q;b=e;}}return b?{x:b.x,z:b.z}:null;};

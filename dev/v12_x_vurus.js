@@ -28,8 +28,11 @@ const KFX=(()=>{
  const eo=q=>1-Math.pow(1-q,3),fd=(q,k=0.45)=>q<k?1:Math.max(0,1-(q-k)/(1-k));
  const WARM=[1,0.6,0.16],WH=[1,0.93,0.72];
  function one(p,now){const q=p.t/p.life,k=p.k,c=p.col?rgb(p.col):WARM;
-  if(k==="sp"){if(p.dl>0)return;const s=p.s0+(p.s1-p.s0)*eo(q),al=(p.a||1)*Math.min(1,q*(p.fi||12))*fd(q,p.h||0.35),rot=(p.rot||0)+(p.vr||0)*p.t,y=p.y+(p.vy||0)*p.t,x=p.x+(p.vx||0)*p.t,z=p.z+(p.vz||0)*p.t;
+  if(k==="sp"){if(p.dl>0)return;const s=p.s0+(p.s1-p.s0)*eo(q),al=(p.a||1)*Math.min(1,q*(p.fi||12))*fd(q,p.h||0.35),rot=(p.rot||0)+(p.vr||0)*p.t,y=p.y+(p.vy||0)*p.t,sa=p.sa?p.sa*p.t+p.x:0,x=(p.sa?Math.cos(sa)*p.z:p.x+(p.vx||0)*p.t)+(p.fo?P.x:0),z=(p.sa?Math.sin(sa)*p.z:p.z+(p.vz||0)*p.t)+(p.fo?P.z:0);
    if(p.m==="gr")gr(x,y,z,s,p.c,c,al,rot,p.op||0,p.fl||1);else if(p.m==="up")up(x,y,z,s,s*(p.sy||2),p.c,c,al,p.op||0);else bb(x,y,z,s,p.c,c,al,rot,p.op||0,p.sy||1,p.pl===undefined?0.7:p.pl);return;}
+  if(k==="soul"){if(p.dl>0)return;// ruh: önce yükselir, sonra kıvrılarak Arin'e akar
+   const at=u=>{u=Math.max(0,u);const w=Math.max(0,(u-0.28)/0.72),m=w*w*(3-2*w),s=Math.sin(u*9+p.ph)*0.38*(1-m);return[p.x+(P.x-p.x)*m+Math.cos(p.ph)*s,p.y+Math.min(1,u/0.35)*0.95*(1-m)+(1.0-p.y)*m,p.z+(P.z-p.z)*m+Math.sin(p.ph)*s];};
+   const al=Math.min(1,q*7),h=at(q);for(let j=1;j<7;j++){const A=at(q-j*0.022),B=at(q-(j-1)*0.022);seg(A,B,0.34*p.s*(1-j/8),KC.streak,c,al*(1-j/7.5)*1.4);}bb(h[0],h[1],h[2],0.46*p.s,KC.glow,c,al*1.3);bb(h[0],h[1],h[2],0.2*p.s,KC.tw,WH,al,now*4);if(q>0.9)bb(P.x,1,P.z,0.7*(q-0.9)*10,KC.ring,c,(1-q)*8);return;}
   if(k==="spark"){const v=0.05;seg([p.x-p.vx*v,p.y-p.vy*v,p.z-p.vz*v],[p.x,p.y,p.z],0.055+0.02*(1-q),KC.streak,c,(1-q)*1.2);return;}
   if(k==="smoke"){bb(p.x,p.y,p.z,p.s*(1.1+q*2),p.s>0.35?KC.smoke:KC.smoke2,c,(1-q)*0.7*Math.min(1,q*8),p.s*20+q*0.5,1,1,0.2);return;}
   if(k==="flash"){const z=p.sz||1,s=(p.crit?1.25:0.8)*z,g=eo(Math.min(1,q*1.6)),h=p.col?c:WARM,a=1-q*q;
@@ -67,6 +70,10 @@ const KFX=(()=>{
   for(const a of ARROWS){if(a.rain&&a.delay>0)continue;const c=rgb(ARROW_RGB[a.tier]),T=a.trail;if(T.length>1){const s=T[0],e=[a.x,a.y,a.z];seg(s,e,0.16+a.tier*0.035,KC.streak,c,0.9);}bb(a.x,a.y,a.z,0.26+a.tier*0.05,a.tier>=4?KC.star:KC.dot,c,0.9,now*4);}
   // yanan / kanayan düşmanlar
   for(const e of ENEMIES){if(!e.burn||e.state==="dead"||Math.hypot(e.x-cam.x,e.z-cam.z)>14)continue;const bl=e.burn.kind==="bleed",h=ETYPE[e.t].r;if(bl)continue;for(let k=0;k<(hi?3:1);k++){const f=now*2.6+k*0.37+e.seed,u=f%1,s=Math.floor(f);bb(e.x+Math.sin(s*7+k*2)*h*0.7,0.35+u*0.9,e.z+Math.cos(s*5+k)*h*0.4,0.42*(1-u*0.5),(s+k)%2?KC.flame:KC.fire,[1,0.4,0.06],Math.sin(u*3.14)*1.3,Math.sin(s)*0.3,0.75);}}
+  // koruyucunun vuracağı yer: kırmızı mühür dolunca darbe iner
+  for(const e of ENEMIES){if(!e.aim||!(e.atk>0)||e.hitDone||e.state==="dead")continue;const A=e.aim,u=Math.min(1,e.atk/0.58),a=Math.min(1,u*6),bl=u>0.72?0.7+0.3*Math.sin(now*40):1,c=e.tg?[0.85,0.12,0.75]:[1,0.1,0.05],gy=0.1;
+   gr(A.x,gy-0.02,A.z,A.r*1.5,KC.glow,[c[0]*0.75,c[1]*0.5,c[2]*0.5],a*0.75,0,0.85);gr(A.x,gy,A.z,A.r/0.6,KC.ring,c,a*1.2*bl,0,0.8);gr(A.x,gy+0.01,A.z,A.r/0.9,KC.rune,c,a*(0.45+0.55*u)*bl,now*0.6,0.75);gr(A.x,gy+0.02,A.z,Math.max(0.05,A.r*u)/0.6,KC.ring,[1,0.75,0.4],a*bl);
+   if(A.s)for(let j=0;j<3;j++){const f=(now*1.6+j/3)%1;gr(e.x,gy+0.03,e.z,A.r*(1.15-f*0.8)/0.6,KC.ring,c,f*(1-f)*2.2*a);}bb(e.x,1.3*(e.sc||2)*0.5,e.z,0.5+u*0.9,KC.glow,c,u*0.8,0,0,1,1.4);}
   // yerde kalan mühür ve krater
   for(const z of ZONES){const a=Math.min(1,z.t*1.5),c=z.kind==="crater"?[1,0.5,0.14]:[0.35,0.5,1];gr(z.x,0.08,z.z,z.r/0.8,KC.wob,c,a*0.7,now);if(z.kind==="crater"){for(let k=0;k<5;k++){const f=now*1.8+k*0.31,u=f%1,s=Math.floor(f),an=s*2.4+k*1.26;up(z.x+Math.cos(an)*z.r*0.6,0,z.z+Math.sin(an)*z.r*0.6,0.5,1.4,k%2?KC.blaze:KC.fire,[1,0.4,0.06],a*1.3*Math.sin(u*3.14),0.75);}}else gr(z.x,0.09,z.z,z.r/0.88,KC.rune,[1,0.78,0.3],a*0.6,now*0.8);}
   if(!n)return;
@@ -79,7 +86,7 @@ if(KFX){
  SK.drawMain=(o=>function(s,ov){o(s,ov);if(!ov)try{KFX.draw();}catch(e){if(!KFX.er){KFX.er=1;console.warn("kfx",e);}}})(SK.drawMain);
  // 2D katmanda yalnız taş parçaları, yer çatlakları ve silah parıltısı kalır
  drawFX=(function(o){return function(){if(!KFX.on||KFX.er)return o();const f=FX,t=VFX.tr,b=VFX.bm,s=VFX.spin;FX=f.filter(p=>p.k==="chunk");VFX.tr=[[],[]];VFX.bm=[];VFX.spin=0;try{o();}finally{FX=f;VFX.tr=t;VFX.bm=b;VFX.spin=s;}};})(drawFX);
- updFX=(function(o){return function(dt){for(const p of FX)if(p.k==="sp"&&p.dl>0){p.dl-=dt;p.t-=dt;}o(dt);};})(updFX);
+ updFX=(function(o){return function(dt){for(const p of FX)if((p.k==="sp"||p.k==="soul")&&p.dl>0){p.dl-=dt;p.t-=dt;}o(dt);};})(updFX);
 }
 // tek görsel parçacık: m "bb" kameraya, "gr" yere, "up" dikey
 const spr=(c,x,y,z,s0,s1,life,o={})=>{if(FX.length<260)FX.push(Object.assign({k:"sp",c,x,y,z,s0,s1,t:0,life},o));};
