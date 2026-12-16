@@ -19,3 +19,22 @@ addFloat=(function(o){return function(x,y,z,text,col,big){const m=/^(\d+)(!?)$/.
  for(let k=FLOATS.length-1;k>=0;k--){const f=FLOATS[k];if(f.v===undefined||f.dot!==dot||f.t>win||Math.hypot(f.ox-x,f.oz-z)>0.7)continue;f.v+=v;f.cr=f.cr||!!m[2];f.big=f.big||!!big;if(m[2])f.col=col;f.text=dmT(f.v)+(f.cr?"!":"");f.t=Math.min(f.t,0.12);return;}
  o(x,y,z,dmT(v)+m[2],col,big);const f=FLOATS[FLOATS.length-1];f.v=v;f.cr=!!m[2];f.dot=dot;f.ox=x;f.oz=z;let n=0;for(let k=FLOATS.length-1;k>=0;k--)if(FLOATS[k].v!==undefined&&++n>7){FLOATS.splice(k,1);}};})(addFloat);
 const dmT=v=>v<10000?String(v):fmtN(v);
+
+// ---- joystick: merkez parmağı izler, yarım çekişte tam hız ----
+function joyPt(x,y){const R=joyR(),F=R*0.75;let dx=x-joy.ox,dy=y-joy.oy,d=Math.hypot(dx,dy);
+ if(d>F){joy.ox=x-dx/d*F;joy.oy=y-dy/d*F;dx*=F/d;dy*=F/d;d=F;}
+ joy.kx=joy.ox+dx;joy.ky=joy.oy+dy;const m=d/R;if(m<0.1){joy.ix=joy.iy=0;return;}const v=Math.min(1,0.35+(m-0.1)/0.35*0.65);joy.ix=dx/d*v;joy.iy=dy/d*v;}
+// ---- yürüme: Arin çekilen yöne hemen gider, gövdesi arkasından döner; köşelerden kayar ----
+P.vx=P.vz=0;
+function yuru(ix,iy,dt){const mag=Math.min(1,Math.hypot(ix,iy)),V=SPEED*ST_ms(),k=1-Math.exp(-dt*(mag>0.01?20:16));
+ P.vx+=(ix*V-P.vx)*k;P.vz+=(iy*V-P.vz)*k;if(mag<0.01&&Math.hypot(P.vx,P.vz)<0.08)P.vx=P.vz=0;
+ let sp=Math.hypot(P.vx,P.vz);if(sp>V){P.vx*=V/sp;P.vz*=V/sp;sp=V;}P.spd=mag>0.01?Math.max(sp,mag*V*0.6):sp;P.moving=P.spd>0.12;
+ if(mag>0.01)P.tYaw=Math.atan2(ix,iy);P.yaw+=angD(P.tYaw,P.yaw)*(1-Math.exp(-dt*(P.moving?17:10)));
+ if(!P.moving){P.phase+=(Math.round(P.phase/Math.PI)*Math.PI-P.phase)*Math.min(1,dt*8);return;}
+ const n=Math.max(1,Math.ceil(sp*dt/0.12)),h=dt/n;for(let i=0;i<n;i++){const dx=P.vx*h,dz=P.vz*h,st=sp*h,bx=Math.abs(dx)>1e-5&&!free(P.x+dx,P.z),bz=Math.abs(dz)>1e-5&&!free(P.x,P.z+dz);
+  if(!bx)P.x+=dx;if(!bz&&free(P.x,P.z+dz))P.z+=dz;
+  // engele dayanınca: yakındaki boşluğa doğru yumuşak kay
+  const slide=(ax)=>{const a=ax?dx:dz,b=ax?dz:dx,s0=b>=0?1:-1;if(Math.abs(a)<st*0.45)return;for(const o of[0.2,0.4,0.6])for(const s of[s0,-s0]){const px=ax?P.x+Math.sign(a)*0.1:P.x+s*o,pz=ax?P.z+s*o:P.z+Math.sign(a)*0.1,mx=ax?0:s*Math.min(st*0.85,o),mz=ax?s*Math.min(st*0.85,o):0;
+    if(free(px,pz)&&free(P.x+mx,P.z+mz)){P.x+=mx;P.z+=mz;return;}}};
+  if(bx&&!(bz))slide(true);else if(bz&&!bx)slide(false);else if(bx&&bz){slide(Math.abs(dx)>=Math.abs(dz));}}
+ P.phase+=dt*P.spd/0.78*Math.PI;}

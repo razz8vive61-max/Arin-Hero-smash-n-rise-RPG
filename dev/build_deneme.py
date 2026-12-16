@@ -82,6 +82,14 @@ rep1('SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);', 'SK.submit(e._sk,M,e.fl
 # hasar yazıları küçük
 rep1('${Math.round((f.big?26:18)*sc)}px', '${Math.round((f.big?21:f.num?14:17)*sc)}px')
 rep1('oc.lineWidth=f.big?5:4;', 'oc.lineWidth=f.big?4:3;')
+# ===== joystick ve yürüme (dev/v12_x_hareket.js: yuru, joyPt) =====
+i0 = out.index(' const mag=Math.min(1,Math.hypot(ix,iy));const target=mag*SPEED*ST_ms();'); i1 = out.index(' cam.x+=(P.x-cam.x)*Math.min(1,dt*13);cam.z+=(P.z-cam.z)*Math.min(1,dt*13);', i0)
+out = out[:i0] + ' const rdt=HITSTOP>0?Math.max(dt,dtLast||dt):dt;yuru(ix,iy,rdt);\n' + out[i1:]
+rep1(' cam.x+=(P.x-cam.x)*Math.min(1,dt*13);cam.z+=(P.z-cam.z)*Math.min(1,dt*13);', ' cam.x+=(P.x-cam.x)*(1-Math.exp(-rdt*13));cam.z+=(P.z-cam.z)*(1-Math.exp(-rdt*13));')
+rep1('if(joy.on||busy)return;if(e.clientY<', 'if((joy.on&&!(e.isPrimary&&e.pointerId!==joy.id))||busy)return;if(e.clientY<')
+i0 = out.index('const R=joyR();let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;'); i1 = out.index('e.preventDefault();});', i0)
+out = out[:i0] + 'joyPt(e.clientX,e.clientY);' + out[i1:]
+rep1('ov.addEventListener("pointercancel",endJ);', 'ov.addEventListener("pointercancel",endJ);ov.addEventListener("lostpointercapture",endJ);addEventListener("blur",()=>{if(joy.on)endJ({pointerId:joy.id});});')
 # zırh: can barı uzun miğferlerin üstünde, envanter kamerası miğferi kesmez
 rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
 rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
