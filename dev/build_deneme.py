@@ -64,8 +64,26 @@ rep1('else if(e.state==="attack"){e.tYaw=Math.atan2(P.x-e.x,P.z-e.z);', 'else if
 rep1('else if(e.cd<=0){e.atk=0.0001;e.hitDone=false;}', 'else if(e.cd<=0){e.atk=0.0001;e.hitDone=false;if((e.boss||e.tg)&&window.BOSSA)BOSSA(e);}')
 rep1('if(e.atk>0){e.atk+=dt/0.85;', 'if(e.atk>0){e.atk+=dt/(e.aw||0.85);')
 rep1('if(Math.hypot(P.x-e.x,P.z-e.z)<T.range+0.55)damagePlayer(Math.round(e.dmg*(0.85', 'if(e.aim?Math.hypot(P.x-e.aim.x,P.z-e.aim.z)<e.aim.r:Math.hypot(P.x-e.x,P.z-e.z)<T.range+0.55)damagePlayer(Math.round(e.dmg*(e.aim?e.aim.k:1)*(0.85')
+# ===== hareketler (dev/v12_x_hareket.js) =====
+# model hazırsa eski kutu karakter hesaplanmaz (kılıçta hata veriyor, boşuna işlemci yiyordu)
+assert out.count('let chars=characterParts();') == 2
+out = out.replace('let chars=characterParts();', 'let chars=SK.want("arin")?[]:characterParts();')
+# koşarken vuruş: bacaklar koşu klibinden, gövde vuruş klibinden; gövde hedefe döner
+rep1('  if(inst.rest)for(const i of inst.rest){const n=m.nodes[i];T[i]=n.t.slice();', '  if(inst.layer)inst.layer(m,T,R,S,sampleInto,qn);\n  if(inst.rest)for(const i of inst.rest){const n=m.nodes[i];T[i]=n.t.slice();')
+rep1('  if(inst.post)inst.post(G,m);', '  if(inst.pre)inst.pre(G,m);if(inst.post)inst.post(G,m);')
+# iki vuruş arasında kısa bekleme: kol bir an taşıma duruşuna dönüp titremesin; geçişler yumuşasın
+rep1('SK.play(I,an,{loop:false,restart:true,fade:0.07});', 'SK.play(I,an,{loop:false,restart:true,fade:0.13});')
+rep1(' else{I.la=0;const inHit=I.cur&&I.cur.name==="hit"&&I.cur.t<I.cur.dur*0.8;', ' else if(P.hold>0&&!P.moving){}\n else{I.la=0;const inHit=I.cur&&I.cur.name==="hit"&&I.cur.t<I.cur.dur*0.8;')
+rep1('M3.carry+=((P.atk>0||PL.dead>0', 'M3.carry+=((P.atk>0||P.hold>0||PL.dead>0')
+rep1('((P.atk<=0&&PL.dead<=0&&EQ!=="dagger"?1:0)', '((P.atk<=0&&!(P.hold>0)&&PL.dead<=0&&EQ!=="dagger"?1:0)')
+rep1('"c_dag2"]},spd:1.8,', '"c_dag2"]},spd:1.6,')
+# vurulan yaratık bembeyaz olmasın
+rep1('SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);', 'SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:null);')
+# hasar yazıları küçük
+rep1('${Math.round((f.big?26:18)*sc)}px', '${Math.round((f.big?21:f.num?14:17)*sc)}px')
+rep1('oc.lineWidth=f.big?5:4;', 'oc.lineWidth=f.big?4:3;')
 # zırh: can barı uzun miğferlerin üstünde, envanter kamerası miğferi kesmez
-rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.36:1.85,P.z]);hpEl')
+rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
 rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
 # yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
 rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')

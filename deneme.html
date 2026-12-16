@@ -1510,7 +1510,7 @@ curAtk=function(){const t=WEAP.tier;if(EQ==="staff")return STAFF_ATK[t];if(EQ===
 atkCd=function(){const t=WEAP.tier;if(EQ==="staff")return Math.max(0.7,STAFF_ATK[t].dur+0.12);if(EQ==="hammer")return 1.4;if(EQ==="dagger")return Math.max(0.3,DAG_ATK[t].dur+0.06);return 0.8;};
 
 // ================= combos: Mixamo moves played in order, finisher on the last =================
-const CMB={meta:{"c_ham0": {"dur": 1.0, "imp": 0.533}, "c_ham1": {"dur": 1.0, "imp": 0.533}, "c_ham2": {"dur": 1.0, "imp": 0.533}, "c_ham3": {"dur": 1.667, "imp": 0.6}, "c_dag0": {"dur": 1.4, "imp": 0.381}, "c_dag1": {"dur": 0.867, "imp": 0.538}, "c_dag2": {"dur": 1.733, "imp": 0.346}, "c_stf0": {"dur": 0.933, "imp": 0.5}, "c_stf1": {"dur": 1.0, "imp": 0.533}, "c_stf2": {"dur": 1.0, "imp": 0.533}, "c_stf3": {"dur": 1.533, "imp": 0.609}},list:{hammer:["c_ham0","c_ham1","c_ham2","c_ham3"],staff:["c_stf0","c_stf1","c_stf2","c_stf3"],dagger:["c_dag0","c_dag1","c_dag2"]},spd:1.8,i:-1,last:-9,cur:null};
+const CMB={meta:{"c_ham0": {"dur": 1.0, "imp": 0.533}, "c_ham1": {"dur": 1.0, "imp": 0.533}, "c_ham2": {"dur": 1.0, "imp": 0.533}, "c_ham3": {"dur": 1.667, "imp": 0.6}, "c_dag0": {"dur": 1.4, "imp": 0.381}, "c_dag1": {"dur": 0.867, "imp": 0.538}, "c_dag2": {"dur": 1.733, "imp": 0.346}, "c_stf0": {"dur": 0.933, "imp": 0.5}, "c_stf1": {"dur": 1.0, "imp": 0.533}, "c_stf2": {"dur": 1.0, "imp": 0.533}, "c_stf3": {"dur": 1.533, "imp": 0.609}},list:{hammer:["c_ham0","c_ham1","c_ham2","c_ham3"],staff:["c_stf0","c_stf1","c_stf2","c_stf3"],dagger:["c_dag0","c_dag1","c_dag2"]},spd:1.6,i:-1,last:-9,cur:null};
 function cmbLen(w,t){const L=CMB.list[w];if(!L)return 0;if(w==="dagger")return t>=4?3:2;return t>=4?4:t>=2?3:2;}
 function cmbOn(){try{return !!(CMB.list[EQ]&&M3.hero&&M3.hero.m&&M3.hero.m.anims[CMB.list[EQ][0]]);}catch(e){return false;}}
 function cmbFin(){const n=cmbLen(EQ,WEAP.tier);return n>=3&&CMB.i===n-1;}
@@ -1901,7 +1901,7 @@ function drawCombatOverlay(){drawGates();drawSpecials();drawZones();drawDrops();
  drawFX();
  oc.textAlign="center";oc.textBaseline="middle";
  for(const f of FLOATS){f.dx=f.dx??(Math.random()-0.5)*0.8;const s=toScreen([f.x+f.dx*f.t,f.y+f.t*1.1-f.t*f.t*0.4,f.z]);if(s[2]<0)continue;if(f.num===undefined){f.num=/^[-+]?[\d.,]+[KMBT]?!?$/.test(f.text);f.sd=Math.random()<0.5?-1:1;}if(f.num){s[0]+=f.sd*(34+f.t*26);s[1]+=8;}const pop=Math.max(0,0.18-f.t)/0.18;const sc=(f.big?1.15:1)*(1+pop*(f.big?1.0:0.8));oc.globalAlpha=Math.min(1,(1.1-f.t)*2.5);
-  oc.font=`900 ${Math.round((f.big?26:18)*sc)}px system-ui`;oc.lineWidth=f.big?5:4;oc.strokeStyle=f.big?"rgba(110,30,0,.95)":"rgba(0,0,0,.85)";oc.strokeText(f.text,s[0],s[1]);oc.fillStyle=f.col;oc.fillText(f.text,s[0],s[1]);}oc.globalAlpha=1;}
+  oc.font=`900 ${Math.round((f.big?21:f.num?14:17)*sc)}px system-ui`;oc.lineWidth=f.big?4:3;oc.strokeStyle=f.big?"rgba(110,30,0,.95)":"rgba(0,0,0,.85)";oc.strokeText(f.text,s[0],s[1]);oc.fillStyle=f.col;oc.fillText(f.text,s[0],s[1]);}oc.globalAlpha=1;}
 // ================= hit effects =================
 let SHAKE=0,HITSTOP=0,VIGN=0;
 const FXC={guard:{chunk:["#e8c27a","#c9a46c","#b8863a"],spark:"255,214,140"},salt:{chunk:["#ffffff","#e3eef6","#c9d8e4"],spark:"210,236,255"},
@@ -2319,7 +2319,7 @@ function visibleChunks(R,mg){const o=[];for(const c of WORLD.chunks.values())if(
 function chunkOnScreen(c,mg){const h=CH/2;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(const dx of[-h,h])for(const dz of[-h,h])for(const y of[-0.5,4]){const q=toScreen([c.cx+dx,y,c.cz+dz]);if(q[2]<=0)return true;if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
  return x1>-mg&&x0<W+mg&&y1>-mg&&y0<H+mg;}
-function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();propsSubmit();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26,40),visS=visibleChunks(26,260),visF=visibleChunks(40,40).filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));
+function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();const now3=performance.now(),dt3=Math.min(0.05,Math.max(0,(now3-M3.last)/1000));M3.last=now3;SK.begin(P.x,P.z);m3Preload();let chars=SK.want("arin")?[]:characterParts();M3.heroOn=m3Hero(dt3);if(M3.heroOn){const Mh=m3HeroM();SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP=gateParts();propsSubmit();const ens=[];for(const q of dropParts())ens.push([q[0],q[1],false]);for(const q of arrowParts())ens.push([q[0],q[1],false]);for(const e of ENEMIES){if((e.state==='dead'&&e.dead>2.4)||Math.hypot(e.x-cam.x,e.z-(cam.z-3))>30)continue;{const q=toScreen([e.x,1,e.z]);if(q[2]<0||q[0]<-140||q[0]>W+140||q[1]<-160||q[1]>H+140)continue;}const M=m3Enemy(e,dt3);if(M){SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:null);continue;}for(const q of enemyParts(e))ens.push([q[0],q[1],e.flash>0]);}const vis=visibleChunks(26,40),visS=visibleChunks(26,260),visF=visibleChunks(40,40).filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));
  if(shadowOK&&SETS.q>0){CUR=DEPTH;gl.useProgram(DEPTH.p);gl.bindFramebuffer(gl.FRAMEBUFFER,smFB);gl.viewport(0,0,SMS,SMS);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(DEPTH.u.uLVP,false,LVP);for(const c of visS)draw(c.mesh,null);for(const [m,mx] of chars)draw(m,mx);for(const [m,mx] of ens)draw(m,mx);for(const g of GATEP)draw(g[0],g[1]);SK.drawDepth();gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
  CUR=MAIN;gl.useProgram(MAIN.p);gl.viewport(0,0,glc.width,glc.height);const sky=ENV.sky;gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -2344,7 +2344,7 @@ function render(t){placeMenu();if(invOpen){renderPreview(t);return;}computeVP();
  for(const c of visF)draw(c.fx,null,[1,1,1],1);
  gl.depthMask(true);gl.disable(gl.BLEND);
  const hide=mapOpen||PL.dead>0?0:1;hpEl.style.opacity=hide;hpnEl.style.opacity=hide;const hr=PL.hp/PL.hpMax;hpBar.style.width=(hr*100)+'%';hpBar.style.background=hr<0.3?'linear-gradient(#ff7a5a,#d0402a)':'linear-gradient(#7ee05a,#3fa830)';hpnEl.textContent=fmtHP(PL.hp);
- const s=toScreen([P.x,ZEQ.h>=0?2.36:1.85,P.z]);hpEl.style.transform=`translate(${s[0]}px,${s[1]}px)`;hpnEl.style.left=s[0]+"px";hpnEl.style.top=(s[1]-1)+"px";
+ const s=toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl.style.transform=`translate(${s[0]}px,${s[1]}px)`;hpnEl.style.left=s[0]+"px";hpnEl.style.top=(s[1]-1)+"px";
  let near=null;for(const p of MAP.passes){const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<9&&(!near||d<near.d))near={p,d};}
  if(near){const p=near.p,to=CURR===p.a?p.b:p.a,sp=toScreen([p.x,3.2,p.z]);const arrows={E:"▶ ",W:"◀ ",S:"▼ ",N:"▲ "};const dir=CURR===p.a?p.dir:({E:"W",W:"E",S:"N",N:"S"})[p.dir];
   {const gs=gateState(p.a);if(gs==='open')gateEl.textContent=arrows[dir]+THEMES[to].name;else gateEl.innerHTML=`🔒 ${THEMES[to].name}<small>${gs==='soon'?__T('Yeni bölüm yakında'):gateNeeds(p.a).join(' · ')}</small>`;}gateEl.style.left=sp[0]+"px";gateEl.style.top=sp[1]+"px";gateEl.style.opacity=mapOpen?0:1;}else gateEl.style.opacity=0;
@@ -2433,7 +2433,7 @@ function renderPreview(t){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,glc.width,
  const VPp=M4.mul(M4.persp(0.5,r.width/r.height,0.3,40),M4.look(ey,tg,[0,1,0]));
  const vx=Math.round(r.left*dpr),vy=Math.round((H-r.bottom)*dpr),vw=Math.round(r.width*dpr),vh=Math.round(r.height*dpr);
  const tc=WEAP.tier>=4?ARROW_RGB[WEAP.tier]:"255,196,120",tcv=tc.split(",").map(v=>v/255);
- let chars=characterParts();const pedM=M4.T(P.x,gy,P.z);SK.begin(P.x,P.z);if(m3Hero(dtLast)){const Mh=m3HeroM();SK.submit(M3.hero,Mh,null);m3Weapon(Mh);chars=[];}
+ let chars=SK.want("arin")?[]:characterParts();const pedM=M4.T(P.x,gy,P.z);SK.begin(P.x,P.z);if(m3Hero(dtLast)){const Mh=m3HeroM();SK.submit(M3.hero,Mh,null);m3Weapon(Mh);chars=[];}
  // shadow from the key light onto the pedestal
  const useSh=shadowOK&&SETS.q>0;let LVPp=LVP;
  if(useSh){const c=[P.x,gy+0.6,P.z];LVPp=M4.mul(M4.ortho(-1.5,1.5,-1.5,1.5,0.5,12),M4.look([c[0]+key[0]*5,c[1]+key[1]*5,c[2]+key[2]*5],c,[0,1,0]));
@@ -3104,11 +3104,12 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
   const T=m.nodes.map(n=>n.t.slice()),R=m.nodes.map(n=>n.r.slice()),S=m.nodes.map(n=>n.s.slice());
   if(inst.prev&&inst.fade<1){sampleInto(m,m.anims[inst.prev.name],inst.prev.t,T,R,S,1);sampleInto(m,m.anims[inst.cur.name],inst.cur.t,T,R,S,inst.fade);}
   else if(inst.cur)sampleInto(m,m.anims[inst.cur.name],inst.cur.t,T,R,S,1);
+  if(inst.layer)inst.layer(m,T,R,S,sampleInto,qn);
   if(inst.rest)for(const i of inst.rest){const n=m.nodes[i];T[i]=n.t.slice();R[i]=n.r.slice();S[i]=n.s.slice();}
   const G=inst.G||(inst.G=new Array(N));const tmp=new Float32Array(16);
   for(const i of m.order){const n=m.nodes[i];const L=n.m?Float32Array.from(n.m):compose(T[i],R[i],S[i],new Float32Array(16));
    G[i]=m.par[i]>=0?mul(G[m.par[i]],L,G[i]||new Float32Array(16)):(G[i]=L);}
-  if(inst.post)inst.post(G,m);
+  if(inst.pre)inst.pre(G,m);if(inst.post)inst.post(G,m);
   const B=inst.B||(inst.B=new Float32Array(MAXJ*12));const jm=new Float32Array(16);
   for(let i=0;i<m.jk.length;i++){const k=m.jk[i];mul(G[m.joints[k]],m.ibm.subarray(k*16,k*16+16),jm);
    for(let r=0;r<3;r++){B[i*12+r*4]=jm[r];B[i*12+r*4+1]=jm[4+r];B[i*12+r*4+2]=jm[8+r];B[i*12+r*4+3]=jm[12+r];}}
@@ -3191,13 +3192,14 @@ function m3FistSetup(I,side){const m=I.m;if(!m)return;const key=side||"";if(I.fi
    for(let k=1;k<=3;k++){const i=id("Thumb"+k);if(i!==undefined)rot(G,i,f,sg*FIST.thumb[k-1]);}}};}
 function m3Hero(dt){const m=SK.want("arin");if(!m)return false;const I=M3.hero;if(!I.m){I.m=m;SK.play(I,"idle",{fade:0});}
  if(PL.dead>0){SK.play(I,"death",{loop:false,fade:0.12,rate:1.25});}
- else if(P.atk>0){const an=(cmbOn()&&CMB.cur)||"attack_"+EQ,c=I.m.anims[an];if(c){if(!I.cur||I.cur.name!==an||P.atk<(I.la||0))SK.play(I,an,{loop:false,restart:true,fade:0.07});
+ else if(P.atk>0){const an=(cmbOn()&&CMB.cur)||"attack_"+EQ,c=I.m.anims[an];if(c){if(!I.cur||I.cur.name!==an||P.atk<(I.la||0))SK.play(I,an,{loop:false,restart:true,fade:0.13});
    I.cur.set=m3AtkT(P.atk,hitTimes()[0],CMB.meta[an]?CMB.meta[an].imp:M3.IMP[an],c.dur);}I.la=P.atk;}
+ else if(P.hold>0&&!P.moving){}
  else{I.la=0;const inHit=I.cur&&I.cur.name==="hit"&&I.cur.t<I.cur.dur*0.8;
   if(P.flash>0.1&&!P.moving&&!inHit)SK.play(I,"hit",{loop:false,restart:true,fade:0.05,rate:1.6});
   else if(P.moving){const run=P.spd>SPEED*0.62;SK.play(I,run?"run":"walk",{rate:run?P.spd/3.1:Math.max(0.6,P.spd/1.3),fade:0.2});}
   else if(!inHit){SK.play(I,"idle",{fade:0.3});}}
- m3FistSetup(I,EQ==="dagger"?"Right,Left":(M3.W[EQ]?M3.W[EQ].side:null));m3CarrySetup(I);M3.carry+=((P.atk>0||PL.dead>0||(P.moving&&!invOpen)?0:1)-M3.carry)*Math.min(1,dt*(P.moving?8:12));M3.carryR=(M3.carryR||0)+((P.atk<=0&&PL.dead<=0&&EQ!=="dagger"?1:0)-(M3.carryR||0))*Math.min(1,dt*10);SK.tick(I,dt);SK.pose(I);return true;}
+ m3FistSetup(I,EQ==="dagger"?"Right,Left":(M3.W[EQ]?M3.W[EQ].side:null));m3CarrySetup(I);M3.carry+=((P.atk>0||P.hold>0||PL.dead>0||(P.moving&&!invOpen)?0:1)-M3.carry)*Math.min(1,dt*(P.moving?8:12));M3.carryR=(M3.carryR||0)+((P.atk<=0&&!(P.hold>0)&&PL.dead<=0&&EQ!=="dagger"?1:0)-(M3.carryR||0))*Math.min(1,dt*10);SK.tick(I,dt);SK.pose(I);return true;}
 function m3HeroM(){const m=M3.hero.m,f=M3.H.arin/m.h,gy=MAP?groundY(P.x,P.z):0;return M4.chain(M4.T(P.x,gy-m.minY*f,P.z),M4.Ry(P.yaw),M4.S(f,f,f));}
 // weapon matrix in model space, built from the hand's knuckles so it never depends on bone axis conventions
 function m3WeapL(I,cfg,atkW){const m=I.m,G=I.G,pos=n=>{const i=SK.node(m,"mixamorig:"+cfg.side+n);const g=G[i];return[g[12],g[13],g[14]];};
@@ -4954,6 +4956,27 @@ gateParts=(function(o){return function(){const p=o(),r=CURR;if(!MAP)return p;con
 drawGates=(function(o){return function(){o();const r=CURR;if(!inR(r)||SR[r]<2)return;const q=PZR[r].puz;if(Math.hypot(q.p.x-cam.x,q.p.z-cam.z)<16)for(let i=0;i<4;i++){const[x,z]=pPos(q,i),[s,ppm]=ppmAt(x,0.26,z);if(s[2]>0)glyph12(s[0],s[1],ppm*0.3,q.st[i],q.on[i]||CHN.i[r]>7);}};})(drawGates);
 drawOverlay=(function(o){return function(){o();if(!TZR||mapOpen||!MM.R||invOpen)return;const sc=MM.R/17;let dx=(TZR.x-P.x)*sc,dz=(TZR.z-P.z)*sc;const l=Math.hypot(dx,dz),m=MM.R-5;if(l>m){dx*=m/l;dz*=m/l;}const p=1+0.25*Math.sin(performance.now()/200);oc.fillStyle="#ffe14a";oc.strokeStyle="#5a1a0c";oc.lineWidth=1.5;oc.beginPath();oc.arc(MM.cx+dx,MM.cy+dz,4.2*p,0,7);oc.fill();oc.stroke();};})(drawOverlay);
 updQuestUI();
+// ================= v12: hareketler — koşarken vuruş, hedefe dönen gövde, vuruş arası akıcılık, toplanan hasar yazıları =================
+P.hold=0;
+const LEGS={w:0,t:0,yaw:0,set:null};
+m3Hero=(function(o){return function(dt){const I=M3.hero,was=I.cur&&I.cur.name;
+ if(P.atk>0)P.hold=0.16;else P.hold=Math.max(0,P.hold-dt);
+ if(I.m&&!I.layer){const m=I.m;LEGS.set=null;
+  I.layer=(m,T,R,S,sample,qn)=>{const w=LEGS.w;if(w<0.01)return;const run=m.anims.run;if(!run)return;
+   if(!LEGS.set){const h=SK.node(m,"mixamorig:Hips");LEGS.hip=h;LEGS.set=[...SK.subtree(m,SK.node(m,"mixamorig:LeftUpLeg")),...SK.subtree(m,SK.node(m,"mixamorig:RightUpLeg")),h];}
+   const T2=T.slice(),R2=R.slice(),S2=S.slice();sample(m,run,LEGS.t%run.dur,T2,R2,S2,1);
+   for(const i of LEGS.set){const a=R[i];let b=R2[i];if(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]<0)b=b.map(x=>-x);R[i]=qn(a.map((x,k)=>x+(b[k]-x)*w));T[i]=T[i].map((x,k)=>x+(T2[i][k]-x)*w);}};
+  // gövde, koşu yönünden bağımsız olarak hedefe döner
+  I.pre=(G,m)=>{const w=LEGS.w,y=LEGS.yaw*w;if(Math.abs(y)<0.02)return;for(const[n,k]of[["Spine",0.4],["Spine1",0.35],["Spine2",0.25]]){const i=SK.node(m,"mixamorig:"+n);if(i===undefined)continue;const g=G[i];rotSubM(m,G,i,axisR([0,1,0],y*k),[g[12],g[13],g[14]]);}};}
+ const on=P.moving&&P.atk>0&&PL.dead<=0;LEGS.w+=((on?1:0)-LEGS.w)*Math.min(1,dt*12);if(!on&&LEGS.w<0.02)LEGS.w=0;
+ if(on&&I.cur&&(was==="run"||was==="walk")&&LEGS.w<0.5)LEGS.t=I.cur.t;LEGS.t+=dt*Math.max(0.5,P.spd/3.1);
+ let ty=0;if(PL.target)ty=Math.max(-1.45,Math.min(1.45,angD(Math.atan2(PL.target.x-P.x,PL.target.z-P.z),P.yaw)));LEGS.yaw+=(ty-LEGS.yaw)*Math.min(1,dt*12);
+ const r=o(dt);if(I.cur&&I.cur.name==="run"&&was!=="run"&&LEGS.w>0.2)I.cur.t=LEGS.t%I.cur.dur;return r;};})(m3Hero);
+// ---- hasar yazıları: aynı yere kısa arayla inenler toplanır, ekranda en çok 7 sayı kalır ----
+addFloat=(function(o){return function(x,y,z,text,col,big){const m=/^(\d+)(!?)$/.exec(String(text));if(!m)return o(x,y,z,text,col,big);const v=+m[1],dot=col!=="#ffffff"&&col!=="#ffd23a",win=dot?0.75:0.4;
+ for(let k=FLOATS.length-1;k>=0;k--){const f=FLOATS[k];if(f.v===undefined||f.dot!==dot||f.t>win||Math.hypot(f.ox-x,f.oz-z)>0.7)continue;f.v+=v;f.cr=f.cr||!!m[2];f.big=f.big||!!big;if(m[2])f.col=col;f.text=dmT(f.v)+(f.cr?"!":"");f.t=Math.min(f.t,0.12);return;}
+ o(x,y,z,dmT(v)+m[2],col,big);const f=FLOATS[FLOATS.length-1];f.v=v;f.cr=!!m[2];f.dot=dot;f.ox=x;f.oz=z;let n=0;for(let k=FLOATS.length-1;k>=0;k--)if(FLOATS[k].v!==undefined&&++n>7){FLOATS.splice(k,1);}};})(addFloat);
+const dmT=v=>v<10000?String(v):fmtN(v);
 // ================= v12: vuruş ve yetenek efektleri — Kenney "Particle Pack" (CC0) görselleri, 3D sahnenin içinde =================
 // Oyunun FX listesi aynı kalır; çizimi 2D katmandan buraya taşındı. Görsel yüklenmezse eski çizim sürer.
 const KC={slash:0,twirl:1,arc:2,star:3,cross:4,glow:5,tw:6,dot:7,hit:8,hit2:9,burst:10,ring:11,ring2:12,wob:13,core:14,magic:15,rune:16,fire:17,fire2:18,jet:19,blaze:20,flame:21,wisp:22,smoke:23,smoke2:24,dust:25,dirt:26,el:27,el2:28,bolt:29,streak:30,gem:31};
@@ -4994,14 +5017,14 @@ const KFX=(()=>{
   if(k==="flash"){const z=p.sz||1,s=(p.crit?1.25:0.8)*z,g=eo(Math.min(1,q*1.6)),h=p.col?c:WARM,a=1-q*q;
    bb(p.x,p.y,p.z,s*(0.45+0.75*g),p.crit?KC.hit2:KC.hit,h,a*1.15,p.x*9);bb(p.x,p.y,p.z,s*(1.5-0.6*q),p.crit?KC.cross:KC.star,WH,a,p.crit?0:0.4+p.z,0,1,0.8);if(p.crit){bb(p.x,p.y,p.z,s*(0.5+1.5*g),KC.ring,h,(1-q)*0.8,0,0,1,0.75);bb(p.x,p.y,p.z,s*0.75,KC.glow,WH,a*0.8,0,0,1,0.85);}return;}
   if(k==="ring"){const r=p.r0+(p.r1-p.r0)*eo(q),big=p.r1>2.2,y=Math.max(0.07,p.y);gr(p.x,y,p.z,r/(big?0.74:0.6),big?KC.ring2:KC.ring,c,(1-q)*(1-q)*(big?0.6:0.75));return;}
-  if(k==="slash"){const rr=p.R||1.05,sw=p.sw||2.2,sp=sw>5,col=p.col?c:p.dark?[0.65,0.28,0.9]:[0.8,0.88,1],a=(1-q*q)*1.15,g=Math.min(1,q*2.2);// yay: dokunun orta yönü hafif yukarı bakar
-   const base=-(p.yaw)+Math.PI/2+0.22,r0=base+(sp?g*6.6:(g-0.5)*sw*0.75),t=p.y;
-   gr(p.x,t,p.z,rr/0.8,KC.twirl,col,a,r0,0,1);gr(p.x,t+0.05,p.z,rr/0.86,KC.arc,col,a*0.75,r0-0.45,0,1);if(sp)gr(p.x,t+0.02,p.z,rr/0.8,KC.twirl,col,a*0.9,r0+Math.PI,0,1);
-   const e=r0+0.75;if(q<0.6)bb(p.x+Math.cos(e)*rr*0.95,t,p.z+Math.sin(e)*rr*0.95,0.34,KC.star,WH,a*0.8,0.3);return;}
+  if(k==="slash"){const rr=p.R||1.05,sw=p.sw||2.2,sp=sw>5,col=p.col?c:p.dark?[0.65,0.28,0.9]:[0.8,0.88,1],a=(1-q*q)*1.15*(p.al||1),g=Math.min(1,q*2.2);// yay: dokunun orta yönü hafif yukarı bakar
+   const base=-(p.yaw)+Math.PI/2+0.22,r0=base+(sp?g*6.6:(g-0.5)*sw*0.75),t=Math.min(p.y,sp?0.3:0.5);
+   gr(p.x,t,p.z,rr/0.8,KC.twirl,col,a,r0,0,1);if(!p.al)gr(p.x,t+0.05,p.z,rr/0.86,KC.arc,col,a*0.75,r0-0.45,0,1);if(sp)gr(p.x,t+0.02,p.z,rr/0.8,KC.twirl,col,a*0.9,r0+Math.PI,0,1);
+   const e=r0+0.75;if(q<0.6&&!p.al)bb(p.x+Math.cos(e)*rr*0.95,t,p.z+Math.sin(e)*rr*0.95,0.34,KC.star,WH,a*0.8,0.3);return;}
   if(k==="thrust"){const L=(p.L||(p.short?0.95:1.7)),g=Math.min(1,q*2.6),sx=Math.sin(p.yaw),cz=Math.cos(p.yaw),a=[p.x+sx*0.25*g,p.y,p.z+cz*0.25*g],b=[p.x+sx*(0.3+L*g),p.y,p.z+cz*(0.3+L*g)],col=p.col?c:WH,al=1-q*q;seg(a,b,0.42,KC.streak,col,al*1.2);seg(a,b,0.16,KC.streak,WH,al);bb(b[0],b[1],b[2],p.short?0.42:0.6,KC.star,col,al,0.5);return;}
   if(k==="wave"){const d=0.3+p.len*Math.min(1,q*1.6),x=p.x+p.dx*d,z=p.z+p.dz*d,r=Math.atan2(p.dz,p.dx)-Math.PI/2,s=1.5+q*1.3,a=(1-q)*1.2;gr(x,0.35,z,s,KC.slash,c,a,r);gr(x-p.dx*0.3,0.2,z-p.dz*0.3,s*0.9,KC.slash,c,a*0.6,r);return;}
   if(k==="spike"){const h=p.h*Math.min(1,q*5)*1.9,a=q>0.5?(1-q)/0.5:1;up(p.x,0,p.z,p.h*0.55,h,KC.blaze,c,a);up(p.x,0.02,p.z,p.h*0.3,h*0.8,KC.jet,WH,a*0.5);return;}
-  if(k==="seal"){const s=p.r*Math.min(1,q*4),a=(q<0.65?1:(1-q)/0.35),b=p.col?c:[0.35,0.5,1];gr(p.x,0.08,p.z,s/0.6,KC.ring,b,a*0.6);gr(p.x,0.09,p.z,s/0.88,KC.rune,[1,0.78,0.3],a,now*0.9);return;}
+  if(k==="seal"){const s=p.r*Math.min(1,q*4),a=(q<0.5?1:(1-q)/0.5)*(p.r>2.6?0.55:0.85),b=p.col?c:[0.35,0.5,1];gr(p.x,0.08,p.z,s/0.6,KC.ring,b,a*0.6);gr(p.x,0.09,p.z,s/0.88,KC.rune,[1,0.78,0.3],a,now*0.9);return;}
   if(k==="pillar"){const w=p.r*(q<0.2?q/0.2:1)*(1-q*0.4),a=q<0.6?1:(1-q)/0.4,g=p.col?c:[1,0.78,0.34];up(p.x,0,p.z,w*1.7,13,KC.streak,g,a*0.95);up(p.x,0,p.z,w*0.7,13,KC.streak,WH,a*0.9);up(p.x,0,p.z,w*1.9,w*3.4,KC.jet,g,a*0.9);gr(p.x,0.09,p.z,w*2.6,KC.wob,g,a*0.9,now*2);bb(p.x,0.7,p.z,w*1.5,KC.glow,WH,a*0.6);return;}
   if(k==="beam"){const a=[p.x+p.ux*0.5,1,p.z+p.uz*0.5],b=[p.x+p.ux*p.L,1,p.z+p.uz*p.L],al=1-q*q,w=0.95*(q<0.12?q/0.12:1)*(1-q*0.5);seg([a[0]-p.ux*1.4,1,a[2]-p.uz*1.4],[b[0]+p.ux*1.4,1,b[2]+p.uz*1.4],w,KC.streak,[1,0.74,0.3],al*1.3);seg(a,b,w*0.4,KC.streak,WH,al);for(let j=0;j<3;j++){const u=j/3,v=(j+1)/3;seg([a[0]+(b[0]-a[0])*u,1,a[2]+(b[2]-a[2])*u],[a[0]+(b[0]-a[0])*v,1,a[2]+(b[2]-a[2])*v],0.55,KC.bolt,[1,0.82,0.45],al*0.8);}bb(a[0],1,a[2],1.1,KC.cross,WH,al);return;}
   if(k==="dash"){const al=1-q;for(let j=1;j<p.pts.length;j++){const a=p.pts[j-1],b=p.pts[j],A=[a[0],1,a[1]],B=[b[0],1,b[1]];seg(A,B,0.7,KC.bolt,[1,0.8,0.36],al*1.2);seg(A,B,0.4,KC.streak,WH,al);bb(B[0],1,B[2],0.8,KC.cross,[1,0.85,0.45],al,j);}return;}
@@ -5019,6 +5042,8 @@ const KFX=(()=>{
   for(const p of FX)if(p.op||p.k==="smoke")one(p,now);
   if(P.atk>0||VFX.tr[0].length)trail(VFX.tr[0],rgb(vfxCol(0)),now,keep,0.8+t*0.06);if(EQ==="dagger")trail(VFX.tr[1],rgb(vfxCol(1)),now,keep,0.8+t*0.06);
   for(const p of FX)if(!p.op&&p.k!=="smoke"&&p.k!=="chunk")one(p,now);
+  if(HASW()&&PL.dead<=0){const c=rgb(vfxCol(0));if(EQ==="staff"&&VFX.orb)bb(VFX.orb[0],VFX.orb[1],VFX.orb[2],0.2+t*0.02,KC.glow,c,0.75,0,0,1,0.1);else if(t>=4&&EQ!=="bow")for(let i=0;i<(EQ==="dagger"?2:1);i++){const p=VFX.tip[i];if(p)bb(p[0],p[1],p[2],0.2+t*0.015,KC.glow,rgb(vfxCol(i)),0.4+0.1*Math.sin(now*4),0,0,1,0.1);}else if(t>=4&&P.bowW)bb(P.bowW[0],P.bowW[1],P.bowW[2],0.5,KC.glow,c,0.35,0,0,1,0.1);}
+  for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg)||e.state==="dead"||e.rise>0||Math.hypot(e.x-cam.x,e.z-cam.z)>18)continue;const sc=e.sc||1,r=e.boss?0.5*sc:e.tg?0.48*sc:0.7,c=e.boss?[1,0.28,0.16]:e.tg?[0.75,0.4,1]:[1,0.72,0.2];gr(e.x,0.06,e.z,r/0.6,KC.ring,c,0.55+0.15*Math.sin(now*3),0,0.4);}
   // gökten inen ışık (asa bitirişi): renkli şimşek
   for(const b of VFX.bm){const c=rgb(vfxCol(0)),al=Math.max(0,1-Math.max(0,b.t-0.3)/0.45),f=Math.min(1,b.t/0.1),j=Math.floor(now*22);for(let k=0;k<3;k++){const h=3.1,y0=k*h+(1-f)*9;up(b.x+(k?Math.sin(j*3+k)*0.1:0),y0,b.z,(j+k)%2?0.95:-0.95,h,KC.bolt,c,al*1.3,0,0.4);}
    up(b.x,0,b.z,0.9,10,KC.streak,c,al*0.7);if(b.hit){gr(b.x,0.1,b.z,1.9,KC.el,c,al*1.3,j*0.7);gr(b.x,0.11,b.z,2.2,KC.wob,c,al*0.8,now*3);bb(b.x,0.6,b.z,1.5,KC.cross,WH,al);}}
@@ -5040,21 +5065,25 @@ const KFX=(()=>{
 })();
 if(KFX){
  SK.drawMain=(o=>function(s,ov){o(s,ov);if(!ov)try{KFX.draw();}catch(e){if(!KFX.er){KFX.er=1;console.warn("kfx",e);}}})(SK.drawMain);
- // 2D katmanda yalnız taş parçaları, yer çatlakları ve silah parıltısı kalır
- drawFX=(function(o){return function(){if(!KFX.on||KFX.er)return o();const f=FX,t=VFX.tr,b=VFX.bm,s=VFX.spin;FX=f.filter(p=>p.k==="chunk");VFX.tr=[[],[]];VFX.bm=[];VFX.spin=0;try{o();}finally{FX=f;VFX.tr=t;VFX.bm=b;VFX.spin=s;}};})(drawFX);
+ // eski 2D efekt katmanından yalnız taş parçaları kalır; gerisi (iz, parıltı, çatlak, mühür, halka) artık 3D sahnede tek kez çizilir
+ const on=()=>KFX.on&&!KFX.er,swap=(f)=>{const a=FX,t=VFX.tr,b=VFX.bm,s=VFX.spin,c=VFX.cr,p=VFX.tip,o=VFX.orb;FX=a.filter(p=>p.k==="chunk");VFX.tr=[[],[]];VFX.bm=[];VFX.spin=0;VFX.cr=[];VFX.tip=[null,null];VFX.orb=null;try{f();}finally{FX=a;VFX.tr=t;VFX.bm=b;VFX.spin=s;VFX.cr=c;VFX.tip=p;VFX.orb=o;}};
+ drawFX=(o=>function(){on()?swap(o):o();})(drawFX);
+ drawZones=(o=>function(){if(!on())return o();const z=ZONES;ZONES=[];try{o();}finally{ZONES=z;}})(drawZones);
+ drawArrowFX=(o=>function(){if(!on())o();})(drawArrowFX);weaponGlow=(o=>function(){if(!on())o();})(weaponGlow);drawSpecials=(o=>function(){if(!on())o();})(drawSpecials);
  updFX=(function(o){return function(dt){for(const p of FX)if((p.k==="sp"||p.k==="soul")&&p.dl>0){p.dl-=dt;p.t-=dt;}o(dt);};})(updFX);
 }
 // tek görsel parçacık: m "bb" kameraya, "gr" yere, "up" dikey
 const spr=(c,x,y,z,s0,s1,life,o={})=>{if(FX.length<260)FX.push(Object.assign({k:"sp",c,x,y,z,s0,s1,t:0,life},o));};
 // ---- her vuruş: kıvılcım silahın rengini alır, silah kademesiyle büyür ----
-fxHit=(function(o){return function(e,crit){const i=FX.length;o(e,crit);const t=WEAP.tier,c=vfxCol(0);for(let k=i;k<FX.length;k++){const p=FX[k];if(p.k==="flash"){p.sz=0.85+t*0.07;p.life=crit?0.34:0.22;if(t>=1)p.col=c;}}
- if(crit){spr(KC.burst,e.x,1,e.z,0.5,1.5+t*0.1,0.4,{col:t>=1?c:"255,150,50",rot:Math.random()*6});spr(KC.smoke2,e.x,0.8,e.z,0.5,1.1,0.55,{col:"70,52,40",op:1,a:0.45,pl:0.1});for(let k=0;k<5;k++){const a=Math.random()*6.283;spr(KC.tw,e.x+Math.cos(a)*0.4,1+Math.random()*0.5,e.z+Math.sin(a)*0.4,0.28,0.1,0.45,{col:"255,225,130",vx:Math.cos(a)*2.2,vz:Math.sin(a)*2.2,vy:1.2});}}};})(fxHit);
+fxHit=(function(o){return function(e,crit){const i=FX.length;o(e,crit);const t=WEAP.tier,c=vfxCol(0);for(let k=i;k<FX.length;k++){const p=FX[k];if(p.k==="ring"&&(!crit||k>i+6)){p.r1=Math.min(p.r1,1.2);}if(p.k==="flash"){p.hit=1;p.sz=(crit?0.85:0.7)+t*0.05;p.life=crit?0.34:0.22;if(t>=1)p.col=c;}}
+ if(crit){spr(KC.burst,e.x,1,e.z,0.5,1.5+t*0.1,0.4,{col:t>=1?c:"255,150,50",rot:Math.random()*6,kp:1});for(let k=0;k<3;k++){const a=Math.random()*6.283;spr(KC.tw,e.x+Math.cos(a)*0.4,1+Math.random()*0.5,e.z+Math.sin(a)*0.4,0.28,0.1,0.45,{kp:1,col:"255,225,130",vx:Math.cos(a)*2.2,vz:Math.sin(a)*2.2,vy:1.2});}}};})(fxHit);
 // ---- silah başına ekler ----
 const dustK=(x,z,s,c="190,160,115")=>{spr(KC.dust,x,0.12,z,s*0.35,s*1.15,0.65,{m:"gr",col:c,op:1,a:0.8,rot:Math.random()*6});spr(KC.dirt,x,0.45,z,s*0.3,s*0.75,0.5,{col:"120,92,62",op:1,a:1,vy:1.4,rot:Math.random()*6,pl:0.3});spr(KC.burst,x,0.06,z,s*0.8,s*0.85,1.5,{m:"gr",col:"34,24,16",op:1,a:0.6,h:0.5,rot:Math.random()*6});};
 const fireK=(x,z,n,r,c="255,110,24")=>{for(let k=0;k<n;k++){const a=k/n*6.283+Math.random(),d=r*Math.sqrt(Math.random());spr(k%3?KC.blaze:KC.fire,x+Math.cos(a)*d,0,z+Math.sin(a)*d,0.45,0.75,0.45+Math.random()*0.3,{m:"up",sy:2.2,col:c,op:0.75,a:1.25,dl:Math.random()*0.12});}spr(KC.fire2,x,0.7,z,r*0.5,r*1.25,0.5,{col:c,op:0.6,rot:Math.random()*6});spr(KC.smoke,x,1.1,z,r*0.5,r*1.2,0.9,{col:"48,38,34",op:1,a:0.5,vy:1.1,dl:0.12,pl:0.1});};
 const elK=(x,z,s,c,n=2)=>{for(let k=0;k<n;k++)spr(k%2?KC.el2:KC.el,x,k?0.9:0.1,z,s*0.8,s*(k?0.9:1.25),0.26+k*0.08,{m:k%2?"bb":"gr",col:c,rot:Math.random()*6,dl:k*0.05,a:1.2});};
 const PUR="176,90,255",BLU="96,140,255",GLD="255,206,96";
-staffFX=(function(o){return function(t,cx,cz,dx,dz){o(t,cx,cz,dx,dz);const c=vfxCol(0);
+const BIGH=()=>!!P.special||(cmbOn()&&cmbFin());
+staffFX=(function(o){return function(t,cx,cz,dx,dz){o(t,cx,cz,dx,dz);const c=vfxCol(0);if(!BIGH()){spr(KC.el,cx,0.1,cz,0.5,0.95+t*0.05,0.24,{m:"gr",col:c,rot:Math.random()*6,kp:1});return;}
  spr(KC.gem,cx,0.9,cz,0.3,0.9+t*0.07,0.3,{col:c});elK(cx,cz,0.9+t*0.12,c,t>=3?3:2);
  if(t===1)for(let k=0;k<5;k++){const a=Math.atan2(dz,dx)+(k-2)*0.42;fireK(P.x+Math.cos(a)*1.5,P.z+Math.sin(a)*1.5,2,0.35);}
  if(t===2)spr(KC.magic,cx,0.9,cz,0.3,1.2,0.4,{col:GLD});
@@ -5062,7 +5091,8 @@ staffFX=(function(o){return function(t,cx,cz,dx,dz){o(t,cx,cz,dx,dz);const c=vfx
  if(t===4){spr(KC.wob,cx,0.1,cz,0.5,2.2,0.5,{m:"gr",col:PUR,vr:3});spr(KC.smoke,cx,0.6,cz,0.6,1.5,0.8,{col:"52,24,74",op:1,a:0.6,pl:0.1});}
  if(t===5)for(let k=0;k<6;k++){const a=k*1.047;spr(KC.tw,cx+Math.cos(a)*1.6,0.3,cz+Math.sin(a)*1.6,0.45,0.15,0.7,{col:k%2?GLD:BLU,vy:1.8,dl:k*0.04});}
  if(t===6)for(let k=0;k<8;k++){const a=k*0.785;spr(KC.tw,cx+Math.cos(a)*(0.6+k%3*0.5),0.4,cz+Math.sin(a)*(0.6+k%3*0.5),0.5,0.2,0.8,{col:GLD,vy:2.4,dl:k*0.04});}};})(staffFX);
-hammerStrike=(function(o){return function(){const t=WEAP.tier,sp=P.special,tg=PL.target,[dx,dz]=tdir(),cx=tg?tg.x:P.x+dx*1.2,cz=tg?tg.z:P.z+dz*1.2,c=vfxCol(0);o();
+hammerStrike=(function(o){return function(){const t=WEAP.tier,sp=P.special,tg=PL.target,[dx,dz]=tdir(),cx=tg?tg.x:P.x+dx*1.2,cz=tg?tg.z:P.z+dz*1.2,c=vfxCol(0),B=BIGH();o();
+ if(!B){const x=t===2||t===3?P.x+dx*1.1:cx,z=t===2||t===3?P.z+dz*1.1:cz;spr(KC.dust,x,0.12,z,0.4,1.15+t*0.05,0.5,{m:"gr",col:"196,164,118",op:1,a:0.7,rot:Math.random()*6,kp:1});if(t>=4)spr(KC.el,x,0.1,z,0.5,1.1,0.24,{m:"gr",col:c,rot:Math.random()*6,kp:1});return;}
  if(t===1){spr(KC.dust,P.x+dx*1.4,0.12,P.z+dz*1.4,0.6,1.6,0.5,{m:"gr",col:"205,160,110",op:1,a:0.7});return;}
  if(t===3){spr(KC.dust,P.x,0.12,P.z,0.8,2.6,0.6,{m:"gr",col:"190,190,200",op:1,a:0.6,vr:4});return;}
  const x=t===2?P.x:cx,z=t===2?P.z:cz;dustK(x,z,1.3+t*0.14);
@@ -5071,7 +5101,7 @@ hammerStrike=(function(o){return function(){const t=WEAP.tier,sp=P.special,tg=PL
  if(t===5){elK(x,z,1.4,BLU,2);if(sp){for(let k=0;k<6;k++){const a=k*1.047;elK(P.x+Math.cos(a)*2.1,P.z+Math.sin(a)*2.1,1,BLU,1);dustK(P.x+Math.cos(a)*2.3,P.z+Math.sin(a)*2.3,0.9);}}}
  if(t===6){spr(KC.core,x,0.1,z,0.6,2.2,0.5,{m:"gr",col:GLD});if(sp){fireK(x,z,9,1.7);for(let k=0;k<3;k++)spr(KC.burst,x,0.8+k*0.5,z,0.8,2.2-k*0.4,0.5+k*0.1,{col:"255,130,40",rot:k*2,dl:k*0.05});spr(KC.smoke2,x,1.6,z,1,2.6,1.3,{col:"56,42,36",op:1,a:0.6,vy:1.2,dl:0.15,pl:0});}}};})(hammerStrike);
 daggerStrike=(function(o){return function(i){const t=WEAP.tier,tg=PL.target,sp=P.special,ok=tg&&tg.state!=="dead";o(i);if(!ok)return;const c=vfxCol(i%2?1:0),r=Math.random()*6.283;
- spr(KC.slash,tg.x,1,tg.z,0.45,0.85+t*0.06,0.2,{col:c,rot:r});
+ spr(KC.slash,tg.x,1,tg.z,0.45,0.85+t*0.06,0.2,{col:c,rot:r,kp:1});if(!BIGH())return;
  if(t===1)for(let k=0;k<3;k++)spr(KC.dirt,tg.x,0.9,tg.z,0.15,0.5+k*0.1,0.35,{col:"150,14,14",op:1,a:0.9,rot:r+k,vy:0.4,pl:0.6});
  if(t===2)spr(KC.tw,tg.x,1.1,tg.z,0.9,0.2,0.3,{col:GLD});
  if(t===4){spr(KC.smoke,tg.x,0.9,tg.z,0.4,1,0.5,{col:"48,20,72",op:1,a:0.6});if(sp){spr(KC.twirl,tg.x,0.9,tg.z,0.6,1.8,0.4,{m:"gr",col:PUR,vr:-16});elK(tg.x,tg.z,1.2,PUR,2);}}
@@ -5084,16 +5114,23 @@ updArrows=(function(o){return function(dt){const L=ARROWS.slice();o(dt);for(cons
   if(a.explode){fireK(x,z,7,1.3,"170,80,255");spr(KC.burst,x,0.9,z,0.8,2.2,0.5,{col:PUR});spr(KC.wob,x,0.1,z,0.6,2.5,0.55,{m:"gr",col:PUR,vr:3});}}};})(updArrows);
 lightBeam=(function(o){return function(tg){o(tg);const dx=tg.x-P.x,dz=tg.z-P.z,l=Math.hypot(dx,dz)||1;for(let k=1;k<7;k++)spr(KC.tw,P.x+dx/l*k*1.1,0.9,P.z+dz/l*k*1.1,0.6,0.15,0.5,{col:GLD,vy:1.2,dl:k*0.03});};})(lightBeam);
 // seri bitirişi: silaha göre büyük kapanış
-cmbFinFX=(function(o){return function(){o();const t=WEAP.tier,[dx,dz]=tdir(),x=P.x+dx*1.1,z=P.z+dz*1.1,c=vfxCol(0);if(EQ==="hammer"){dustK(x,z,2.1+t*0.12);spr(KC.burst,x,0.7,z,0.7,1.9+t*0.1,0.45,{col:c});if(t>=4)elK(x,z,2,c,2);}else if(EQ==="dagger")for(let k=0;k<3;k++)spr(KC.twirl,P.x,0.6+k*0.25,P.z,1.4,2.6,0.4,{m:"gr",col:vfxCol(k%2),vr:(k%2?16:-16),rot:k*2.1,fl:k%2?-1:1,dl:k*0.05});else if(EQ==="staff")for(let k=0;k<6;k++){const a=k*1.047;elK(P.x+Math.cos(a)*2.2,P.z+Math.sin(a)*2.2,0.9,c,1);}};})(cmbFinFX);
+cmbFinFX=(function(o){return function(){o();const t=WEAP.tier,[dx,dz]=tdir(),x=P.x+dx*1.1,z=P.z+dz*1.1,c=vfxCol(0);if(EQ==="hammer"){dustK(x,z,2.1+t*0.12);spr(KC.burst,x,0.7,z,0.7,1.9+t*0.1,0.45,{col:c});if(t>=4)elK(x,z,2,c,2);}else if(EQ==="dagger")for(let k=0;k<3;k++)spr(KC.twirl,P.x,0.6+k*0.25,P.z,1.4,2.6,0.4,{m:"gr",col:vfxCol(k%2),vr:(k%2?16:-16),rot:k*2.1,fl:k%2?-1:1,dl:k*0.05});else if(EQ==="staff")for(let k=0;k<3;k++){const a=k*2.094;elK(P.x+Math.cos(a)*2.2,P.z+Math.sin(a)*2.2,0.8,c,1);}};})(cmbFinFX);
 
-// ---- kılıç: her savuruşta silah renginde geniş yay, kademeyle büyür ----
-weapStrike=(function(o){return function(i){if(EQ!=="sword")return o(i);const t=WEAP.tier,tg=PL.target,[dx,dz]=tdir(),yaw=Math.atan2(dx,dz),c=vfxCol(0);o(i);
- FX.push({k:"slash",x:P.x,y:0.95,z:P.z,yaw,R:1.45+t*0.09,sw:2.3,col:c,t:0,life:0.26});
- if(t>=3)spr(KC.twirl,P.x,0.7,P.z,1.6,2.4+t*0.1,0.3,{m:"gr",col:c,rot:-yaw+1.79,a:0.7,vr:3});
- if(!tg||tg.state==="dead")return;spr(KC.slash,tg.x,1,tg.z,0.5,0.95+t*0.07,0.22,{col:c,rot:Math.random()*6.283});
- if(t===1||t===2)for(let k=0;k<2;k++)spr(KC.dirt,tg.x,0.9,tg.z,0.15,0.55,0.35,{col:"150,14,14",op:1,a:0.9,rot:k*2+t,vy:0.4,pl:0.6});
- if(t===4)elK(tg.x,tg.z,1,PUR,2);if(t===5){elK(tg.x,tg.z,1.1,BLU,2);spr(KC.magic,tg.x,0.1,tg.z,0.5,1.5,0.4,{m:"gr",col:GLD,vr:2});}
+// ---- kılıç ----
+weapStrike=(function(o){return function(i){if(EQ!=="sword")return o(i);const t=WEAP.tier,tg=PL.target,[dx,dz]=tdir(),yaw=Math.atan2(dx,dz),c=vfxCol(0),B=BIGH();o(i);
+ FX.push({k:"slash",x:P.x,y:0.5,z:P.z,yaw,R:1.45+t*(B?0.09:0.03),sw:2.3,col:c,t:0,life:0.24,al:B?0:0.55,kp:1});
+ if(!tg||tg.state==="dead")return;spr(KC.slash,tg.x,1,tg.z,0.45,0.8+t*0.05,0.2,{col:c,rot:Math.random()*6.283,kp:1});if(!B)return;
+ if(t>=3)spr(KC.twirl,P.x,0.4,P.z,1.6,2.4+t*0.1,0.3,{m:"gr",col:c,rot:-yaw+1.79,a:0.7,vr:3});
+ if(t===4)elK(tg.x,tg.z,1,PUR,2);if(t===5){elK(tg.x,tg.z,1.1,BLU,2);spr(KC.rune,tg.x,0.1,tg.z,0.5,1.5,0.5,{m:"gr",col:GLD,vr:2});}
  if(t===6){spr(KC.cross,tg.x,1,tg.z,0.6,1.6,0.32,{col:GLD});for(let k=0;k<5;k++)spr(KC.tw,P.x+dx*(0.8+k*0.4),0.9,P.z+dz*(0.8+k*0.4),0.5,0.15,0.5,{col:GLD,vy:1.2,dl:k*0.03});}};})(weapStrike);
+// ---- ölçü: normal vuruş sade, özel vuruş ve seri bitirişi gösterişli ----
+function fxTrim(n,B){if(n>=FX.length)return;const N=FX.slice(n),c={},L=B?{ring:2,seal:1,flash:4,spark:22,chunk:10,smoke:3,slash:3,thrust:3,pillar:3,spike:10}:{ring:0,seal:0,flash:3,spark:7,chunk:4,smoke:1,slash:1,thrust:1,pillar:0,spike:0};let sl=N.some(p=>p.k==="slash");
+ N.sort((a,b)=>(b.kp?1:0)-(a.kp?1:0)||(b.hit?1:0)-(a.hit?1:0)||((b.r1||b.r||0)-(a.r1||a.r||0)));FX.length=n;
+ for(const p of N){if(p.k==="soul"||p.keep){FX.push(p);continue;}if(p.k==="sp"){if(B||p.kp)FX.push(p);continue;}if(p.k==="flash"&&!p.hit&&!B)continue;if(p.k==="thrust"&&sl&&!B)continue;if(!B&&p.k==="slash"&&!p.kp){p.al=0.55;p.R=Math.min(p.R||1.05,1.7);}
+  const m=L[p.k];c[p.k]=(c[p.k]||0)+1;if(m===undefined||c[p.k]<=m)FX.push(p);}}
+let inStrike=0;
+weapStrike=(o=>function(i){const B=BIGH(),n=FX.length,sh=SHAKE,hs=HITSTOP;inStrike=1;try{return o(i);}finally{inStrike=0;if(KFX&&KFX.on){fxTrim(n,B);if(!B){SHAKE=Math.max(sh,Math.min(SHAKE,0.05));HITSTOP=Math.max(hs,Math.min(HITSTOP,0.045));}else SHAKE=Math.max(sh,Math.min(SHAKE,0.3));}}})(weapStrike);
+vfxSample=(o=>function(a,b,i){const n=FX.length;o(a,b,i);if(FX.length>n&&!BIGH()&&Math.random()<0.75)FX.length=n;})(vfxSample);
 // ================= v12: yaratık ölümü, koruyucu saldırıları, seviye atlama =================
 // ---- ölüm: gövde kararır, kenarları parlayarak erir; gölge dumanı yükselir, ruhu Arin'e akar ----
 const SOULC=["70,214,255","150,130,255","90,200,255","120,255,170","150,196,255","206,120,255","255,120,80","255,226,150"];
