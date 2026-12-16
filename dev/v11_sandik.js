@@ -58,7 +58,7 @@
     <div class="cbt"><u class="sbuy ${GEM.d>=S_PRICE?"":"no"}" data-n="1">Aç <i class="gm"></i>${S_PRICE}</u><u class="sbuy ${GEM.d>=S_PRICE10?"":"no"}" data-n="10">10 Aç <i class="gm"></i>${fmtN(S_PRICE10)}</u></div>
     <div class="cbt sm"><u class="skey ${KEYS.s>=1?"":"no"}" data-n="1">Aç ${KEY_SVG("#fff")} 1</u><u class="skey ${KEYS.s>=10?"":"no"}" data-n="10">10 Aç ${KEY_SVG("#fff")} 10</u></div></div>
    <p class="note">Elmas: her muhafız 5 elmas düşürür. Muhafızlar yenildikten 1 saat sonra yeniden doğar.</p>`;}
- function renderShop(){sprLoad();shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
+ function renderShop(){if(window.SH12)return SH12.render();sprLoad();shell("mag",__T("Mağaza"),"",shopHTML());const P2=PAN.mag;SHMSG="";
   P2.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();showInfo(+el.dataset.t);});
   P2.querySelectorAll(".buy").forEach(el=>el.onclick=()=>{const t=+el.dataset.t,m=+el.dataset.n||1;dayFix();
    if(CH2.n+m>DAY_LIM){SHMSG=__T("Bugünkü sandık sınırına ulaştın (100)");renderShop();return;}
@@ -131,7 +131,7 @@
  function showRes(t,hc,lv,res,again){const one=res.length===1;
   const cards=res.map((q,i)=>one?`<div class="rc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c}"><small>${q.head}</small><div class="pic">${q.img}</div><b style="color:${q.c}">${q.name}</b><span>${q.sub}</span></div>`
    :`<div class="mc fp ${q.s?"sx":q.hot?"hot":""}" style="border-color:${q.c};--g:${q.c};animation-delay:${(i*0.11).toFixed(2)}s"><div class="mp">${q.img}</div><b style="color:${q.c}">${q.name}</b><small>${q.head}</small></div>`).join("");
-  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays2 on" style="--c:${hc}"></div><div class="chw open">${SPR(t)}</div></div>${lv==="s"?`<div class="sstamp">S!</div>`:""}${one?cards:`<div class="mg">${cards}</div>`}
+  chop.innerHTML=`<div class="op"><div class="stage ${one?"":"sm"}"><div class="rays2 on" style="--c:${hc}"></div><div class="chw open">${SPR(t)}</div></div>${lv==="s"?`<div class="sstamp">S!</div>`:""}${one?cards:`<div class="mg" ${res.length<5?`style="grid-template-columns:repeat(${res.length},92px);justify-content:center"`:""}>${cards}</div>`}
    <div class="obt" style="animation-delay:${one?0.35:(res.length*0.11+0.3).toFixed(2)}s">${again?`<u class="again">${again.t}</u>`:""}<u class="ok">${__T("Tamam")}</u></div></div>`;
   chop.classList.add("show");setF(chop.querySelector(".chw.open .spr"),23);
   const done=()=>{chop.classList.remove("show");if(UIP.k==="mag")renderShop();};chop.querySelector(".ok").onclick=done;
@@ -164,7 +164,7 @@
   if(s.tier===6&&s.lvl>=WMAX){l.textContent=__T("Silah en yüksek seviyede");b.className="wbtn mx";sp.textContent="MAKS";return;}
   if(s.lvl>=WMAX){if(!tierOpen(s.tier+1)){l.innerHTML= __TT`<b>${TABLETS[s.tier].n} Tableti</b> gerekli<br><small>${TIER_NAMES[s.tier+1]} kademesine geçmek için</small>`;b.className="wbtn lk";sp.textContent=__T("Kilitli");return;}
    l.innerHTML= __TT`Kademe atla<br><small>${TIER_NAMES[s.tier]} → <b>${TIER_NAMES[s.tier+1]}</b></small>`;b.className="wbtn";sp.textContent=__T("Atla");return;}
-  l.innerHTML= __TT`Sandıklardan aynı silah çıktıkça güçlenir<br><small>${TIER_NAMES[s.tier]} sandıkları · Mağaza</small>`;b.className="wbtn";sp.textContent=__T("Mağaza");};
+  l.innerHTML= __TT`Sandıklardan aynı silah çıktıkça güçlenir<br><small>${window.SH12?L2("Bronz sandık","Bronze chest"):TIER_NAMES[s.tier]+__T(" sandıkları")} · Mağaza</small>`;b.className="wbtn";sp.textContent=__T("Mağaza");};
 
  // ---- anahtar: her görev adımı 1 ----
  const sumI=()=>CHN.i.reduce((a,b)=>a+b,0);
@@ -299,5 +299,6 @@
  @keyframes stmp{0%{transform:scale(3) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
  #chop .obt{animation:chp .3s ease-out both}`;
  document.head.appendChild(css);
+ window.SHAPI={CPRICE,DAY_LIM,KEY_GEM,S_PRICE,S_PRICE10,S_PITY,F_PITY,CH2,saveCh2,dayFix,today,tierOpen,hiTier,rollTier,resCard,playOpen:(...a)=>playOpen(...a),openS,SPC,saveSpc,saveKeys,chImg,KEY_SVG,WT5,info:h=>{chinf.innerHTML=`<div class="ip"><i class="ix">✕</i>${h}</div>`;chinf.classList.add("show");},infoS:()=>infoHTML(7)};
  if(window.__d3)Object.defineProperties(window.__d3,{KEYS:{get:()=>KEYS},CH2:{get:()=>CH2},GEM:{get:()=>GEM},GOLD:{get:()=>GOLD},openTier:{get:()=>openTier},rollTier:{get:()=>rollTier},BOSST:{get:()=>BOSST},playOpen:{get:()=>playOpen},resCard:{get:()=>resCard}});
 }

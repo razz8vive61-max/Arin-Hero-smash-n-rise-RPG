@@ -90,6 +90,8 @@ rep1('if(joy.on||busy)return;if(e.clientY<', 'if((joy.on&&!(e.isPrimary&&e.point
 i0 = out.index('const R=joyR();let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;'); i1 = out.index('e.preventDefault();});', i0)
 out = out[:i0] + 'joyPt(e.clientX,e.clientY);' + out[i1:]
 rep1('ov.addEventListener("pointercancel",endJ);', 'ov.addEventListener("pointercancel",endJ);ov.addEventListener("lostpointercapture",endJ);addEventListener("blur",()=>{if(joy.on)endJ({pointerId:joy.id});});')
+# envanterde gerçek hız; ekstra silah yuvaları kalktı
+out = out.replace('SPEED.toFixed(1)', '(SPEED*ST_ms()).toFixed(1)')
 # zırh: can barı uzun miğferlerin üstünde, envanter kamerası miğferi kesmez
 rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
 rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
