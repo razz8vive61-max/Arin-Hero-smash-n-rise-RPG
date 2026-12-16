@@ -112,13 +112,13 @@ rep1('gl.clearColor(0.06,0.04,0.025,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUF
 rep1('name==="arin"?"z/arin":name)', 'name==="arin"?"z/arin":name.indexOf("w/bow")===0||name==="w/s_bow"?"z/"+name.slice(2):name)')
 rep1('m3FistSetup(I,EQ==="dagger"?', 'm3FistSetup(I,EQ==="dagger"||EQ==="bow"?')
 rep1('const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;', 'const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):sh&&EQ==="bow"?CARRY.sh.bow2:null;')
-rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(WEAP.__s?-0.04:wv&&wv[3]!==undefined?wv[3]:cfg.gxT[WEAP.tier]||0):0;')
-rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?5.75:5.1,tg=[P.x,gy+(zh?0.95:0.8),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.58:1.42),')
+rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(WEAP.__s?-0.04:wv&&wv[3]!==undefined?wv[3]:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;')
+rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?6.1:5.3,tg=[P.x,gy+(zh?1.0:0.84),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.63:1.46),')
 rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
 # envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı
 rep1('const s=cfg.s,sg=cfg.side==="Right"?-1:1,', 'const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,')
 rep1('return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,gc[0]-(Y[0]*cfg.gy+X[0]*gx)*s,gc[1]-(Y[1]*cfg.gy+X[1]*gx)*s,gc[2]-(Y[2]*cfg.gy+X[2]*gx)*s,1];',
-     'return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*cfg.gy*s-X[0]*gx*sw,gc[1]-Y[1]*cfg.gy*s-X[1]*gx*sw,gc[2]-Y[2]*cfg.gy*s-X[2]*gx*sw,1];')
+     'return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*gy*s-X[0]*gx*sw,gc[1]-Y[1]*gy*s-X[1]*gx*sw,gc[2]-Y[2]*gy*s-X[2]*gx*sw,1];')
 # haritalar: mor sis, altın çerçeve
 assert out.count('rgba(205,208,214,${0.93*cv})') == 2
 out = out.replace('rgba(205,208,214,${0.93*cv})', 'rgba(52,35,72,${0.95*cv})').replace('rgba(90,92,100,${0.9*cv})', 'rgba(214,194,236,${0.75*cv})')

@@ -2420,7 +2420,7 @@ const PEDR=(()=>{const mb=new MB();mb.smooth=true;for(let k=0;k<48;k++){const a=
  mb.quad([Math.cos(a)*r0,y,Math.sin(a)*r0],[Math.cos(a)*r1,y,Math.sin(a)*r1],[Math.cos(a1)*r1,y,Math.sin(a1)*r1],[Math.cos(a1)*r0,y,Math.sin(a1)*r0],[1,1,1],[0,1,0],1);}return upload(mb);})();
 function renderPreview(t){gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0.085,0.055,0.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(window.HBG)HBG();
  oc.setTransform(odpr,0,0,odpr,0,0);oc.clearRect(0,0,W,H);const el=invUI.querySelector(".view");if(!el)return;const r=el.getBoundingClientRect();if(r.width<8||r.height<8)return;
- const gy=MAP?groundY(P.x,P.z):0,a=P.yaw+HERO.a,zh=ZEQ.h>=0,d=zh?5.75:5.1,tg=[P.x,gy+(zh?0.95:0.8),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.58:1.42),P.z+Math.cos(a)*d];
+ const gy=MAP?groundY(P.x,P.z):0,a=P.yaw+HERO.a,zh=ZEQ.h>=0,d=zh?6.1:5.3,tg=[P.x,gy+(zh?1.0:0.84),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.63:1.46),P.z+Math.cos(a)*d];
  const fw=[Math.sin(a),0,Math.cos(a)],rt=[Math.cos(a),0,-Math.sin(a)],nrm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l];};
  const key=nrm([fw[0]*0.75-rt[0]*0.6,1.0,fw[2]*0.75-rt[2]*0.6]),rim=nrm([-fw[0]*0.8+rt[0]*0.45,0.35,-fw[2]*0.8+rt[2]*0.45]);
  const VPp=M4.mul(M4.persp(0.5,r.width/r.height,0.3,40),M4.look(ey,tg,[0,1,0]));
@@ -3202,7 +3202,7 @@ function m3WeapL(I,cfg,atkW){const m=I.m,G=I.G,pos=n=>{const i=SK.node(m,"mixamo
  const k=cfg.k+(cfg.ka-cfg.k)*atkW;if(k>0)a=nrm([a[0]*(1-k)+cfg.D[0]*k,a[1]*(1-k)+cfg.D[1]*k,a[2]*(1-k)+cfg.D[2]*k]);
  const Y=a,dn=n[0]*Y[0]+n[1]*Y[1]+n[2]*Y[2];let Z=nrm([n[0]-Y[0]*dn,n[1]-Y[1]*dn,n[2]-Y[2]*dn]),X=[Y[1]*Z[2]-Y[2]*Z[1],Y[2]*Z[0]-Y[0]*Z[2],Y[0]*Z[1]-Y[1]*Z[0]];if(cfg.flip){X=X.map(v=>-v);Z=Z.map(v=>-v);}
  const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,po=FIST.palm*sg,al=FIST.along,gc=[h[0]+(m1[0]-h[0])*al+n[0]*po,h[1]+(m1[1]-h[1])*al+n[1]*po,h[2]+(m1[2]-h[2])*al+n[2]*po];
- const gx=cfg.gxT?(WEAP.__s?-0.04:wv&&wv[3]!==undefined?wv[3]:cfg.gxT[WEAP.tier]||0):0;return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*cfg.gy*s-X[0]*gx*sw,gc[1]-Y[1]*cfg.gy*s-X[1]*gx*sw,gc[2]-Y[2]*cfg.gy*s-X[2]*gx*sw,1];}
+ const gx=cfg.gxT?(WEAP.__s?-0.04:wv&&wv[3]!==undefined?wv[3]:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*gy*s-X[0]*gx*sw,gc[1]-Y[1]*gy*s-X[1]*gx*sw,gc[2]-Y[2]*gy*s-X[2]*gx*sw,1];}
 function m3Weapon(Mh){if(!HASW())return;const key=(WEAP&&WEAP.__s?"w/s_"+EQ:"w/"+EQ+WEAP.tier),wm=SK.want(key);if(!wm)return;const cfg=M3.W[EQ];if(!cfg)return;
  M3.wk+=((P.atk>0?1:0)-M3.wk)*Math.min(1,dtLast*14);const L=m3WeapL(M3.hero,cfg,M3.wk);if(!L)return;
  const Mw=M4.mul(Mh,L);SK.submitStatic(wm,Mw,P.flash>0?[2.2,1.3,1.2]:null);vfxSample(Mw,wm,0);
@@ -5764,14 +5764,17 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
 // ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
 // [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
-const WZ={staff:[0.84,0.58,0],hammer:[0.84,0.78,1.57],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.74,0.74,1.57]},WZT=[0.5,0.42,0.56,0.56,0.6,0.62,0.6];
-window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
+const WZ={staff:[1.1,0.58,0,0,0.03],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.03]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
 // yay kabzasının gerçek yeri (modelden ölçüldü)
 const BGX=[-0.05,-0.049,-0.039,-0.035,-0.043,-0.05,-0.09];
 {const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
  CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
  CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");
- CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+ CARRY.sh.staff=pz([-0.235,-0.19,0.17],[0.05,1,0],[0.25,0,1]);CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+// vitrinde parmaklar kabzayı sarar (oyun içindeki yumruk aynı)
+const FV={staff:{a:[0.85,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.025,along:0.8},sword:{a:[0.8,0.66,0.62],thumb:[0.3,0.2,0.1],palm:0.027,along:0.79},hammer:{a:[0.82,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.026,along:0.79}},F0=Object.assign({},FIST);
+m3Hero=(o=>function(dt){Object.assign(FIST,invOpen&&HASW()&&FV[EQ]||F0);return o(dt);})(m3Hero);
 // ok sağ elde durur; yay gerilirken elden kabzaya uzanır, atılınca kaybolur
 {const A={side:"Right",gy:-0.12,s:0.5,D:[0,1,0.1],k:0,ka:0},N=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
  m3Weapon=(o=>function(Mh){o(Mh);if(EQ!=="bow"||!HASW())return;const m=SK.want("z/ok"+(WEAP.__s?6:WEAP.tier));if(!m)return;
@@ -5891,6 +5894,9 @@ body.inv #hint,body.uopen #hint,body.inv #q12,body.inv #adof{visibility:hidden}
 /* geniş ekran (bilgisayar, tablet): çanta ve alt bar ortada toplanır */
 .bag{width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}
 @media(min-width:620px){.bag{border-left:2px solid var(--gd);border-right:2px solid var(--gd)}#bbar{justify-content:center}#bbar>b{flex:0 0 104px}#ysh .sheet{border-left:2px solid var(--gd);border-right:2px solid var(--gd)}#ysh{bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
+/* ---- vitrin kısa, çanta uzun ---- */
+.it2.s .pw{max-width:none;max-height:none;height:104%;transform:rotate(32deg)}
+#invui{--sl:clamp(34px,4.6vh,41px)}.mid12 .col{gap:clamp(7px,1.1vh,10px)}.pow{height:clamp(30px,4.5vh,39px);margin-top:.2vh}.pow b{font-size:clamp(20px,3vh,26px)}.stats12{margin-top:12px}.stats12 div{padding:5px 0}.acts{margin:7px 12px 9px}.acts .big12{padding:9px}.it2.jw small{font-size:8px}#invui .stage .it2::after{content:"";position:absolute;inset:-5px}#invui .stage .it2 em{font-size:8.5px;left:4px;top:3px}
 /* ---- pencereler ---- */
 #modal,#chui,#chinf,#sdet,#srev{background:rgba(8,3,12,.66)}#modal .panel,#chui .panel,#chinf .ip,#srev .rc{background:linear-gradient(#4b3063,#1f132d);border:2px solid var(--gd);border-radius:24px;box-shadow:0 16px 50px rgba(0,0,0,.6)}#modal .hd,#chui .hd{font:900 20px var(--fT);color:#ffe9b8;text-shadow:0 2px 0 #43245c}#modal .sec,#chinf .isec{font:800 11.5px var(--fN);color:#ffe08a;opacity:.9}
 #modal .row,#modal .stats div,#modal .op{border-radius:13px;background:rgba(10,4,16,.4);border-color:transparent}#modal .op{font:800 13.5px var(--fN);color:#d9c9e6}#modal .op.on{background:linear-gradient(#37d6c5,#0f857b);color:#fff;border-color:transparent;box-shadow:0 2px 0 #0a4d47}#modal .save,#modal .gcb{font:900 14px var(--fN);border-radius:12px;background:linear-gradient(#7be45c,#34a028);color:#0c2f06;box-shadow:0 2px 0 #1c5a16}#modal input{border-radius:13px!important;background:rgba(10,4,16,.5)!important;border-color:rgba(229,184,67,.5)!important}
@@ -5915,7 +5921,7 @@ body.inv #hint,body.uopen #hint,body.inv #q12,body.inv #adof{visibility:hidden}
  }).observe(pan,{childList:true});
  try{localStorage.removeItem("arin_ztest");}catch(e){}
  const hpClose=()=>{const q=pan;q.classList.remove("show");};
- window.__v12={CARRY,get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
+ window.__v12={CARRY,FIST,FV,M3,get m3m(){return M3.hero;},get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
 }
 
 }

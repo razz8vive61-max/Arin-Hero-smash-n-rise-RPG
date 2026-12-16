@@ -200,14 +200,17 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
 // ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
 // [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
-const WZ={staff:[0.84,0.58,0],hammer:[0.84,0.78,1.57],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.74,0.74,1.57]},WZT=[0.5,0.42,0.56,0.56,0.6,0.62,0.6];
-window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
+const WZ={staff:[1.1,0.58,0,0,0.03],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.03]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
 // yay kabzasının gerçek yeri (modelden ölçüldü)
 const BGX=[-0.05,-0.049,-0.039,-0.035,-0.043,-0.05,-0.09];
 {const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
  CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
  CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");
- CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+ CARRY.sh.staff=pz([-0.235,-0.19,0.17],[0.05,1,0],[0.25,0,1]);CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+// vitrinde parmaklar kabzayı sarar (oyun içindeki yumruk aynı)
+const FV={staff:{a:[0.85,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.025,along:0.8},sword:{a:[0.8,0.66,0.62],thumb:[0.3,0.2,0.1],palm:0.027,along:0.79},hammer:{a:[0.82,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.026,along:0.79}},F0=Object.assign({},FIST);
+m3Hero=(o=>function(dt){Object.assign(FIST,invOpen&&HASW()&&FV[EQ]||F0);return o(dt);})(m3Hero);
 // ok sağ elde durur; yay gerilirken elden kabzaya uzanır, atılınca kaybolur
 {const A={side:"Right",gy:-0.12,s:0.5,D:[0,1,0.1],k:0,ka:0},N=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
  m3Weapon=(o=>function(Mh){o(Mh);if(EQ!=="bow"||!HASW())return;const m=SK.want("z/ok"+(WEAP.__s?6:WEAP.tier));if(!m)return;
