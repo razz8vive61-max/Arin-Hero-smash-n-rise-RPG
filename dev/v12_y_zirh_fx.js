@@ -1,6 +1,13 @@
 // ================= v12: zırh efektleri — set güçlendikçe gösteriş artar =================
 // Tek parça: yalnız o parçanın yüzeyi parlar. 3 parça aynı set: aura, halka, duman, hale, iz açılır.
 let ZLV={h:1,c:1,b:1};// parça seviyeleri: parıltı seviyeyle güçlenir
+// vitrin stüdyosu: yumuşak kutu ışıkları ve gezen ışık; metaller bunu yansıtır (zırh ve silah ortak kullanır)
+const VENV_GL=`float vbx(float v,float c,float w,float s){return smoothstep(w+s,max(0.0,w-s),abs(v-c))*min(1.0,w/(w+s*0.55)+0.12);}
+vec3 VENV(vec3 d,vec3 f,float r,float T){vec3 R=normalize(cross(vec3(0.0,1.0,0.0),f));float x=dot(d,R),y=d.y,z=dot(d,f),s=0.05+r*0.75;
+ vec3 c=mix(vec3(0.13,0.085,0.17),vec3(0.50,0.42,0.62),smoothstep(-0.7,0.95,y));c+=vec3(0.75,0.50,0.24)*smoothstep(-0.15,-0.95,y)*0.55;
+ c+=vec3(1.0,0.95,0.86)*2.9*vbx(x,-0.52,0.2,s)*vbx(y,0.42,0.42,s);c+=vec3(0.82,0.86,1.0)*2.1*vbx(x,0.74,0.09,s)*vbx(y,0.15,0.75,s);c+=vec3(1.0,0.97,0.92)*1.3*smoothstep(0.72-s*0.5,1.0,y);
+ float q=x*0.9+y*0.45,m=mod(T*0.55,4.2)-2.1;c+=vec3(1.0,0.96,0.88)*2.0*vbx(q,m,0.07,s*0.8);return c;}
+`;
 const ZFX=(()=>{
  if(!SK.ok)return null;
  const mk=(vs,fs,at,un)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));at.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(const n of un)u[n]=gl.getUniformLocation(p,n);return{p,u};};
@@ -9,7 +16,7 @@ const ZFX=(()=>{
  A=mk(`attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;attribute vec4 aJ;attribute vec4 aW;uniform mat4 uVP;uniform mat4 uM;uniform vec4 uB[${J}];varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec3 vO;
 mat4 bm(float j){int i=int(j+0.5)*3;vec4 a=uB[i],b=uB[i+1],c=uB[i+2];return mat4(a.x,b.x,c.x,0.0,a.y,b.y,c.y,0.0,a.z,b.z,c.z,0.0,a.w,b.w,c.w,1.0);}
 void main(){mat4 S=bm(aJ.x)*aW.x+bm(aJ.y)*aW.y+bm(aJ.z)*aW.z+bm(aJ.w)*aW.w;vec4 w=uM*(S*vec4(aP,1.0));vW=w.xyz;vN=(uM*(S*vec4(aN,0.0))).xyz;vU=aU;vO=aP;gl_Position=uVP*w;}`,
- HP+`varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec3 vO;uniform sampler2D uTex;uniform vec3 uEye;uniform float uK;uniform float uT;uniform float uPw;
+ HP+VENV_GL+`varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec3 vO;uniform float uV;uniform sampler2D uTex;uniform vec3 uEye;uniform float uK;uniform float uT;uniform float uPw;
 float swp(float per,float w){float d=vO.y+vO.x*0.55;float p=fract(uT/per)*per*0.95-0.2;return exp(-pow((d-p)/w,2.0));}
 void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<-0.2)n=-n;vec3 t=texture2D(uTex,vU).rgb;float lu=dot(t,vec3(0.299,0.587,0.114));
  float fr=pow(1.0-max(dot(n,v),0.0),2.2);vec3 c=vec3(0.0);
@@ -19,7 +26,8 @@ void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<-0.2)n=-n;vec3
  else if(uK<4.5){float m=smoothstep(0.07,0.24,t.b-t.g);float pu=0.5+0.5*sin(uT*2.6-vO.y*10.0);c=vec3(0.72,0.25,1.0)*m*(0.7+1.7*pu)+vec3(0.5,0.18,0.95)*fr*(0.35+0.3*pu);}
  else if(uK<5.5){float m=smoothstep(0.16,0.36,t.r-t.b);c=vec3(1.0,0.74,0.26)*m*(0.2+0.14*sin(uT*2.4+vO.y*14.0)+1.1*swp(2.2,0.07));float s=smoothstep(0.075,0.015,distance(vO.xy,vec2(0.0,0.596)))*step(0.02,vO.z);c+=s*vec3(1.0,0.82,0.4)*(0.55+0.3*sin(uT*3.0));c+=vec3(1.0,0.74,0.3)*fr*0.42+vec3(0.2,0.4,1.0)*(1.0-m)*fr*0.3;}
  else{float m=smoothstep(0.14,0.34,t.r-t.b)*smoothstep(0.5,0.78,lu);float pu=0.5+0.5*sin(uT*2.2-vO.y*8.0);c=vec3(1.0,0.8,0.38)*m*(0.55+0.75*pu)+vec3(1.0,0.92,0.72)*fr*(0.6+0.15*pu)+vec3(1.0,0.95,0.82)*swp(2.0,0.07)*0.6;float s=smoothstep(0.09,0.02,distance(vO.xy,vec2(0.0,0.62)))*step(0.02,vO.z);c+=s*vec3(1.0,0.78,0.35)*(0.4+0.2*pu);}
- gl_FragColor=vec4(c*uPw,0.0);}`,["aP","aN","aU","aJ","aW"],["uVP","uM","uB","uTex","uEye","uK","uT","uPw"]);
+ c*=uPw;if(uV>0.5){float k=floor(uK+0.5),mt=k<3.5?0.85:k<4.5?0.75:k<5.5?smoothstep(0.10,0.32,t.r-t.b)*0.75+0.3:0.26;float rg=k<2.5?0.36:k<3.5?0.28:k<4.5?0.16:k<5.5?0.2:0.26;vec3 e=VENV(reflect(-v,n),v,rg,uT);c=c*(k>5.5?0.55:0.7)+e*(t*t*1.15+vec3(k<3.5?0.02:k<4.5?0.075:0.03))*mt;}
+ gl_FragColor=vec4(c,0.0);}`,["aP","aN","aU","aJ","aW"],["uVP","uM","uB","uTex","uEye","uK","uT","uPw","uV"]);
  // parçacık, hale, halka: tek tampon; s = biçim (0 yumuşak ışık, 1 yıldız, 2 duman, 3 tüy, 4 zemin halkası, 5 ışın halesi, 6 iz şeridi)
  Q=mk(`attribute vec3 aP;attribute vec3 aU;attribute vec4 aC;uniform mat4 uVP;varying vec3 vU;varying vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.0);}`,
  HP+`varying vec3 vU;varying vec4 vC;uniform float uT;
@@ -62,7 +70,7 @@ void main(){vec2 p=vU.xy;float s=vU.z,r=length(p),a=0.0,w=0.0,op=0.0;
   if(ZEQ.h<1&&ZEQ.c<1&&ZEQ.b<1&&!ps.length)return;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   // 1) yüzey parıltısı (takılı parçalar)
-  gl.useProgram(A.p);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);gl.depthFunc(gl.LEQUAL);for(let i=0;i<5;i++)gl.enableVertexAttribArray(i);
+  gl.useProgram(A.p);gl.uniform1f(A.u.uV,ov?1:0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);gl.depthFunc(gl.LEQUAL);for(let i=0;i<5;i++)gl.enableVertexAttribArray(i);
   gl.uniformMatrix4fv(A.u.uVP,false,vp);gl.uniformMatrix4fv(A.u.uM,false,Mh);gl.uniform3fv(A.u.uEye,E);gl.uniform1f(A.u.uT,now%1000);gl.uniform1i(A.u.uTex,1);gl.activeTexture(gl.TEXTURE1);
   for(const s of["h","c","b"]){const z=ZEQ[s];if(z<1)continue;const key="z/"+ZN[z]+"_"+s,m=SK.want(key);if(!m||!ZB[key])continue;gl.uniform1f(A.u.uK,z);gl.uniform1f(A.u.uPw,lvK(s)*(F===z?1:.8)*(ov?1:z===6?.45:.85)+burst*.8);gl.uniform4fv(A.u.uB,ZB[key].B);
    for(const pr of m.prims){gl.bindTexture(gl.TEXTURE_2D,pr.tex);gl.bindBuffer(gl.ARRAY_BUFFER,pr.vb);const st=pr.st*4;gl.vertexAttribPointer(0,3,gl.FLOAT,false,st,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,st,12);gl.vertexAttribPointer(2,2,gl.FLOAT,false,st,24);gl.vertexAttribPointer(3,4,gl.FLOAT,false,st,32);gl.vertexAttribPointer(4,4,gl.FLOAT,false,st,48);if(pr.ib){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,pr.ib);gl.drawElements(gl.TRIANGLES,pr.ic,pr.it,0);}else gl.drawArrays(gl.TRIANGLES,0,pr.nv);}}

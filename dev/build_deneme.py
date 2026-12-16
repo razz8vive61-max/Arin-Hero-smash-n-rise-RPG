@@ -110,9 +110,9 @@ rep1('gl.viewport(vx,vy,vw,vh);gl.clearColor(0.075,0.05,0.032,1);gl.clear(gl.COL
 rep1('gl.clearColor(0.06,0.04,0.025,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);', 'gl.clearColor(0.085,0.055,0.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(window.HBG)HBG();')
 # yay: ok ayrı model, S yayı düz (dev/yay_ayir.py); sağ el oku tutar
 rep1('name==="arin"?"z/arin":name)', 'name==="arin"?"z/arin":name.indexOf("w/bow")===0||name==="w/s_bow"?"z/"+name.slice(2):name)')
-rep1('m3FistSetup(I,EQ==="dagger"?', 'm3FistSetup(I,EQ==="dagger"||EQ==="bow"?')
-rep1('const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;', 'const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):sh&&EQ==="bow"?CARRY.sh.bow2:null;')
-rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(WEAP.__s?-0.04:wv&&wv[3]!==undefined?wv[3]:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;')
+rep1('m3FistSetup(I,EQ==="dagger"?', 'm3FistSetup(I,EQ==="dagger"||EQ==="bow"||(invOpen&&CARRY.sh[EQ+"2"])?')
+rep1('const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;', 'const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):sh?CARRY.sh[EQ+"2"]||null:null;')
+rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(wv&&wv[3]!==undefined?wv[3]:WEAP.__s?-0.04:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;')
 rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?6.1:5.3,tg=[P.x,gy+(zh?1.0:0.84),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.63:1.46),')
 rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
 # envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı

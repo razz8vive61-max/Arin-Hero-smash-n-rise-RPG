@@ -58,7 +58,7 @@ for t in range(7):
     if t in TRI:x0,y0,y1=TRI[t];v=P[I];ok|=(v[:,:,0].min(1)>x0)&(v[:,:,1].min(1)>y0)&(v[:,:,1].max(1)<y1)
     A=P[I[ok].ravel()];cx=np.median(A[(A[:,1]>-.15)&(A[:,1]<.05)][:,0]);cz=np.median(A[(A[:,1]>-.15)&(A[:,1]<.05)][:,2]);cy=(A[:,1].min()+A[:,1].max())/2;L=A[:,1].max()-A[:,1].min()
     print(t,'ok',ok.sum(),'x',A[:,0].min().round(3),A[:,0].max().round(3),'boy',L.round(3));Q=(P-[cx,cy,cz])/L
-    save(f'models/z/ok{t}.glb',j,Q,N,U,I[ok],im,256)
+    # oklar artık dev/ok_yap.py ile üretiliyor
     B=I[~ok]
     if t==6:# ipi kopuk: tam boy ince altın ip
         tip=P[B.ravel()];top=tip[tip[:,1]>.44];uv=U[B.ravel()][tip[:,1].argmax()];a,b,c,d=tube(top[:,0].mean(),-.47,.47,.004,uv,len(P));P,N,U,B=np.vstack([P,a]),np.vstack([N,b]),np.vstack([U,c]),np.vstack([B,d])

@@ -200,24 +200,29 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
 // ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
 // [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
-const WZ={staff:[1.1,0.58,0,0,0.03],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
-window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.03]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
-// yay kabzasının gerçek yeri (modelden ölçüldü)
-const BGX=[-0.05,-0.049,-0.039,-0.035,-0.043,-0.05,-0.09];
+const WZ={staff:[1.1,0.58,0,0,0.03],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.92,0.85,1.2,-0.014,0.26],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.03]:k==="bow"&&!w.__s?[0.92,0.85,1.2,BGX[w.tier],0.26]:WZ[k];
+// yay üst kolundan tutulur, alt ucu yere değer: tutulan yerin eksenden uzaklığı (modelden ölçüldü)
+const BGX=[-0.07,-0.074,-0.066,-0.033,-0.055,-0.041,-0.083];
 {const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
- CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
- CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");
- CARRY.sh.staff=pz([-0.235,-0.19,0.17],[0.05,1,0],[0.25,0,1]);CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+ const hip=()=>pz([0.2,-0.3,0.05],[0,0.15,1],[-1,-0.15,0.1],"Left");
+ CARRY.sh.sword=pz([-0.23,-0.1,0.17],[-0.35,1,0.1],[0.25,-0.2,1]);CARRY.sh.sword2=hip();// kılıç: yana açık, sol el belde
+ CARRY.sh.hammer=pz([-0.19,-0.12,0.17],[-0.42,0.85,-0.32],[0.3,0.2,1]);CARRY.sh.hammer2=hip();// çekiç: omuzda
+ CARRY.sh.dagger=pz([-0.08,-0.13,0.22],[0.65,0.75,0.05],[0.7,-0.6,0.4]);CARRY.sh.dagger.pole=[-0.9,-0.3,-0.3];CARRY.sh.dagger2=pz([0.08,-0.13,0.25],[-0.65,0.75,0.05],[-0.7,-0.6,0.4],"Left");CARRY.sh.dagger2.pole=[0.9,-0.3,-0.3];// hançer: göğüste çapraz
+ CARRY.sh.staff2=hip();CARRY.sh.staff=pz([-0.235,-0.19,0.17],[0.05,1,0],[0.25,0,1]);CARRY.sh.bow=pz([0.235,-0.19,0.17],[-0.05,1,0],[-0.25,0,1],"Left");CARRY.sh.bow2=pz([-0.2,-0.3,0.05],[0,0.15,1],[1,-0.15,0.1]);CARRY.sh.bow2.pole=[-1,0,-0.6];}
 // vitrinde parmaklar kabzayı sarar (oyun içindeki yumruk aynı)
-const FV={staff:{a:[0.85,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.025,along:0.8},sword:{a:[0.8,0.66,0.62],thumb:[0.3,0.2,0.1],palm:0.027,along:0.79},hammer:{a:[0.82,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.026,along:0.79}},F0=Object.assign({},FIST);
+const FV={staff:{a:[0.85,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.025,along:0.8},bow:{a:[0.85,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.026,along:0.8},sword:{a:[0.8,0.66,0.62],thumb:[0.3,0.2,0.1],palm:0.027,along:0.79},hammer:{a:[0.82,0.66,0.6],thumb:[0.3,0.2,0.1],palm:0.026,along:0.79}},F0=Object.assign({},FIST);
 m3Hero=(o=>function(dt){Object.assign(FIST,invOpen&&HASW()&&FV[EQ]||F0);return o(dt);})(m3Hero);
 // ok sağ elde durur; yay gerilirken elden kabzaya uzanır, atılınca kaybolur
 {const A={side:"Right",gy:-0.12,s:0.5,D:[0,1,0.1],k:0,ka:0},N=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
- m3Weapon=(o=>function(Mh){o(Mh);if(EQ!=="bow"||!HASW())return;const m=SK.want("z/ok"+(WEAP.__s?6:WEAP.tier));if(!m)return;
+ m3Weapon=(o=>function(Mh){o(Mh);if(EQ!=="bow"||!HASW()||invOpen)return;// vitrinde ok yok
+  const m=SK.want("z/ok_"+(WEAP.__s?7:WEAP.tier));if(!m)return;
   if(P.atk>0&&!invOpen){if(P.atkHit)return;const I=M3.hero,i=SK.node(I.m,"mixamorig:RightHandMiddle1"),j=SK.node(I.m,"mixamorig:LeftHandMiddle1");if(i===undefined||j===undefined)return;const a=I.G[i],b=I.G[j],h=[a[12],a[13],a[14]],d=[b[12]-h[0],b[13]-h[1],b[14]-h[2]],Y=N(d),X=N([Y[2],0,-Y[0]]),Z=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]],s=A.s;
    SK.submitStatic(m,M4.mul(Mh,[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,h[0]+Y[0]*s*0.46,h[1]+Y[1]*s*0.46,h[2]+Y[2]*s*0.46,1]),null);return;}
-  const L=m3WeapL(M3.hero,A,0);if(L)for(const i of[0,1,2,8,9,10])L[i]*=WEAP.__s||WEAP.tier===6?1:0.72;if(L)SK.submitStatic(m,M4.mul(Mh,L),null);})(m3Weapon);}
+  const L=m3WeapL(M3.hero,A,0);if(L)SK.submitStatic(m,M4.mul(Mh,L),null);})(m3Weapon);}
 // menü açıkken telefon kilitlenip açılırsa arkadaki oyun görüntüsü boş kalmasın
 {const rd=()=>{if(UIP.k&&!document.hidden&&MAP)setTimeout(()=>{if(UIP.k)try{render(performance.now());}catch(e){}},120);};document.addEventListener("visibilitychange",rd);addEventListener("resize",rd);}
 // Kahraman ekranından başka sekmeye geçince arkaya yine oyun gelir
 setTab=(o=>function(k){const w=invOpen;o(k);if(w&&UIP.k&&MAP)try{render(performance.now());}catch(e){}})(setTab);
+// her silahın kendi bakış açısı
+const VA={sword:0.28,hammer:0.25,staff:-0.28,bow:-0.32,dagger:0};openInv=(o=>function(){o();if(HASW())HERO.a=VA[EQ]||0;})(openInv);showOff=(o=>function(){o();if(invOpen&&!HERO.drag)HERO.a=VA[EQ]||0;})(showOff);
