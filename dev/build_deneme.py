@@ -130,6 +130,19 @@ rep1('oc.lineWidth=6;oc.strokeStyle="#5a1a0c";oc.beginPath();oc.arc(cx,cy,R+2,0,
 rep1('oc.fillStyle="#7a2112";oc.strokeStyle="#f2c14e";oc.lineWidth=2;', 'oc.fillStyle="#432a5c";oc.strokeStyle="#e5b843";oc.lineWidth=2;')
 for a, b in [('oc.strokeStyle="#5a1a0c"', 'oc.strokeStyle="#2c1a42"'), ('oc.strokeStyle="#3a0e06"', 'oc.strokeStyle="#22123a"'), ('stroke="#3a0e06"', 'stroke="#22123a"')]:
     out = out.replace(a, b)
+# ===== menüler açıkken oyun sürer, durum etkileri (v12_yz7_durum.js, v12_yz9_canli.js) =====
+rep1('if(!chestOpen&&!invOpen&&!modalOpen&&!window.__uip){try{update(dt*gs);}', 'if(!gPause()){try{update(dt*gs);}')
+rep1('if(!window.__uip){try{render(t);}', 'if(!gPause()||invOpen){try{render(t);}')
+rep1('if(!window.__uip&&!invOpen&&!modalOpen&&MAP)bossFX(dt);', 'if(MAP&&!gPause())bossFX(dt);')
+rep1('if(UIP.k==="yet")renderPanel("yet");}};})(onKill);', 'if(UIP.k==="yet"&&typeof yTick==="function"){yTick();const g=PAN.yet.querySelector(".tpg b");if(g)g.textContent=fmtN(TPC.n);}}};})(onKill);')
+rep1('if(e.atk>0){e.atk+=dt/(e.aw||0.85);', 'if(e.atk>0){window.__hb=e;e.atk+=dt/(e.aw||0.85);')
+# harita şekli (v12_yz8b_sekil.js): kayalık yüksekliği
+rep1('rh[k]=SH[st]*(0.7+', 'rh[k]=(window.SHH?SHH(k,x,z,SH[st]):SH[st])*(0.7+')
+# ===== akıcılık: kare süresi yumuşatılır, yürünen yöndeki zemin önceden ve küçük parçalarla hazırlanır =====
+rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));', 'function loop(t){if(needResize){needResize=false;resize();}const dt=gDt(Math.max(0,Math.min(0.05,(t-last)/1000)));')
+rep1('const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;', 'const d0=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz),d=d0<14.5?d0:Math.max(14.5,Math.min(d0,Math.hypot((ci+0.5)*CH-px-(P.vx||0)*1.5,(cj+0.5)*CH-pz-(P.vz||0)*1.5)+2));const key=ci+","+cj;')
+rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.getElementById("ov");let oc=ov.getContext("2d");')
+rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=need.length&&need[0][0]<19?6:3;')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 

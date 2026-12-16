@@ -23,10 +23,10 @@ const dmT=v=>v<10000?String(v):fmtN(v);
 // ---- joystick: merkez parmağı izler, yarım çekişte tam hız ----
 function joyPt(x,y){const R=joyR(),F=R*0.75;let dx=x-joy.ox,dy=y-joy.oy,d=Math.hypot(dx,dy);
  if(d>F){joy.ox=x-dx/d*F;joy.oy=y-dy/d*F;dx*=F/d;dy*=F/d;d=F;}
- joy.kx=joy.ox+dx;joy.ky=joy.oy+dy;const m=d/R;if(m<0.1){joy.ix=joy.iy=0;return;}const v=Math.min(1,0.35+(m-0.1)/0.35*0.65);joy.ix=dx/d*v;joy.iy=dy/d*v;}
+ joy.kx=joy.ox+dx;joy.ky=joy.oy+dy;const m=d/R;if(m<0.07){joy.ix=joy.iy=0;return;}const v=Math.min(1,0.4+(m-0.07)/0.3*0.6);joy.ix=dx/d*v;joy.iy=dy/d*v;}
 // ---- yürüme: Arin çekilen yöne hemen gider, gövdesi arkasından döner; köşelerden kayar ----
 P.vx=P.vz=0;
-function yuru(ix,iy,dt){const mag=Math.min(1,Math.hypot(ix,iy)),V=SPEED*ST_ms(),k=1-Math.exp(-dt*(mag>0.01?20:16));
+function yuru(ix,iy,dt){const mag=Math.min(1,Math.hypot(ix,iy)),V=SPEED*ST_ms()*(window.PSL?PSL():1),k=1-Math.exp(-dt*(mag>0.01?28:20));
  P.vx+=(ix*V-P.vx)*k;P.vz+=(iy*V-P.vz)*k;if(mag<0.01&&Math.hypot(P.vx,P.vz)<0.08)P.vx=P.vz=0;
  let sp=Math.hypot(P.vx,P.vz);if(sp>V){P.vx*=V/sp;P.vz*=V/sp;sp=V;}P.spd=mag>0.01?Math.max(sp,mag*V*0.6):sp;P.moving=P.spd>0.12;
  if(mag>0.01)P.tYaw=Math.atan2(ix,iy);P.yaw+=angD(P.tYaw,P.yaw)*(1-Math.exp(-dt*(P.moving?17:10)));

@@ -23,30 +23,33 @@ window.updGem=(o=>function(b){o(b);document.querySelectorAll(".upan.show .gmc b,
 // ================= güç puanı =================
 const wRate=(k,t)=>1/(k==="staff"?Math.max(0.7,STAFF_ATK[Math.min(t,STAFF_ATK.length-1)].dur+0.12):WATK[k].cd);
 function pwNow(){const cr=Math.min(1,(EQ==="dagger"?0.25:0.15)+ST_crit()),d=HASW()?weapDamage()*(1+cr*(ST_cm()-1))*wRate(EQ,WEAP.tier)*ST_as():0;
- const hp=(hpForLv(LV.l)+STV.can*10)*(1+gEq("c")/100);return(d*4+hp+PL.regen*6)*(1+(ST_ms()-1)*0.5);}
+ return(d*4+hpTot()+regTot()*6)*(1+(ST_ms()-1)*0.5)*(1+(rv("res")+rv("heal"))*0.0006);}
+const yTb=s=>GEAR[s]||JEW[s],yVal=(s,t,l)=>GEAR[s]?gVal(s,t,l):jVal(s,t,l),yEf=(s,v)=>GEAR[s]?gEff(s,v):jEff(s,v);
 // w:{k,s} silah, g:{h,c,b} kademe — geçici olarak takılmış gibi hesaplar
-function pwWith(w,g){const e=EQ,W0=WEAP,sv={};if(w){EQ=w.k;WEAP=w.s?{tier:6,lvl:Math.max(1,WSTATE[w.k].sl),__s:true,k:w.k}:WSTATE[w.k];}if(g)for(const s in g){sv[s]=GEAR[s].e;GEAR[s].e=g[s];}
- try{return pwNow();}finally{EQ=e;WEAP=W0;for(const s in sv)GEAR[s].e=sv[s];}}
+function pwWith(w,g){const e=EQ,W0=WEAP,sv={};if(w){EQ=w.k;WEAP=w.s?{tier:6,lvl:Math.max(1,WSTATE[w.k].sl),__s:true,k:w.k}:WSTATE[w.k];}if(g)for(const s in g){sv[s]=yTb(s).e;yTb(s).e=g[s];}
+ try{return pwNow();}finally{EQ=e;WEAP=W0;for(const s in sv)yTb(s).e=sv[s];}}
 function dmOf(w){const e=EQ,W0=WEAP;EQ=w.k;WEAP=w.s?{tier:6,lvl:Math.max(1,WSTATE[w.k].sl),__s:true,k:w.k}:WSTATE[w.k];try{return weapDamage();}finally{EQ=e;WEAP=W0;}}
 const onW=()=>HASW()?{k:EQ,s:!!WEAP.__s}:null,sameW=(a,b)=>!!a&&!!b&&a.k===b.k&&!!a.s===!!b.s;
 function yItems(){const P0=pwNow(),cw=onW(),r=[];
  for(const k of Object.keys(WNAME)){if(CHEST.own[k]){const w={k,s:false},on=sameW(w,cw);r.push({ty:"w",w,t:WSTATE[k].tier,l:WSTATE[k].lvl,on,up:!on&&pwWith(w)>P0*1.02});}
   if(WSTATE[k].s){const w={k,s:true},on=sameW(w,cw);r.push({ty:"w",w,t:7,l:WSTATE[k].sl,on,up:!on&&pwWith(w)>P0*1.02});}}
  for(const s of GS)for(const q in GEAR[s].o){const t=+q,on=GEAR[s].e===t;r.push({ty:"z",s,t,l:GEAR[s].o[t],on,up:!on&&pwWith(null,{[s]:t})>P0*1.0001});}
+ for(const s of JS)for(const q in JEW[s].o){const t=+q,on=JEW[s].e===t;r.push({ty:"t",s,t,l:JEW[s].o[t],on,up:!on&&pwWith(null,{[s]:t})>P0*1.0001});}
  // kademe yüksekten düşüğe; aynı kademede silah, miğfer, göğüslük, bot sırası; sonra seviye
- const od=i=>i.ty==="w"?0:1+GS.indexOf(i.s);return r.sort((a,b)=>b.t-a.t||od(a)-od(b)||b.l-a.l);}
+ const od=i=>i.ty==="w"?0:i.ty==="z"?1+GS.indexOf(i.s):5+JS.indexOf(i.s);return r.sort((a,b)=>b.t-a.t||od(a)-od(b)||b.l-a.l);}
 // en güçlü takım: her silah ve her zırh birleşimi denenir (set gücü de sayılır)
 function yBest(){const cand={};for(const s of GS){const o=Object.keys(GEAR[s].o).map(Number).sort((a,b)=>gVal(s,b,GEAR[s].o[b])-gVal(s,a,GEAR[s].o[a]));cand[s]=o.length?o:[-1];}
  let best=null,bp=-1;const cw=onW(),ws=yItems().filter(i=>i.ty==="w").map(i=>i.w);const g0={h:cand.h[0],c:cand.c[0],b:cand.b[0]};let bw=cw,wp=cw?pwWith(cw,g0)*1.02:-1;for(const w of ws){const p=pwWith(w,g0);if(!sameW(w,cw)&&p>wp){wp=p;bw=w;}}
  const sets=[g0];for(let t=0;t<7;t++)if(GS.every(s=>GEAR[s].o[t]))sets.push({h:t,c:t,b:t});
- for(const g of sets){const p=pwWith(bw,g);if(p>bp){bp=p;best={w:bw,g};}}return best;}
+ for(const g of sets){const p=pwWith(bw,g);if(p>bp){bp=p;best={w:bw,g};}}
+ if(best)for(const s of JS){const o=Object.keys(JEW[s].o).map(Number).sort((a,b)=>jVal(s,b,JEW[s].o[b])-jVal(s,a,JEW[s].o[a]));if(o.length)best.g=Object.assign({},best.g,{[s]:o[0]});}return best;}
 const yCol=i=>i.ty==="w"&&i.w.s?"#ff5a2a":TIER_COL[i.t];
 const YLT=["#dca578","#ff9d63","#ffd76a","#b4dcf2","#cfa8ff","#9dbcff","#fff0c0"],yTx=i=>i.ty==="w"&&i.w.s?"#ff9a6a":YLT[i.t];// koyu zeminde okunan kademe yazı renkleri
-const yImg=i=>i.ty==="w"?(i.w.s?`<img class="pw" src="${(window.SIMG||{})[i.w.k]||""}" alt="">`:`<img class="pw r" src="${WIMG[i.w.k][i.t]}" alt="">`):zIc(i.s,i.t);
-const yName=i=>i.ty==="w"?(i.w.s?"S "+WNAME[i.w.k]:TIER_NAMES[i.t]+" "+WNAME[i.w.k]):gName(i.s,i.t);
+const yImg=i=>i.ty==="w"?(i.w.s?`<img class="pw" src="${(window.SIMG||{})[i.w.k]||""}" alt="">`:`<img class="pw r" src="${WIMG[i.w.k][i.t]}" alt="">`):i.ty==="t"?jIc(i.s,i.t):zIc(i.s,i.t);
+const yName=i=>i.ty==="w"?(i.w.s?"S "+WNAME[i.w.k]:TIER_NAMES[i.t]+" "+WNAME[i.w.k]):i.ty==="t"?jName(i.s,i.t):gName(i.s,i.t);
 const lvT=l=>L2("Sv ","Lv ")+l;
 const SOC=`<span class="soc">${["M8 1.500L15 14H1z","M2 2h12v12H2z","M8 1.500a6.500 6.500 0 1 0 .01 0z"].map(d=>`<svg viewBox="0 0 16 16"><path d="${d}" fill="#24142c" stroke="#ffe08a" stroke-width="1.600"/></svg>`).join("")}</span>`;
-const yCell=(i,x={})=>`<div class="it2 ${i.ty==="w"&&i.w.s?"s":""}" style="--c:${yCol(i)}" ${x.a||""}><span class="pc">${yImg(i)}</span><em>${lvT(i.l)}</em>${x.up&&i.up?'<span class="uar">▲</span>':""}${x.eq&&i.on?'<span class="eq">✓</span>':""}${x.soc?SOC:""}</div>`;
+const yCell=(i,x={})=>`<div class="it2 ${i.ty==="w"&&i.w.s?"s":""}" style="--c:${yCol(i)}" ${x.a||""}><span class="pc">${yImg(i)}</span><em>${lvT(i.l)}</em>${x.up&&i.up?'<span class="uar">▲</span>':""}${x.eq&&i.on?'<span class="eq">✓</span>':""}</div>`;
 const jw2=p=>`<svg class="j" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
 
 // ================= kahraman ekranı =================
@@ -57,13 +60,13 @@ function yClose(){ySheet.classList.remove("show");YS=null;}
 function yOpen(h){ySheet.innerHTML=`<div class="sheet"><i class="sx">${YI.bk}</i>${h}</div>`;ySheet.classList.add("show");ySheet.querySelector(".sx").onclick=yClose;}
 renderInv=function(){const old=invUI.querySelector(".bag .gr"),top=old?old.scrollTop:0,IT=yItems(),pw=Math.round(pwNow()),n=xpNeed(LV.l),cw=IT.find(i=>i.ty==="w"&&i.on),st=gSetT();
  const emp=(k,sv)=>`<div class="it2 emp" data-e="${k}">${sv}</div>`,SV={h:zIc("h",0,"gh"),c:zIc("c",0,"gh"),b:zIc("b",0,"gh")};
- const L=(cw?yCell(cw,{a:`data-i="${IT.indexOf(cw)}"`,soc:1}):emp("w",YI.sw))+GS.map(s=>{const i=IT.findIndex(q=>q.ty==="z"&&q.s===s&&q.on);return i<0?emp("z",SV[s]):yCell(IT[i],{a:`data-i="${i}"`,soc:1});}).join("");
- const R=JW.map(([k,nm,p])=>`<div class="it2 emp jw" data-e="t">${jw2(p)}<small>${nm()}</small></div>`).join("");
+ const L=(cw?yCell(cw,{a:`data-i="${IT.indexOf(cw)}"`}):emp("w",YI.sw))+GS.map(s=>{const i=IT.findIndex(q=>q.ty==="z"&&q.s===s&&q.on);return i<0?emp("z",SV[s]):yCell(IT[i],{a:`data-i="${i}"`});}).join("");
+ const R=JW.map(([k,nm,p])=>{const i=IT.findIndex(q=>q.ty==="t"&&q.s===k&&q.on);return i<0?`<div class="it2 emp jw" data-e="t">${jw2(p)}<small>${nm()}</small></div>`:yCell(IT[i],{a:`data-i="${i}"`});}).join("");if(YF==="r"&&!rOn())YF="all";
  const cr=((EQ==="dagger"?25:15)+ST_crit()*100),ms=Math.round((ST_ms()-1)*100),own=t=>GS.filter(s=>GEAR[s].e===t).length,bt=st>=0?st:[6,5,4,3,2,1,0].reduce((a,t)=>own(t)>own(a)?t:a,0),nb=own(bt);
- const F=[["all",L2("Hepsi","All")],["w",YI.sw],["z",YI.sh],["t",`<svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2.200">${JW[2][2]}</svg>`],["r",'<svg viewBox="0 0 24 24"><path d="M12 3l9.500 17h-19z" fill="#ff7a5a"/></svg>']];
+ const F=[["all",L2("Hepsi","All")],["w",YI.sw],["z",YI.sh],["t",`<svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2.200">${JW[2][2]}</svg>`],...(rOn()?[["r",'<svg viewBox="0 0 24 24"><path d="M12 2l5 7-5 13L7 9z" fill="#6fd0ff"/><path d="M12 2l5 7h-5zM4 9l3 0 5 13zM20 9l-3 0-5 13z" fill="#3a86d8"/></svg>']]:[])];
  const list=IT.map((i,x)=>[i,x]).filter(([i])=>YF==="all"||i.ty===YF);let bag;
- if(YF==="t")bag=`<div class="soonp">${jw2(JW[2][2])}<b>${L2("Takılar hazırlanıyor","Jewelry is on the way")}</b><span>${L2("Kolye, küpe, yüzük ve kemer çok yakında.","Necklace, earring, ring and belt are coming soon.")}</span></div>`;
- else if(YF==="r")bag=`<div class="soonp">${SOC}<b>${L2("Rünler hazırlanıyor","Runes are on the way")}</b><span>${L2("Silahının ve zırhının altındaki üç yuvaya takılacak.","They will go in the three sockets under your weapon and armor.")}</span></div>`;
+ if(YF==="t"&&!list.length)bag=`<div class="soonp">${jw2(JW[2][2])}<b>${L2("Henüz takın yok","No jewelry yet")}</b><span>${L2("İri yarı yaratıklardan, muhafızlardan ve Altın-Lapis sandığından çıkar.","Found on hulking creatures, guardians and in the Gold-Lapis chest.")}</span></div>`;
+ else if(YF==="r")bag=rBag();
  else bag=`<div class="g5">${list.map(([i,x])=>yCell(i,{a:`data-i="${x}"`,up:1,eq:1})).join("")}${'<div class="it2 nil"></div>'.repeat(Math.max(0,15-list.length)+(list.length>15?(5-list.length%5)%5:0))}</div>`;
  invUI.innerHTML=`<div class="stage"><div class="view"></div><div class="htop"><div class="lvh"><small>${L2("SV","LV")}</small>${LV.l}</div><div class="nm2"><b>${PROF.nick}</b><div class="xp"><i style="width:${Math.min(100,LV.xp/n*100)}%"></i></div></div>${yChips()}<i class="x">${YI.bk}</i></div>
   <div class="pow"><small>${L2("GÜÇ","POWER")}</small><b>${yNum(YP||pw)}</b><u></u></div>
@@ -77,34 +80,35 @@ renderInv=function(){const old=invUI.querySelector(".bag .gr"),top=old?old.scrol
  invUI.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>yItem(IT[+el.dataset.i]));
  invUI.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{YF=el.dataset.e;renderInv();});
  const pq=invUI.querySelector(".pop12");invUI.querySelector(".inf12").onclick=()=>{YI12=!YI12;pq.classList.toggle("on",YI12);vib(10);};pq.querySelector("u").onclick=()=>{YI12=false;pq.classList.remove("on");yStats();};invUI.querySelector(".setc").onclick=ySets;
- invUI.querySelector(".bst").onclick=()=>{const b=yBest();if(!b)return;yWear(()=>{if(b.w&&!sameW(b.w,onW()))b.w.s?SAPI.equipS(b.w.k):equip(b.w.k);for(const s of GS)if(b.g[s]>=0)GEAR[s].e=b.g[s];});};
+ invUI.querySelector(".bst").onclick=()=>{const b=yBest();if(!b)return;yWear(()=>{if(b.w&&!sameW(b.w,onW()))b.w.s?SAPI.equipS(b.w.k):equip(b.w.k);for(const s in b.g)if(b.g[s]>=0)yTb(s).e=b.g[s];});};if(YF==="r")rBind(invUI.querySelector(".bag"));
  const vw=invUI.querySelector(".view");vw.addEventListener("pointerdown",e=>{if(YI12){YI12=false;pq.classList.remove("on");}HERO.drag={x:e.clientX,id:e.pointerId};vw.setPointerCapture(e.pointerId);});
  vw.addEventListener("pointermove",e=>{if(!HERO.drag||e.pointerId!==HERO.drag.id)return;HERO.a-=(e.clientX-HERO.drag.x)*0.012;HERO.drag.x=e.clientX;});
  const end=()=>{HERO.drag=null;};vw.addEventListener("pointerup",end);vw.addEventListener("pointercancel",end);};
 renderDet=function(){INV_DET=null;};
 // kuşan: gücün ne kadar değiştiği sayarak görünür
-function yWear(f){const a=Math.round(pwNow()),w0=onW(),fl=PL.hp>=PL.hpMax-1;f();gearSync();if(fl)PL.hp=PL.hpMax;const b=Math.round(pwNow());if(!sameW(w0,onW()))showOff();yClose();vib(25);YP=a;renderInv();setCheck();
+function yWear(f){const a=Math.round(pwNow()),w0=onW(),fl=PL.hp>=PL.hpMax-1;f();runSync();if(fl)PL.hp=PL.hpMax;const b=Math.round(pwNow());if(!sameW(w0,onW()))showOff();yClose();vib(25);YP=a;renderInv();setCheck();
  const t0=performance.now();clearInterval(yWear.iv);const step=()=>{const q=Math.min(1,(performance.now()-t0)/650),e=1-Math.pow(1-q,3),el=invUI.querySelector(".pow b");YP=q<1?Math.round(a+(b-a)*e):0;if(el)el.textContent=yNum(q<1?YP:b);if(q>=1)clearInterval(yWear.iv);};yWear.iv=setInterval(step,33);
  const u=invUI.querySelector(".pow u");if(u){u.className=b>a?"on":b<a?"on dn":"on nt";u.textContent=b>a?"▲ +"+yNum(b-a):b<a?"▼ −"+yNum(a-b):L2("En iyisi üstünde","Already the best");}}
 // eşya penceresi: eskisi ve yenisi yan yana
-function yItem(i){const same=i.ty==="w"?onW():GEAR[i.s].e>=0?GEAR[i.s].e:null,c=yCol(i),P0=pwNow();
- const ci=i.ty==="w"?(same?{ty:"w",w:same,t:same.s?7:WSTATE[same.k].tier,l:same.s?WSTATE[same.k].sl:WSTATE[same.k].lvl}:null):same===null?null:{ty:"z",s:i.s,t:same,l:GEAR[i.s].o[same]};
+function yItem(i){const same=i.ty==="w"?onW():yTb(i.s).e>=0?yTb(i.s).e:null,c=yCol(i),P0=pwNow();
+ const ci=i.ty==="w"?(same?{ty:"w",w:same,t:same.s?7:WSTATE[same.k].tier,l:same.s?WSTATE[same.k].sl:WSTATE[same.k].lvl}:null):same===null?null:{ty:i.ty,s:i.s,t:same,l:yTb(i.s).o[same]};
  const P1=i.on?P0:i.ty==="w"?pwWith(i.w):pwWith(null,{[i.s]:i.t}),dm=dmOf;
  const row=(ic,nm,a,b,fa,fb)=>{const d=b>a*1.0001?"gup":b<a*0.9999?"dn":"";return`<div class="cmp"><span>${ic}${nm}</span>${i.on||!ci?`<u>${fb}</u>`:`<em>${fa}</em><u class="${d}">${fb} ${d==="gup"?"▲":d==="dn"?"▼":""}</u>`}</div>`;};
  let rows="";if(i.ty==="w"){const a=ci?dm(ci.w):0,b=dm(i.w),r=w=>w.k==="staff"?STAFF_ATK[w.s?6:WSTATE[w.k].tier].range:WATK[w.k].range,s1=wRate(i.w.k,i.t===7?6:i.t),s0=ci?wRate(ci.w.k,ci.t===7?6:ci.t):0;
   rows=row(YI.sw,L2("Hasar","Damage"),a,b,fmtN(a),fmtN(b))+row(YI.as,L2("Saldırı hızı","Attack speed"),s0,s1,s0.toFixed(1)+L2("/sn","/s"),s1.toFixed(1)+L2("/sn","/s"))+row(YI.sp,L2("Menzil","Range"),ci?r(ci.w):0,r(i.w),(ci?r(ci.w):0)+" m",r(i.w)+" m");}
- else{const v=gVal(i.s,i.t,i.l),o=ci?gVal(i.s,ci.t,ci.l):0,nm={h:L2("Kritik şansı","Crit chance"),c:L2("Can","HP"),b:L2("Hareket hızı","Move speed")}[i.s];rows=row({h:YI.cr,c:YI.hp,b:YI.sp}[i.s],nm,o,v,gPct(o),gPct(v));}
+ else{const v=yVal(i.s,i.t,i.l),o=ci?yVal(i.s,ci.t,ci.l):0,nm={h:L2("Kritik şansı","Crit chance"),c:L2("Can","HP"),b:L2("Hareket hızı","Move speed"),n:L2("Can yenilenmesi","HP regen"),k:L2("Kritik şansı","Crit chance"),y:L2("Saldırı gücü","Attack power"),m:L2("Can","HP")}[i.s],F=x=>i.s==="n"?pc2(x)+L2(" /sn"," /s"):gPct(x);rows=row({h:YI.cr,c:YI.hp,b:YI.sp,n:YI.rg,k:YI.cr,y:YI.sw,m:YI.hp}[i.s],nm,o,v,F(o),F(v));}
  rows+=row(YI.gu,L2("Güç","Power"),P0,P1,yNum(P0),yNum(P1));
  const sk=i.ty==="w"?(i.w.s?SAPI.SSK[i.w.k]:SKILLS[i.w.k][i.t]):null,mx=i.ty==="w"?WMAX:GMAX,own=i.ty==="z"?GS.filter(q=>GEAR[q].o[i.t]).length:0;
  const bar=q=>`<div class="lbar"><i style="width:${Math.min(100,q.l/(q.ty==="w"?WMAX:GMAX)*100)}%;background:${yCol(q)}"></i></div><small class="lt">${lvT(q.l)} / ${q.ty==="w"?WMAX:GMAX}</small>`;
  const side=(q,h)=>`<div><small>${h}</small>${yCell(q)}<b style="color:${yTx(q)}">${yName(q)}</b>${bar(q)}</div>`;
  yOpen(`<div class="vs">${!i.on&&ci?side(ci,L2("ÜSTÜNDEKİ","EQUIPPED"))+'<div class="ar">➜</div>'+side(i,L2("YENİ","NEW")):side(i,i.on?L2("ÜSTÜNDEKİ","EQUIPPED"):L2("YENİ","NEW"))}</div>${rows}
-  ${sk?`<div class="cmp sk"><span><b>✦ ${sk.n}</b>${sk.d}</span></div>`:`<div class="cmp sk"><span><b>${GSET()[i.t]} Set · ${own}/3</b>${L2("Üç parçayı da giyince ","Wear all three: ")}${gPct(GSETP[i.t])}${L2(" hasar"," damage")}${i.l<GMAX?L2(" · Sonraki seviye "," · Next level ")+gPct(gVal(i.s,i.t,i.l+1)):""}</span></div>`}
-  <p class="nt">${i.ty==="w"?(i.w.s?L2("S sandığından aynı silah çıkınca seviyesi artar.","Duplicates from the S chest raise its level."):L2("Bronz sandıktan aynı silah çıkınca seviyesi artar.","Duplicates from the Bronze chest raise its level.")):L2("Aynı parça tekrar düşünce seviyesi artar.","Duplicates raise its level.")}</p>
+  ${sk?`<div class="cmp sk"><span><b>✦ ${sk.n}</b>${sk.d}</span></div>`:i.ty==="t"?(i.l<JMAX?`<div class="cmp sk"><span>${L2("Sonraki seviye ","Next level ")}${jEff(i.s,jVal(i.s,i.t,i.l+1))}</span></div>`:""):`<div class="cmp sk"><span><b>${GSET()[i.t]} Set · ${own}/3</b>${L2("Üç parçayı da giyince ","Wear all three: ")}${gPct(GSETP[i.t])}${L2(" hasar"," damage")}${i.l<GMAX?L2(" · Sonraki seviye "," · Next level ")+gPct(gVal(i.s,i.t,i.l+1)):""}</span></div>`}
+  ${rOn()?ySock(i.ty==="w"?"w":i.s,i.on):""}<p class="nt">${i.ty==="w"?(i.w.s?L2("S sandığından aynı silah çıkınca seviyesi artar.","Duplicates from the S chest raise its level."):L2("Bronz sandıktan aynı silah çıkınca seviyesi artar.","Duplicates from the Bronze chest raise its level.")):L2("Aynı parça tekrar düşünce seviyesi artar.","Duplicates raise its level.")}</p>
   <div class="big12 ${i.on?"off":"g"} wr">${i.on?"✓ "+L2("ÜSTÜNDE","EQUIPPED"):L2("KUŞAN","EQUIP")}</div>`);
- if(!i.on)ySheet.querySelector(".wr").onclick=()=>yWear(()=>{if(i.ty==="w")i.w.s?SAPI.equipS(i.w.k):equip(i.w.k);else GEAR[i.s].e=i.t;});else ySheet.querySelector(".wr").onclick=yClose;}
-function yStats(){const dot=L2(" sn"," s"),R=[[YI.sw,L2("Silah hasarı","Weapon damage"),fmtN(HASW()?weapDamage():0)],[YI.hp,L2("Can","HP"),fmtN(PL.hpMax)],[YI.rg,L2("Can yenilenmesi","HP regen"),fmtN(PL.regen)+L2(" / sn"," / s")],[YI.cr,L2("Kritik şansı","Crit chance"),pcT((EQ==="dagger"?25:15)+ST_crit()*100)],[YI.cd,L2("Kritik hasarı","Crit damage"),"×"+ST_cm().toFixed(1)],[YI.as,L2("Saldırı aralığı","Attack interval"),atkCd().toFixed(2)+dot],[YI.sp,L2("Hareket hızı","Move speed"),(SPEED*ST_ms()).toFixed(1)+L2(" m/sn"," m/s")],[YI.gu,L2("Öldürülen yaratık","Creatures defeated"),fmtN(CHEST.kills)]];
+ if(!i.on)ySheet.querySelector(".wr").onclick=()=>yWear(()=>{if(i.ty==="w")i.w.s?SAPI.equipS(i.w.k):equip(i.w.k);else yTb(i.s).e=i.t;});else ySheet.querySelector(".wr").onclick=yClose;ySheet.querySelectorAll("[data-sk]").forEach(el=>el.onclick=()=>rSock(i.ty==="w"?"w":i.s,+el.dataset.sk,()=>{const n=yItems().find(q=>q.on&&q.ty===i.ty&&(i.ty==="w"||q.s===i.s));if(n)yItem(n);else yClose();}));}
+function yStats(){const dot=L2(" sn"," s"),R=[[YI.sw,L2("Silah hasarı","Weapon damage"),fmtN(HASW()?weapDamage():0)],[YI.hp,L2("Can","HP"),fmtN(PL.hpMax)],[YI.rg,L2("Can yenilenmesi","HP regen"),fmtN(PL.regen)+L2(" / sn"," / s")],[YI.cr,L2("Kritik şansı","Crit chance"),pcT((EQ==="dagger"?25:15)+ST_crit()*100)],[YI.cd,L2("Kritik hasarı","Crit damage"),"×"+ST_cm().toFixed(2)],[YI.as,L2("Saldırı aralığı","Attack interval"),atkCd().toFixed(2)+dot],[YI.sp,L2("Hareket hızı","Move speed"),(SPEED*ST_ms()).toFixed(1)+L2(" m/sn"," m/s")],[YI.gu,L2("Öldürülen yaratık","Creatures defeated"),fmtN(CHEST.kills)]];
  for(const s of GS)if(GEAR[s].e>=0)R.push([YI.sh,gName(s,GEAR[s].e),gEff(s,gEq(s))]);const st=gSetT();if(st>=0)R.push([YI.sh,GSET()[st]+" Set",gPct(GSETP[st])+L2(" hasar"," damage")]);
+ for(const s of JS)if(JEW[s].e>=0)R.push([YI.sh,jName(s,JEW[s].e),jEff(s,jEq(s))]);if(rOn())for(const q of RC)if(rv(q[0]))R.push([`<span class="rst">${rIc(q[0]+"3")}</span>`,q[2]()+" "+L2("(rün)","(rune)"),pc2(rv(q[0]))]);
  yOpen(`<h3>${L2("Özelliklerin","Your stats")}</h3><div class="scr">${R.map(r=>`<div class="cmp"><span>${r[0]}${r[1]}</span><u>${r[2]}</u></div>`).join("")}</div>`);}
 function ySets(){const st=gSetT(),top=Math.max(...GS.map(s=>Math.max(-1,...Object.keys(GEAR[s].o).map(Number))));
  yOpen(`<h3>${L2("Zırh setleri","Armor sets")}</h3><p class="nt l">${L2("Aynı setten üç parça giyince ek hasar gücü açılır.","Wear three pieces of the same set to unlock bonus damage.")}</p><div class="scr">${GSET().map((n,t)=>{const own=GS.filter(s=>GEAR[s].o[t]).length,c=TIER_COL[t],hid=t>top+1;
