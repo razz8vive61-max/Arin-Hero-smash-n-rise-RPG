@@ -103,6 +103,24 @@ for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('s
              ('an elite keeper','a hulking creature'),("the region's elite warriors","the region's hulking creatures"),('another elite keeper','another hulking creature'),
              ('elite warriors of the region','hulking creatures of the region'),('more elite keepers','more hulking creatures'),('elite keepers','hulking creatures'),('elite enemies','hulking creatures'),('seçkin yaratı','iri yarı yaratı')]:
     out = out.replace(a, b)
+# ===== yeni menüler (dev/v12_yz4_menu.js, v12_yz5_tema.js) =====
+# kahraman ekranı: arkada gece tapınağı, kahraman ekranın üst bölümünün ortasında durur
+rep1('gl.viewport(vx,vy,vw,vh);gl.clearColor(0.075,0.05,0.032,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);\n CUR=MAIN;gl.useProgram(MAIN.p);const u=MAIN.u,bg=[0.075,0.05,0.032];',
+     'gl.viewport(vx,vy,vw,vh);gl.clearColor(0.11,0.07,0.16,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(window.HBG)HBG();\n CUR=MAIN;gl.useProgram(MAIN.p);const u=MAIN.u,bg=[0.26,0.17,0.36];')
+rep1('gl.clearColor(0.06,0.04,0.025,1)', 'gl.clearColor(0.085,0.055,0.12,1)')
+rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?5.5:5.1,tg=[P.x,gy+(zh?0.87:0.8),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.5:1.42),')
+rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
+# haritalar: mor sis, altın çerçeve
+assert out.count('rgba(205,208,214,${0.93*cv})') == 2
+out = out.replace('rgba(205,208,214,${0.93*cv})', 'rgba(52,35,72,${0.95*cv})').replace('rgba(90,92,100,${0.9*cv})', 'rgba(214,194,236,${0.75*cv})')
+rep1('oc.fillStyle="rgba(8,6,4,.78)";oc.fillRect(0,0,W,H);', 'oc.fillStyle="rgba(24,14,36,.93)";oc.fillRect(0,0,W,H);')
+rep1('oc.lineWidth=2;oc.strokeStyle="rgba(255,255,255,.7)";oc.strokeRect(x0,y0,S,S);', 'oc.lineWidth=4;oc.strokeStyle="#e5b843";oc.beginPath();oc.roundRect?oc.roundRect(x0,y0,S,S,14):oc.rect(x0,y0,S,S);oc.stroke();')
+rep1('oc.fillStyle="#fff";oc.font="800 18px system-ui";oc.textAlign="center";oc.textBaseline="bottom";oc.fillText(__T("Dünya Haritası")', 'oc.fillStyle="#ffe9b8";oc.font="900 23px Cinzel,Georgia,serif";oc.textAlign="center";oc.textBaseline="bottom";oc.fillText(__T("Dünya Haritası")')
+rep1('oc.fillStyle="#2a1208";oc.fill();oc.clip();', 'oc.fillStyle="#24163a";oc.fill();oc.clip();')
+rep1('oc.lineWidth=6;oc.strokeStyle="#5a1a0c";oc.beginPath();oc.arc(cx,cy,R+2,0,7);', 'oc.lineWidth=6;oc.strokeStyle="#2c1a42";oc.beginPath();oc.arc(cx,cy,R+2,0,7);')
+rep1('oc.fillStyle="#7a2112";oc.strokeStyle="#f2c14e";oc.lineWidth=2;', 'oc.fillStyle="#432a5c";oc.strokeStyle="#e5b843";oc.lineWidth=2;')
+for a, b in [('oc.strokeStyle="#5a1a0c"', 'oc.strokeStyle="#2c1a42"'), ('oc.strokeStyle="#3a0e06"', 'oc.strokeStyle="#22123a"'), ('stroke="#3a0e06"', 'stroke="#22123a"')]:
+    out = out.replace(a, b)
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
@@ -119,6 +137,23 @@ patch = patch.replace('__S_ICONS__', json.dumps({k: icons['s_' + k] for k in ['s
 end = out.find('\n}\n</script>\n<script>if("serviceWorker"')
 assert end > 0
 out = out[:end] + '\n' + patch + out[end:]
+
+# eski kırmızı/kahve arayüz renkleri her stil bloğunda mor geceye çevrilir (3B dünya renklerine dokunmaz)
+PAL = {'#3a0e06':'#1d1030','#7a2112':'#4b3063','#5a1a0c':'#301d46','#9a2c18':'#573778','#d4573a':'#7a55a0','#3a2614':'#432a58','#22160b':'#1d112b','#a8742e':'#e5b843','#2a0805':'#120919',
+       '#6a4520':'#5d3c7c','#2a1a0c':'#22143a','#3e2915':'#432a58','#1b1108':'#1b1029','#2a0c06':'#3a2152','#0a0302':'#0e0717','#7a2012':'#4b3063','#2a0d06':'#1a0e28','#b8402a':'#7a55a0','#6d1d10':'#3d2556',
+       '#2a1208':'#1d1030','#3a1a10':'#432a50','#200c06':'#1f132d','#5a4a3a':'#5c4c6e','#3a2e24':'#3c2f4a','#241a12':'#241a30','#6a5a4a':'#6a5a7c','#7a1f14':'#4b3063','#3a0c02':'#1d1030','#f2c14e':'#e5b843','#b9801f':'#b98a2c',
+       'rgba(90,26,14':'rgba(72,45,100','rgba(58,14,6':'rgba(34,20,52','rgba(10,8,6':'rgba(24,14,36','rgba(6,4,2':'rgba(10,5,18','rgba(10,6,2':'rgba(12,6,20','rgba(10,3,2':'rgba(12,6,20','rgba(22,14,6':'rgba(26,15,38',
+       'rgba(58,38,20':'rgba(64,42,88','rgba(34,22,11':'rgba(30,18,44','rgba(120,40,20':'rgba(100,66,140','rgba(20,6,4':'rgba(22,12,34','rgba(150,60,30':'rgba(110,74,150','rgba(64,16,8':'rgba(60,38,84','rgba(40,10,6':'rgba(32,18,48',
+       'rgba(40,18,8':'rgba(34,20,52','rgba(20,8,4':'rgba(22,12,34'}
+patch_fog = out.count('fillStyle="#cdd0d6"'); assert patch_fog == 2
+out = out.replace('fillStyle="#cdd0d6"', 'fillStyle="#342348"')
+def recolor(m):
+    s = m.group(0)
+    for a, b in PAL.items(): s = s.replace(a, b)
+    return s
+out = re.sub(r'<style>.*?</style>', recolor, out, flags=re.S)
+out = re.sub(r'textContent=`[^`]*`', recolor, out)
+out = re.sub(r'st\.textContent="#abtn[^"]*"', recolor, out)
 
 # 2b) İngilizce çeviriler sözlüğe eklenir
 tr=json.load(open(os.path.join(ROOT,'dev','tr_en.json'),encoding='utf-8'))

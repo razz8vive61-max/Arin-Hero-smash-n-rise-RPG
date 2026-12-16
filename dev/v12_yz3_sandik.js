@@ -39,33 +39,33 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450;let MSG="";
   A.playOpen(t,res,ag);}
  const byAd=t=>{if(adLeft(t)<=0)return;watchAd(()=>{ADS.c[t]++;saveAds();open(t,1,"a");});};
  // ---- mağaza ekranı ----
- function card(t){const c=TIER_COL[t],soon=t===3||t===5,G='<i class="cn"></i>',D='<i class="gm"></i>',K=A.KEY_SVG("#2a1708"),lim=A.CH2.n,b=(cls,how,m,h,ok)=>`<u class="${cls} ${ok?"":"no"}" data-t="${t}" data-h="${how}" data-n="${m}">${h}</u>`;let bt="";
-  if(t===0){const f=FR!==A.today();bt=`<div class="cbt">${f?b("opn free","f",1,L2("Bedava aç","Open free"),true):`<u class="opn no">${L2("Yarın bedava","Free tomorrow")}</u>`}</div>`;}
-  else if(t===1)bt=`<div class="cbt">${b("buy","g",1,G+fmtN(pr(1)),GOLD.g>=pr(1)&&lim<A.DAY_LIM)}${b("buy","g",10,"x10 "+G+fmtN(pr(1)*10),GOLD.g>=pr(1)*10&&lim+10<=A.DAY_LIM)}</div>`;
-  else if(t===2)bt=`<div class="cbt">${b("buy","g",1,G+fmtN(pr(2)),GOLD.g>=pr(2)&&lim<A.DAY_LIM)}${b("opn","k",1,K+" 1",KEYS.k>=1&&lim<A.DAY_LIM)}</div><div class="cbt sm">${b("buy","g",10,"x10 "+G+fmtN(pr(2)*10),GOLD.g>=pr(2)*10&&lim+10<=A.DAY_LIM)}${b("opn","k",10,"x10 "+K,KEYS.k>=10&&lim+10<=A.DAY_LIM)}</div>`;
-  else if(t===4)bt=`<div class="cbt">${b("dia","d",1,D+ARM,GEM.d>=ARM)}${b("dia","d",10,"x10 "+D+ARM10,GEM.d>=ARM10)}</div>`;
-  else if(t===6)bt=`<div class="cbt">${GK.n?b("opn free","s",1,L2("Aç","Open")+" · x"+GK.n,true):`<u class="opn no">${L2("Muhafızdan düşer","Dropped by guardians")}</u>`}</div>`;
-  else bt=`<div class="cbt"><u class="opn no">${L2("Yakında","Coming soon")}</u></div>`;
-  if(adsOn()&&!soon){const l=adLeft(t);bt+=`<div class="cbt"><u class="adb ${l>0?"":"no"}" data-t="${t}">${VID} ${L2("Reklamla aç","Watch to open")} <em>${l}/${AD_LIM[t]}</em></u></div>`;}
-  return`<div class="chc n12 ${soon?"lk":""} ${t===6?"wide":""}" style="border-color:${soon?"rgba(255,255,255,.12)":c}">${t===6&&GK.n?`<em class="cnt">x${GK.n}</em>`:""}<i class="inf" data-t="${t}">!</i><div class="cpic">${A.chImg(t)}</div><div class="cbd"><b class="cnm" style="color:${c}">${NM()[t]}</b><small class="cin">${IN()[t]}</small>${bt}</div></div>`;}
- function render(){A.dayFix();adDay();dotS();
-  const body=`<div class="shtop"><span><i class="gm"></i><b>${fmtN(GEM.d)}</b></span><span>${A.KEY_SVG()}<b>${fmtN(KEYS.k)}</b></span><span>${A.KEY_SVG("#ff6a3d")}<b>${fmtN(KEYS.s)}</b></span><span class="lim">${L2("Bugün","Today")} ${A.CH2.n}/${A.DAY_LIM}</span></div>${MSG?`<div class="shmsg">${MSG}</div>`:""}
-   <div class="sec">${L2("Sandıklar","Chests")}</div><div class="chg">${[0,1,2,4,3,5,6].map(card).join("")}</div>
-   <div class="sec">${L2("S Sandığı","S Chest")}</div><div class="sbox"><i class="inf" data-t="7">!</i><div class="shd"><div class="kic">${A.chImg(7)}</div><div class="kin"><b>${L2("S Sandığı","S Chest")}</b><small>${L2("Seçtiğin S silahı","Your chosen S weapon")} + ${TIER_NAMES[A.hiTier()]} ${L2("silahları","weapons")}</small></div></div>
-    <div class="ssel">${SAPI.ST5.map(k=>`<i data-k="${k}" class="${A.SPC.sel===k?"on":""}"><img src="${(window.SIMG||{})[k]||""}" alt=""><small>${WNAME[k]}</small></i>`).join("")}</div>
-    <div class="spit"><span>${L2("S silahı garanti","S weapon guaranteed")}: <b>${A.SPC.s}/${A.S_PITY}</b></span><span>5x: <b>${A.SPC.f}/${A.F_PITY}</b></span></div>
-    <div class="cbt"><u class="sbuy ${GEM.d>=A.S_PRICE?"":"no"}" data-n="1">${L2("Aç","Open")} <i class="gm"></i>${A.S_PRICE}</u><u class="sbuy ${GEM.d>=A.S_PRICE10?"":"no"}" data-n="10">${L2("10 Aç","Open 10")} <i class="gm"></i>${fmtN(A.S_PRICE10)}</u></div>
-    <div class="cbt sm"><u class="skey ${KEYS.s>=1?"":"no"}" data-n="1">${L2("Aç","Open")} ${A.KEY_SVG("#fff")} 1</u><u class="skey ${KEYS.s>=10?"":"no"}" data-n="10">${L2("10 Aç","Open 10")} ${A.KEY_SVG("#fff")} 10</u></div></div>
-   <div class="sec">${L2("Anahtar","Key")}</div><div class="kyr"><div class="kic">${A.KEY_SVG()}</div><div class="kin"><b>${L2("Anahtar","Key")}</b><small>${L2("Bronz sandığı açar. Her görevden 1, her muhafızdan 2 düşer.","Opens the Bronze chest. 1 per quest, 2 per guardian.")}</small></div>
-    <u class="bk ${GEM.d>=A.KEY_GEM?"":"no"}" data-n="1">x1 <i class="gm"></i>${A.KEY_GEM}</u><u class="bk ${GEM.d>=A.KEY_GEM*10?"":"no"}" data-n="10">x10 <i class="gm"></i>${A.KEY_GEM*10}</u></div>
+ function card(t){const c=TIER_COL[t],soon=t===3||t===5,G='<i class="cn"></i>',D='<i class="gm"></i>',K=A.KEY_SVG("#3a1a04"),lim=A.CH2.n,b=(cls,how,m,h,ok)=>`<u class="${cls} ${ok?"":"no"}" data-t="${t}" data-h="${how}" data-n="${m}">${h}</u>`;let bt="";
+  if(t===0){const f=FR!==A.today();bt=f?b("b f","f",1,L2("BEDAVA","FREE"),true):`<u class="b off">${L2("Yarın bedava","Free tomorrow")}</u>`;}
+  else if(t===1)bt=b("b","g",1,G+fmtN(pr(1)),GOLD.g>=pr(1)&&lim<A.DAY_LIM)+`<div class="two">${b("b s","g",10,"x10 "+G+fmtN(pr(1)*10),GOLD.g>=pr(1)*10&&lim+10<=A.DAY_LIM)}</div>`;
+  else if(t===2){const k=KEYS.k>=10?10:1;bt=b("b","g",1,G+fmtN(pr(2)),GOLD.g>=pr(2)&&lim<A.DAY_LIM)+`<div class="two">${b("b s","g",10,"x10",GOLD.g>=pr(2)*10&&lim+10<=A.DAY_LIM)}${b("b s k","k",k,K+k,KEYS.k>=k&&lim+k<=A.DAY_LIM)}</div>`;}
+  else if(t===4)bt=b("b d","d",1,D+ARM,GEM.d>=ARM)+`<div class="two">${b("b d s","d",10,"x10 "+D+ARM10,GEM.d>=ARM10)}</div>`;
+  else if(t===6)bt=GK.n?b("b f","s",1,L2("AÇ","OPEN")+" · x"+GK.n,true):`<u class="b off">x0</u>`;
+  else bt=`<u class="b off">${L2("Yakında","Soon")}</u>`;
+  const l=adsOn()&&!soon?adLeft(t):-1,ad=l<0?"":`<u class="adb ${l>0?"":"no"}" data-t="${t}">${VID}<span>${L2("Aç","Open")}</span><em>${l}/${AD_LIM[t]}</em></u>`;
+  if(t===6)return`<div class="sc wide" style="--c:#efe3b8"><i class="inf" data-t="6">i</i><div class="cpic">${A.chImg(6)}</div><div class="tx"><b>${L2("Göksel Sandık","Celestial Chest")}</b><small>${L2("3 ödül birden · Muhafızlardan düşer","3 rewards at once · Dropped by guardians")}</small><div class="two">${bt}${ad}</div></div></div>`;
+  return`<div class="sc ${soon?"soon":""}" style="--c:${soon?"#6d5577":c}"><i class="inf" data-t="${t}">i</i><div class="cpic">${A.chImg(t)}</div><b>${NM()[t]}</b><small>${IN()[t]}</small>${bt}${ad}</div>`;}
+ function render(){A.dayFix();adDay();dotS();const sp=A.SPC,D='<i class="gm"></i>';
+  const sc0=PAN.mag.querySelector(".bd"),top=sc0?sc0.scrollTop:0;
+  const body=`<div class="shtop"><span>${A.KEY_SVG()}<b>${fmtN(KEYS.k)}</b> ${L2("anahtar","keys")}</span><span>${A.KEY_SVG("#ff6a3d")}<b>${fmtN(KEYS.s)}</b> ${L2("S anahtarı","S keys")}</span><span class="lim">${L2("Bugün","Today")} ${A.CH2.n}/${A.DAY_LIM}</span></div>${MSG?`<div class="shmsg">${MSG}</div>`:""}
+   <div class="ban"><i class="inf" data-t="7">i</i>${A.chImg(7)}<b class="bt">${L2("S Sandığı","S Chest")}</b><small>${L2("S ","S ")}${WNAME[sp.sel]} ${L2(A.S_PITY+" açılışta garanti","guaranteed in "+A.S_PITY+" opens")}</small><div class="pb"><i style="width:${sp.s/A.S_PITY*100}%"></i><span>${sp.s} / ${A.S_PITY}</span></div>
+    <div class="bb"><u class="b sbuy ${GEM.d>=A.S_PRICE?"":"no"}" data-n="1">${D}${A.S_PRICE}</u><u class="b sbuy ${GEM.d>=A.S_PRICE10?"":"no"}" data-n="10">x10 ${D}${fmtN(A.S_PRICE10)}</u>${KEYS.s>=1?`<u class="b r skey" data-n="${KEYS.s>=10?10:1}">${A.KEY_SVG("#fff")}${KEYS.s>=10?10:1}</u>`:""}</div>
+    <div class="ssel">${SAPI.ST5.map(k=>`<i data-k="${k}" class="${sp.sel===k?"on":""}"><img src="${(window.SIMG||{})[k]||""}" alt=""><small>${WNAME[k]}</small></i>`).join("")}</div></div>
+   <div class="sc2">${L2("Sandıklar","Chests")}</div><div class="g3">${[0,1,2,4,3,5,6].map(card).join("")}</div>
+   <div class="sc2">${L2("Anahtar","Keys")}</div><div class="kyr"><div class="kic">${A.KEY_SVG()}</div><div class="kin"><b>${L2("Bronz sandığı açar","Opens the Bronze chest")}</b><small>${L2("Her görevden 1, her muhafızdan 2 düşer.","1 per quest, 2 per guardian.")}</small></div>
+    <u class="b d bk ${GEM.d>=A.KEY_GEM?"":"no"}" data-n="1">x1 ${D}${A.KEY_GEM}</u><u class="b d bk ${GEM.d>=A.KEY_GEM*10?"":"no"}" data-n="10">x10 ${D}${A.KEY_GEM*10}</u></div>
    <p class="note">${L2("Her muhafız 5 elmas düşürür ve 1 saat sonra yeniden doğar.","Each guardian drops 5 gems and respawns after 1 hour.")}</p>`;
-  const sc=PAN.mag.querySelector(".bd"),top=sc?sc.scrollTop:0;shell("mag",__T("Mağaza"),"",body);const p=PAN.mag;MSG="";const nb=p.querySelector(".bd");if(nb)nb.scrollTop=top;
+  shell("mag",__T("Mağaza"),"",body);const p=PAN.mag;MSG="";const nb=p.querySelector(".bd");if(nb)nb.scrollTop=top;
   p.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();A.info(+el.dataset.t===7?A.infoS():info(+el.dataset.t));});
   p.querySelectorAll("u[data-h]").forEach(el=>el.onclick=()=>open(+el.dataset.t,+el.dataset.n,el.dataset.h));
   p.querySelectorAll(".adb").forEach(el=>el.onclick=()=>byAd(+el.dataset.t));
   p.querySelectorAll(".ssel i").forEach(el=>el.onclick=()=>{A.SPC.sel=el.dataset.k;A.saveSpc();render();});
   p.querySelectorAll(".sbuy").forEach(el=>el.onclick=()=>{const m=+el.dataset.n,c=m===10?A.S_PRICE10:A.S_PRICE;if(GEM.d<c)return say(L2("Yeterli elmasın yok","Not enough gems"));GEM.d-=c;saveGem();updGem(true);A.openS(m,"g");});
-  p.querySelectorAll(".skey").forEach(el=>el.onclick=()=>{const m=+el.dataset.n;if(KEYS.s<m)return say(L2("Yeterli S anahtarın yok · geçişlerden kazanılır","Not enough S keys · earned from passes"));KEYS.s-=m;A.saveKeys();A.openS(m,"k");});
+  p.querySelectorAll(".skey").forEach(el=>el.onclick=()=>{const m=+el.dataset.n;if(KEYS.s<m)return render();KEYS.s-=m;A.saveKeys();A.openS(m,"k");});
   p.querySelectorAll(".bk").forEach(el=>el.onclick=()=>{const n=+el.dataset.n,c=n*A.KEY_GEM;if(GEM.d<c)return say(L2("Yeterli elmasın yok","Not enough gems"));GEM.d-=c;saveGem();updGem(true);KEYS.k+=n;A.saveKeys();vib(20);render();});}
  // ---- (!) içindekiler ve oranlar ----
  function info(t){const c=TIER_COL[t],H=hiR(),ln=(a,b)=>`<div class="ir sm"><b>${a}</b><em>${L2(b,b.replace(/%([\d,]+)/,(m,n)=>n.replace(",",".")+"%"))}</em></div>`,hd=`<div class="ih" style="color:${c}">${NM()[t]} ${L2("Sandık","Chest")}</div>`,sec=x=>`<div class="isec">${x}</div>`,no=x=>`<p class="inote">${x}</p>`,O=sec(L2("Çıkma oranları","Drop rates")),m=TP_MUL[H],S=GSET();
@@ -81,10 +81,6 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450;let MSG="";
  // bedava sandık ya da Göksel sandık varken mağaza sekmesinde kırmızı nokta
  function dotS(){const b=bbar.querySelector('b[data-k="mag"]');if(!b)return;let d=b.querySelector(".gdot");if(!d){d=document.createElement("i");d.className="gdot";b.appendChild(d);}d.style.display=FR!==A.today()||GK.n?"block":"none";}
  const css=document.createElement("style");css.textContent=`
- .chc.n12{padding-top:6px}.chc.n12 .cin{font-size:11px;opacity:.85;font-weight:700;margin:-2px 0 2px}.chc.n12 .cbd{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}.chc.n12 .cbt{width:100%}
- #up_mag .chc.n12.wide{grid-column:1/-1;flex-direction:row;align-items:center}#up_mag .chc.n12.wide .cpic{flex:0 0 40%}
- #up_mag .dia{background:linear-gradient(#4aa8e8,#1f5fa8);box-shadow:0 2px 0 #123c6e;color:#fff}#up_mag .opn.free{background:linear-gradient(#5fc24a,#2f8a25);box-shadow:0 2px 0 #1c5a16;color:#fff}
- #up_mag .cbt .adb{flex:1;background:linear-gradient(#b86ae0,#6a2aa0);box-shadow:0 2px 0 #3e1464;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px}#up_mag .adb em{font-style:normal;opacity:.85;font-size:11px}#up_mag .adb .vid{width:17px;height:17px}#up_mag u.no{filter:grayscale(.8) brightness(.75)}
  .rw{display:flex;align-items:center;justify-content:center;width:84px;height:84px}.rw i{width:64px!important;height:64px!important;display:block!important;margin:0!important;background-size:contain!important}.rw.z i{width:92px!important;height:92px!important;background-size:700% 300%!important}.rw svg{width:60px!important;height:60px!important}
  #chop .mc .rw{width:54px;height:54px}#chop .mc .rw i{width:42px!important;height:42px!important}#chop .mc .rw.z i{width:54px!important;height:54px!important}#chop .mc .rw svg{width:38px!important;height:38px!important}#chop .rc .rw{transform:scale(1.25)}`;document.head.appendChild(css);
  setTimeout(dotS,1500);return{render,open,GK,saveGK,info};})();
