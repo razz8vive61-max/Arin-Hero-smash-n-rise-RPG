@@ -110,6 +110,10 @@ rep1('gl.viewport(vx,vy,vw,vh);gl.clearColor(0.075,0.05,0.032,1);gl.clear(gl.COL
 rep1('gl.clearColor(0.06,0.04,0.025,1)', 'gl.clearColor(0.085,0.055,0.12,1)')
 rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?5.5:5.1,tg=[P.x,gy+(zh?0.87:0.8),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.5:1.42),')
 rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
+# envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı
+rep1('const s=cfg.s,sg=cfg.side==="Right"?-1:1,', 'const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,')
+rep1('return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,gc[0]-(Y[0]*cfg.gy+X[0]*gx)*s,gc[1]-(Y[1]*cfg.gy+X[1]*gx)*s,gc[2]-(Y[2]*cfg.gy+X[2]*gx)*s,1];',
+     'return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*cfg.gy*s-X[0]*gx*sw,gc[1]-Y[1]*cfg.gy*s-X[1]*gx*sw,gc[2]-Y[2]*cfg.gy*s-X[2]*gx*sw,1];')
 # haritalar: mor sis, altın çerçeve
 assert out.count('rgba(205,208,214,${0.93*cv})') == 2
 out = out.replace('rgba(205,208,214,${0.93*cv})', 'rgba(52,35,72,${0.95*cv})').replace('rgba(90,92,100,${0.9*cv})', 'rgba(214,194,236,${0.75*cv})')

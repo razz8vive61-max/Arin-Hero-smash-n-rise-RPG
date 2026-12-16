@@ -198,3 +198,10 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  menuDD.innerHTML=`<div data-m="set"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100" stroke-linecap="round"/></svg>${__T("Ayarlar")}</div><div data-m="prof"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/></svg>${__T("Profil")}</div>`;
  const gl0=document.getElementById("gem");if(gl0)gl0.style.pointerEvents="auto",gl0.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();setTab("mag");});
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
+// ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
+// [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
+const WZ={staff:[0.84,0.58,0],hammer:[0.84,0.78,1.57],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.74,0.74,1.57]},WZT=[0.5,0.42,0.56,0.56,0.6,0.62,0.6];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:WZ[k];
+{const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
+ CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
+ CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");}

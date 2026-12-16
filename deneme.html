@@ -3201,8 +3201,8 @@ function m3WeapL(I,cfg,atkW){const m=I.m,G=I.G,pos=n=>{const i=SK.node(m,"mixamo
  const n=nrm([f[1]*a[2]-f[2]*a[1],f[2]*a[0]-f[0]*a[2],f[0]*a[1]-f[1]*a[0]]);
  const k=cfg.k+(cfg.ka-cfg.k)*atkW;if(k>0)a=nrm([a[0]*(1-k)+cfg.D[0]*k,a[1]*(1-k)+cfg.D[1]*k,a[2]*(1-k)+cfg.D[2]*k]);
  const Y=a,dn=n[0]*Y[0]+n[1]*Y[1]+n[2]*Y[2];let Z=nrm([n[0]-Y[0]*dn,n[1]-Y[1]*dn,n[2]-Y[2]*dn]),X=[Y[1]*Z[2]-Y[2]*Z[1],Y[2]*Z[0]-Y[0]*Z[2],Y[0]*Z[1]-Y[1]*Z[0]];if(cfg.flip){X=X.map(v=>-v);Z=Z.map(v=>-v);}
- const s=cfg.s,sg=cfg.side==="Right"?-1:1,po=FIST.palm*sg,al=FIST.along,gc=[h[0]+(m1[0]-h[0])*al+n[0]*po,h[1]+(m1[1]-h[1])*al+n[1]*po,h[2]+(m1[2]-h[2])*al+n[2]*po];
- const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,gc[0]-(Y[0]*cfg.gy+X[0]*gx)*s,gc[1]-(Y[1]*cfg.gy+X[1]*gx)*s,gc[2]-(Y[2]*cfg.gy+X[2]*gx)*s,1];}
+ const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,po=FIST.palm*sg,al=FIST.along,gc=[h[0]+(m1[0]-h[0])*al+n[0]*po,h[1]+(m1[1]-h[1])*al+n[1]*po,h[2]+(m1[2]-h[2])*al+n[2]*po];
+ const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*cfg.gy*s-X[0]*gx*sw,gc[1]-Y[1]*cfg.gy*s-X[1]*gx*sw,gc[2]-Y[2]*cfg.gy*s-X[2]*gx*sw,1];}
 function m3Weapon(Mh){if(!HASW())return;const key=(WEAP&&WEAP.__s?"w/s_"+EQ:"w/"+EQ+WEAP.tier),wm=SK.want(key);if(!wm)return;const cfg=M3.W[EQ];if(!cfg)return;
  M3.wk+=((P.atk>0?1:0)-M3.wk)*Math.min(1,dtLast*14);const L=m3WeapL(M3.hero,cfg,M3.wk);if(!L)return;
  const Mw=M4.mul(Mh,L);SK.submitStatic(wm,Mw,P.flash>0?[2.2,1.3,1.2]:null);vfxSample(Mw,wm,0);
@@ -5762,6 +5762,13 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  menuDD.innerHTML=`<div data-m="set"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100" stroke-linecap="round"/></svg>${__T("Ayarlar")}</div><div data-m="prof"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/></svg>${__T("Profil")}</div>`;
  const gl0=document.getElementById("gem");if(gl0)gl0.style.pointerEvents="auto",gl0.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();setTab("mag");});
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
+// ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
+// [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
+const WZ={staff:[0.84,0.58,0],hammer:[0.84,0.78,1.57],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.74,0.74,1.57]},WZT=[0.5,0.42,0.56,0.56,0.6,0.62,0.6];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:WZ[k];
+{const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
+ CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
+ CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");}
 // ================= v12: mor gece teması — bütün ekranların ortak görünümü =================
 {const css=document.createElement("style");css.textContent=`
 :root{--fT:Cinzel,Georgia,serif;--fN:system-ui,-apple-system,sans-serif;--gd:#e5b843;--n0:#150d1d;--pg:radial-gradient(100% 52% at 50% 18%,#5a3a6e 0,#2c1c40 48%,#150d1d 100%);--ink:rgba(10,4,16,.55)}
@@ -5882,7 +5889,7 @@ body.uopen #top,body.uopen #cur,body.uopen #hband,body.uopen #menubtn,body.uopen
  }).observe(pan,{childList:true});
  try{localStorage.removeItem("arin_ztest");}catch(e){}
  const hpClose=()=>{const q=pan;q.classList.remove("show");};
- window.__v12={get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
+ window.__v12={CARRY,get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
 }
 
 }
