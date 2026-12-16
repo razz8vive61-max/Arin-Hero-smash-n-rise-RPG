@@ -50,7 +50,7 @@ const yCell=(i,x={})=>`<div class="it2 ${i.ty==="w"&&i.w.s?"s":""}" style="--c:$
 const jw2=p=>`<svg class="j" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
 
 // ================= kahraman ekranı =================
-let YF="all",YS=null,YP=0;
+let YI12=false,YF="all",YS=null,YP=0;
 const ySheet=document.createElement("div");ySheet.id="ysh";document.body.appendChild(ySheet);
 ySheet.addEventListener("pointerdown",e=>{e.stopPropagation();if(e.target===ySheet)yClose();});
 function yClose(){ySheet.classList.remove("show");YS=null;}
@@ -68,7 +68,7 @@ renderInv=function(){const old=invUI.querySelector(".bag .gr"),top=old?old.scrol
  invUI.innerHTML=`<div class="stage"><div class="view"></div><div class="htop"><div class="lvh"><small>${L2("SV","LV")}</small>${LV.l}</div><div class="nm2"><b>${PROF.nick}</b><div class="xp"><i style="width:${Math.min(100,LV.xp/n*100)}%"></i></div></div>${yChips()}<i class="x">${YI.bk}</i></div>
   <div class="pow"><small>${L2("GÜÇ","POWER")}</small><b>${yNum(YP||pw)}</b><u></u></div>
   <div class="mid12"><div class="col">${L}</div><div class="col">${R}</div></div>
-  <div class="stats12"><div>${YI.sw}${fmtN(HASW()?weapDamage():0)}</div><div>${YI.hp}${fmtN(PL.hpMax)}</div><div>${YI.cr}${pcT(cr)}</div><div>${YI.sp}${gPct(ms)}</div></div>
+  <i class="inf12">!</i><div class="pop12 ${YI12?"on":""}"><div><span>${YI.sw}${L2("Hasar","Damage")}</span><b>${fmtN(HASW()?weapDamage():0)}</b></div><div><span>${YI.hp}${L2("Can","HP")}</span><b>${fmtN(PL.hpMax)}</b></div><div><span>${YI.cr}${L2("Kritik şansı","Crit chance")}</span><b>${pcT(cr)}</b></div><div><span>${YI.sp}${L2("Hareket hızı","Move speed")}</span><b>${gPct(ms)}</b></div><u>${L2("Tüm özellikler","All stats")} ➜</u></div>
   <div class="acts"><div class="big12 bst">${L2("EN İYİYİ KUŞAN","EQUIP BEST")}</div><div class="setc" style="border-color:${nb?TIER_COL[bt]:"#6d5577"}"><div><b style="color:${nb?YLT[bt]:"#d9c9e6"}">${nb?GSET()[bt]+" Set":L2("Setler","Sets")}</b><span>${gPct(GSETP[bt])} ${L2("hasar","damage")}</span></div><div class="p">${[0,1,2].map(i=>`<i class="${i<nb?"on":""}" style="--c:${TIER_COL[bt]}"></i>`).join("")}</div></div></div></div>
   <div class="bag"><div class="flt">${F.map(([k,h])=>`<b class="${YF===k?"on":""}" data-f="${k}">${h}</b>`).join("")}</div><div class="gr">${bag}</div></div>`;
  const gr=invUI.querySelector(".gr");gr.scrollTop=top;if(GNEW)gNew(false);
@@ -76,9 +76,9 @@ renderInv=function(){const old=invUI.querySelector(".bag .gr"),top=old?old.scrol
  invUI.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{YF=el.dataset.f;const g=invUI.querySelector(".gr");if(g)g.scrollTop=0;renderInv();});
  invUI.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>yItem(IT[+el.dataset.i]));
  invUI.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{YF=el.dataset.e;renderInv();});
- invUI.querySelector(".stats12").onclick=yStats;invUI.querySelector(".setc").onclick=ySets;
+ const pq=invUI.querySelector(".pop12");invUI.querySelector(".inf12").onclick=()=>{YI12=!YI12;pq.classList.toggle("on",YI12);vib(10);};pq.querySelector("u").onclick=()=>{YI12=false;pq.classList.remove("on");yStats();};invUI.querySelector(".setc").onclick=ySets;
  invUI.querySelector(".bst").onclick=()=>{const b=yBest();if(!b)return;yWear(()=>{if(b.w&&!sameW(b.w,onW()))b.w.s?SAPI.equipS(b.w.k):equip(b.w.k);for(const s of GS)if(b.g[s]>=0)GEAR[s].e=b.g[s];});};
- const vw=invUI.querySelector(".view");vw.addEventListener("pointerdown",e=>{HERO.drag={x:e.clientX,id:e.pointerId};vw.setPointerCapture(e.pointerId);});
+ const vw=invUI.querySelector(".view");vw.addEventListener("pointerdown",e=>{if(YI12){YI12=false;pq.classList.remove("on");}HERO.drag={x:e.clientX,id:e.pointerId};vw.setPointerCapture(e.pointerId);});
  vw.addEventListener("pointermove",e=>{if(!HERO.drag||e.pointerId!==HERO.drag.id)return;HERO.a-=(e.clientX-HERO.drag.x)*0.012;HERO.drag.x=e.clientX;});
  const end=()=>{HERO.drag=null;};vw.addEventListener("pointerup",end);vw.addEventListener("pointercancel",end);};
 renderDet=function(){INV_DET=null;};
@@ -110,7 +110,7 @@ function ySets(){const st=gSetT(),top=Math.max(...GS.map(s=>Math.max(-1,...Objec
  yOpen(`<h3>${L2("Zırh setleri","Armor sets")}</h3><p class="nt l">${L2("Aynı setten üç parça giyince ek hasar gücü açılır.","Wear three pieces of the same set to unlock bonus damage.")}</p><div class="scr">${GSET().map((n,t)=>{const own=GS.filter(s=>GEAR[s].o[t]).length,c=TIER_COL[t],hid=t>top+1;
   return`<div class="zr2 ${st===t?"on":""}" style="--c:${own?c:"#6d5577"}"><div class="zn"><b style="color:${own?YLT[t]:"#b9a8c8"}">${hid?"???":n+" Set"}</b><small>${gPct(GSETP[t])} ${L2("hasar","damage")}</small>${st===t?`<em>✓ ${L2("Açık","Active")}</em>`:own===3?`<u data-t="${t}">${L2("Seti kuşan","Equip set")}</u>`:`<small>${own}/3</small>`}</div>${GS.map(s=>{const l=GEAR[s].o[t];return`<div class="it2 ${l?"":"emp"}" style="--c:${c}"><span class="pc">${zIc(s,t,l?"":"gh")}</span>${l?`<em>${lvT(l)}</em>`:""}</div>`;}).join("")}</div>`;}).join("")}</div>`);
  ySheet.querySelectorAll("u[data-t]").forEach(el=>el.onclick=()=>yWear(()=>{for(const s of GS)GEAR[s].e=+el.dataset.t;}));}
-openInv=(o=>function(){YF="all";YP=0;yClose();o();})(openInv);
+openInv=(o=>function(){YI12=false;YF="all";YP=0;yClose();o();})(openInv);
 closeInv=(o=>function(){yClose();clearInterval(yWear.iv);YP=0;o();})(closeInv);
 // kahramanın arkasında oyunun o anki görüntüsü: hafif bulanık ve koyu, üstünde mühür ışığı
 {let seal=null,shot=null,pr=null,buf=null,ok=true,U={};
