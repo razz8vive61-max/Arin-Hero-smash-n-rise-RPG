@@ -111,19 +111,18 @@ function ySets(){const st=gSetT(),top=Math.max(...GS.map(s=>Math.max(-1,...Objec
  ySheet.querySelectorAll("u[data-t]").forEach(el=>el.onclick=()=>yWear(()=>{for(const s of GS)GEAR[s].e=+el.dataset.t;}));}
 openInv=(o=>function(){YF="all";YP=0;yClose();o();})(openInv);
 closeInv=(o=>function(){yClose();clearInterval(yWear.iv);YP=0;o();})(closeInv);
-// kahramanın arkasındaki gece tapınağı (3B sahnenin içine çizilir)
-{const c=document.createElement("canvas");c.width=512;c.height=640;const x=c.getContext("2d");let tex=null,pr=null,buf=null,ok=true;
- const paint=im=>{let g=x.createRadialGradient(256,330,20,256,330,470);g.addColorStop(0,"#7a5296");g.addColorStop(0.4,"#422a5c");g.addColorStop(1,"#160e1f");x.globalCompositeOperation="source-over";x.fillStyle=g;x.fillRect(0,0,512,640);
-  if(im){x.globalCompositeOperation="lighter";x.globalAlpha=0.34;x.drawImage(im,256-215,345-215,430,430);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
-  x.fillStyle="rgba(26,15,38,.82)";x.beginPath();x.rect(0,0,512,640);x.moveTo(438,640);x.lineTo(438,270);x.bezierCurveTo(438,135,360,86,256,86);x.bezierCurveTo(152,86,74,135,74,270);x.lineTo(74,640);x.closePath();x.fill("evenodd");
-  for(const[w,a,l]of[[0,0.5,4],[16,0.22,2.5]]){x.strokeStyle=`rgba(229,184,67,${a})`;x.lineWidth=l;x.beginPath();x.moveTo(74+w,640);x.lineTo(74+w,270);x.bezierCurveTo(74+w,135+w,152+w,86+w,256,86+w);x.bezierCurveTo(360-w,86+w,438-w,135+w,438-w,270);x.lineTo(438-w,640);x.stroke();}
-  g=x.createLinearGradient(0,500,0,640);g.addColorStop(0,"rgba(22,14,31,0)");g.addColorStop(1,"rgba(22,14,31,.9)");x.fillStyle=g;x.fillRect(0,500,512,140);
-  if(!tex)tex=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);};
- const im=new Image();im.onload=()=>{try{paint(im);}catch(e){}};
- const mk=()=>{const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q;};pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,.999,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}"));gl.bindAttribLocation(pr,0,"a");gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))ok=false;
-  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);};
- window.HBG=()=>{if(!ok)return;try{if(!tex){paint(null);im.src="tex/muhur.jpg";}if(!pr)mk();if(!ok)return;gl.useProgram(pr);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(pr,"t"),2);
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let i=1;i<5;i++)gl.disableVertexAttribArray(i);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);for(let i=1;i<3;i++)gl.enableVertexAttribArray(i);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}catch(e){ok=false;console.warn("hbg",e);}};}
+// kahramanın arkasında oyunun o anki görüntüsü: hafif bulanık ve koyu, üstünde mühür ışığı
+{let seal=null,shot=null,pr=null,buf=null,ok=true,U={};
+ const par=()=>{for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);};
+ const mk=()=>{const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q;};pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,.999,1.);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision mediump float;varying vec2 v;uniform sampler2D t,s;uniform vec2 px;uniform vec3 c;uniform float asp;void main(){vec3 g=texture2D(t,v).rgb*.2;g+=(texture2D(t,v+px*vec2(1.,.4)).rgb+texture2D(t,v+px*vec2(-.4,1.)).rgb+texture2D(t,v+px*vec2(-1.,-.4)).rgb+texture2D(t,v+px*vec2(.4,-1.)).rgb)*.12;g+=(texture2D(t,v+px*vec2(2.,-1.)).rgb+texture2D(t,v+px*vec2(1.,2.)).rgb+texture2D(t,v+px*vec2(-2.,1.)).rgb+texture2D(t,v+px*vec2(-1.,-2.)).rgb)*.08;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.8)*vec3(.5,.43,.58);vec2 d=vec2(v.x-.5,(v.y-c.x)*asp);float r=length(d);g=mix(vec3(.28,.17,.4),g,smoothstep(.05,.62,r)*.75+.25);vec2 q=d/c.y*.5+.5;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)g+=texture2D(s,vec2(q.x,1.-q.y)).r*vec3(.5,.36,.62)*c.z;gl_FragColor=vec4(g,1.);}"));
+  gl.bindAttribLocation(pr,0,"a");gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))ok=false;for(const k of["t","s","px","c","asp"])U[k]=gl.getUniformLocation(pr,k);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  seal=gl.createTexture();seal.on=0;const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,seal);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);par();gl.activeTexture(gl.TEXTURE0);seal.on=1;};im.src="tex/muhur.jpg";};
+ window.HCAP=()=>{try{if(needResize||!MAP)return;render(performance.now());if(!shot)shot=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shot);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,glc.width,glc.height,0);par();gl.activeTexture(gl.TEXTURE0);shot.on=1;}catch(e){console.warn("hcap",e);}};
+ window.HBG=()=>{if(!ok||!shot||!shot.on)return;try{if(!pr)mk();if(!ok)return;const el=invUI.querySelector(".view"),r=el?el.getBoundingClientRect():{top:0,height:H*0.6};gl.useProgram(pr);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,seal);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shot);gl.uniform1i(U.t,2);gl.uniform1i(U.s,6);gl.uniform2f(U.px,1.6/glc.width*dpr,1.6/glc.height*dpr);gl.uniform3f(U.c,1-(r.top+r.height*0.55)/H,Math.min(0.46,r.height/W*0.42),seal.on?0.75:0);gl.uniform1f(U.asp,H/W);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let i=1;i<5;i++)gl.disableVertexAttribArray(i);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);for(let i=1;i<3;i++)gl.enableVertexAttribArray(i);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}catch(e){ok=false;console.warn("hbg",e);}};
+ openInv=(o=>function(){if(!invOpen)HCAP();o();})(openInv);}
 
 // ================= yetenek ağacı =================
 let YN="guc";
@@ -201,7 +200,18 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
 // ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
 // [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
 const WZ={staff:[0.84,0.58,0],hammer:[0.84,0.78,1.57],dagger:[0.95,0.85,1.57],bow:[0.9,0.8,1.2],sword:[0.74,0.74,1.57]},WZT=[0.5,0.42,0.56,0.56,0.6,0.62,0.6];
-window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:WZ[k];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[0.84,WZT[w.tier],0]:k==="bow"&&!w.__s?[0.9,0.8,1.2,BGX[w.tier]]:WZ[k];
+// yay kabzasının gerçek yeri (modelden ölçüldü)
+const BGX=[-0.05,-0.049,-0.039,-0.035,-0.043,-0.05,-0.09];
 {const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});
  CARRY.sh.hammer=pz([-0.2,-0.12,0.16],[-0.1,1,0.12],[0.25,0,1]);CARRY.sh.sword=pz([-0.2,-0.15,0.15],[-0.1,1,0.22],[0.3,-0.2,1]);
- CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");}
+ CARRY.sh.dagger=pz([-0.17,-0.15,0.13],[-0.3,1,0.3],[0.3,-0.3,1]);CARRY.sh.dagger2=pz([0.17,-0.15,0.13],[0.3,1,0.3],[-0.3,-0.3,1],"Left");
+ CARRY.sh.bow2=pz([-0.2,-0.16,0.16],[-0.16,1,0.2],[0.3,-0.2,1]);}
+// ok sağ elde durur; yay gerilirken elden kabzaya uzanır, atılınca kaybolur
+{const A={side:"Right",gy:-0.12,s:0.5,D:[0,1,0.1],k:0,ka:0},N=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
+ m3Weapon=(o=>function(Mh){o(Mh);if(EQ!=="bow"||!HASW())return;const m=SK.want("z/ok"+(WEAP.__s?6:WEAP.tier));if(!m)return;
+  if(P.atk>0&&!invOpen){if(P.atkHit)return;const I=M3.hero,i=SK.node(I.m,"mixamorig:RightHandMiddle1"),j=SK.node(I.m,"mixamorig:LeftHandMiddle1");if(i===undefined||j===undefined)return;const a=I.G[i],b=I.G[j],h=[a[12],a[13],a[14]],d=[b[12]-h[0],b[13]-h[1],b[14]-h[2]],Y=N(d),X=N([Y[2],0,-Y[0]]),Z=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]],s=A.s;
+   SK.submitStatic(m,M4.mul(Mh,[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,h[0]+Y[0]*s*0.46,h[1]+Y[1]*s*0.46,h[2]+Y[2]*s*0.46,1]),null);return;}
+  const L=m3WeapL(M3.hero,A,0);if(L)for(const i of[0,1,2,8,9,10])L[i]*=WEAP.__s||WEAP.tier===6?1:0.72;if(L)SK.submitStatic(m,M4.mul(Mh,L),null);})(m3Weapon);}
+// menü açıkken telefon kilitlenip açılırsa arkadaki oyun görüntüsü boş kalmasın
+{const rd=()=>{if(UIP.k&&!document.hidden&&MAP)setTimeout(()=>{if(UIP.k)try{render(performance.now());}catch(e){}},120);};document.addEventListener("visibilitychange",rd);addEventListener("resize",rd);}
