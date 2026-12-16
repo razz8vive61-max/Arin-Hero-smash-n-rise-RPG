@@ -32,7 +32,7 @@ const RG=[null,
   pl:{nest:[49,15],find1:[40.5,31.5],camp:[13.5,39],puz:[8.5,30.5],find2:[7.5,18.5],seal:[26,18.5],trez:[4,3.5],def:[27,33],tg:[31,4]},
   goods:[[50,21.5],[37.5,4],[46,49.5],[50.5,42.5],[39,17]],paths:[[[46,20],[48,17]],[[43,29],[41,30]],[[18,28],[10,29]],[[20,36],[15,37]],[[8,22],[8,20]],[[20,16],[14,19],[10,19]],[[8,17],[5,9],[4,5]],[[24,15],[21,8],[24,4],[30,4]]],
   type:["kurt","totem","kaya_devi"],mix:[["kurt","guard"],["totem","guard","kurt"],["kaya_devi","guard","totem"]],wave:["kurt","guard"],
-  deco:["stones","bone","bush","stones","log","skull","stones","shard"],kill:[65,95,130,105],lv:[51,56,61]}];
+  deco:["stones","bone","bush","stones","log","skull","stones","shard"],kill:[55,80,100,75],lv:[51,56,61]}];
 // bölüm kaçıncı görevden sonra açılır
 const RSTEP=[0,6,11],RLEN=18;
 const SR=[3,1,1,1,1];// her bölgede açık bölüm sayısı
@@ -122,9 +122,10 @@ buildObj=(function(o){return function(mb,ob,i,j){if(ob.t==="x12"&&ob.r)return wi
 for(const k in D12){const f=D12[k];D12[k]=function(mb,d){if(d.r)withPal(d.r,()=>f(mb,d));else f(mb,d);};}
 
 // ---- yaratıklar ----
-const RT12=[{hp:0.7,dm:0.8,sc:0.92},{hp:1,dm:1,sc:1},{hp:1.5,dm:1.25,sc:1.1}];let LOCKR=[];
-function mkR(r,t,s,x,z,camp,el){const T=ETYPE[t],Q=RT12[s],o=Math.floor(Math.random()*4),mul=Math.pow(4,r),k=1+(o-1.5)*0.06,hp=Math.round(T.hp*mul*Q.hp*k*(el?5:1));
- return{t,r,s12:s,lv:RG[r].lv[s]+o+(el?3:0),camp,hx:x,hz:z,x,z,yaw:Math.random()*6.28,tYaw:0,spd:0,phase:Math.random()*6,hpMax:hp,hp,dmg:Math.round(T.dmg*Math.pow(2.2,r)*Q.dm*k*(el?1.8:1)),state:"idle",cd:Math.random(),atk:0,hitDone:false,dead:0,respawn:0,flash:0,wander:Math.random()*3,wx:x,wz:z,seed:Math.random()*10,showHp:0,sc:Q.sc*(el?1.35:1)*(1+(o-1.5)*0.03),elite:!!el};}
+const RT12=[{hp:0.7,dm:0.8,sc:0.92},{hp:1,dm:1,sc:1},{hp:1.5,dm:1.25,sc:1.1}];const RHP=[1,1,0.9,0.75,0.5],RDM=[1,1,0.9,0.7,0.45];// görev başına daha az yaratık kesildiği için ileri haritalar biraz yumuşak
+let LOCKR=[];
+function mkR(r,t,s,x,z,camp,el){const T=ETYPE[t],Q=RT12[s],o=Math.floor(Math.random()*4),mul=Math.pow(4,r),k=1+(o-1.5)*0.06,hp=Math.round(T.hp*mul*RHP[r]*Q.hp*k*(el?5:1));
+ return{t,r,s12:s,lv:RG[r].lv[s]+o+(el?3:0),camp,hx:x,hz:z,x,z,yaw:Math.random()*6.28,tYaw:0,spd:0,phase:Math.random()*6,hpMax:hp,hp,dmg:Math.round(T.dmg*Math.pow(2.2,r)*RDM[r]*Q.dm*k*(el?1.8:1)),state:"idle",cd:Math.random(),atk:0,hitDone:false,dead:0,respawn:0,flash:0,wander:Math.random()*3,wx:x,wz:z,seed:Math.random()*10,showHp:0,sc:Q.sc*(el?1.35:1)*(1+(o-1.5)*0.03),elite:!!el};}
 const wkR=(r,x,z,s)=>{const i=Math.floor(x),j=Math.floor(z),G=RG[r];if(x<G.ox+2.5||z<G.oz+2.5||x>G.ox+N-2.5||z>G.oz+N-2.5||secR(r,x,z)!==s)return false;return walk(i,j)&&walk(i+1,j)&&walk(i-1,j)&&walk(i,j+1)&&walk(i,j-1);};
 function campsR(r){const G=RG[r],R=rng(900+r),out=[],P=k=>ptR(r,k),C=G.mix,S0=MAP.regions[r].S;
  const ent=MAP.passes.filter(p=>p.a===r-1||p.a===r);
@@ -136,8 +137,8 @@ setupSpecials=(function(o){return function(){o();ENEMIES=ENEMIES.filter(e=>!(e.r
  for(let r=1;r<RG.length;r++)for(const c of campsR(r)){const[x,z]=near12(c.x,c.z,(a,b)=>wkR(r,a,b,c.s)),camp={x,z,field:null,s:c.s,id:id++};
   for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,d=(k?1+Math.random()*0.6:0.2)*(ETYPE[c.t].hp>250||c.t==='kum_ruhu'?1.75:1),[ex,ez]=near12(x+Math.cos(a)*d,z+Math.sin(a)*d,(p,q)=>free(p,q)&&secR(r,p,q)===c.s),e=mkR(r,c.t,c.s,ex,ez,camp,c.el&&k===0);(c.s<SR[r]?ENEMIES:LOCKR).push(e);}}};})(setupSpecials);
 // önceki bölgeden daha az yaratık kesildiği için muhafızın canı Uruşa'daki gibi kısaltıldı
-spawnGuardian=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&r<RG.length&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.boss){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.3,0.18,0.14,0.08][r]);e.dmg=Math.round(e.dmg*0.55);e.lv=LVREQ[r]+2;}}};})(spawnGuardian);
-spawnTGuard=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.tg){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.35,0.3,0.25,0.15][r]);e.dmg=Math.round(e.dmg*0.55);e.lv=RG[r].lv[2]+4;}}};})(spawnTGuard);
+spawnGuardian=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&r<RG.length&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.boss){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.3,0.18,0.09,0.05][r]);e.dmg=Math.round(e.dmg*0.55*RDM[r]);e.lv=LVREQ[r]+2;}}};})(spawnGuardian);
+spawnTGuard=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.tg){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.35,0.28,0.16,0.055][r]);e.dmg=Math.round(e.dmg*0.55*RDM[r]);e.lv=RG[r].lv[2]+4;}}};})(spawnTGuard);
 
 // ---- sis ----
 let GDR=[];
