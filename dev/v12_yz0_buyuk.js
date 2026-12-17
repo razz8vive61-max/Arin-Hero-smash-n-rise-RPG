@@ -8,7 +8,7 @@ const mkUp=I=>{const up=c=>{let n=0;for(const i of I)if(i<c)n++;return c+n;},old
 const UX=mkUp(XIN),UZ=mkUp(ZIN);
 const ISLR={nest:4.2,cart:4,camp:6.6,well:4.2,grave:5,seal:4.2,trez:2.4,find1:4.4,puz:4.4,find2:5.2,def:3,tg:3.4};
 // ---- yeni yerler (bölge içi yeni koordinat): yan yollar, kamplar, saklı sandıklar, özel yer ----
-const EXT=[{path:[[[21.5,56],[21,59.5],[18.5,61.3],[14.5,61.3]],[[57,56],[59.5,59.5],[62.2,60],[62.4,54.8]],[[28.5,55],[28.5,59]],[[34,8],[35.5,4.5]]],camp:[[28.5,59.8,3.7],[60.2,21.5,3.6]],chest:[{id:"u1",s:0,x:14.2,z:61.3,w:{g:800,k:3}},{id:"u2",s:1,x:62.4,z:54.2,w:{k:4,t:8}},{id:"u3",s:2,x:35.5,z:3.8,w:{g:1500,k:5}}],big:{x:54.5,z:14.5,r:3.8,s:1}}];
+const EXT=[{path:[[[21.5,56],[21,59.5],[18.5,61.3],[14.5,61.3]],[[57,56],[59.5,59.5],[62.2,60],[62.4,54.8]],[[28.5,55],[28.5,59]],[[34,8],[35.5,4.5]]],camp:[[28.5,59.8,3.7],[60.2,21.5,3.6]],chest:[{id:"u1",s:0,x:14.2,z:61.3,w:{g:800,k:3}},{id:"u2",s:1,x:62.4,z:54.2,w:{k:4,t:8}},{id:"u3",s:2,x:35.5,z:3.8,w:{g:1500,k:5}}],big:{x:52.5,z:30.5,r:3.8,s:1}}];
 const extPts=r=>{const E=EXT[r],o=[];if(!E||!BIGM)return o;for(const p of E.path)for(let k=0;k+1<p.length;k++){const[a,b]=p[k],[c,d]=p[k+1],n=Math.ceil(Math.hypot(c-a,d-b));for(let i=0;i<=n;i++)o.push([a+(c-a)*i/n,b+(d-b)*i/n,1.45]);}for(const c of E.camp)o.push(c);for(const c of E.chest)o.push([c.x,c.z,1.7]);if(E.big)o.push([E.big.x,E.big.z,E.big.r]);return o;};
 function growWorld(m){const O=m.obj,G0_=m.g,W0=m.W,L0=m.regions.map(r=>({ox:r.ox,oz:r.oz,L:Object.assign({},r.L),S:Object.assign({},r.S)})),DO=DECO.slice();DECO.length=0;
  N=CELLN;WS=N*GRID;const W=WS,g=new Uint8Array(W*W),obj=new Array(W*W).fill(null),lm=new Uint8Array(W*W),reg=new Uint8Array(W*W);
@@ -20,6 +20,13 @@ function growWorld(m){const O=m.obj,G0_=m.g,W0=m.W,L0=m.regions.map(r=>({ox:r.ox
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const q=(R.oz+z)*W+R.ox+x;g[q]=G0_[(a0.oz+UZ.old(z))*W0+a0.ox+UX.old(x)];reg[q]=r;}
   if(r)for(const i of A)for(let b=-Math.ceil(i.r);b<=i.r;b++)for(let a=-Math.ceil(i.r);a<=i.r;a++){if(Math.hypot(a,b)>i.r)continue;const x=Math.floor(i.x)+a,z=Math.floor(i.z)+b,X=x+i.dx,Z=z+i.dz;if(x<2||z<2||x>=N0-2||z>=N0-2||X<2||Z<2||X>=N-2||Z>=N-2)continue;const s=G0_[(a0.oz+z)*W0+a0.ox+x],q=(R.oz+Z)*W+R.ox+X;if(s!==GW&&g[q]===GW)g[q]=s;}
   for(let z=0;z<F;z++)for(let x=0;x<F;x++){const q=(R.L.y+z)*W+R.L.x+x;lm[q]=1;g[q]=G0;}});
+ // Sessiz Sazlık: yolları kesen göller kurur, yerlerine yoldan uzak birkaç küçük gölet kalır
+ {const r=3,R=m.regions[r],Gq=RG[r],wx=UX.up(Gq.vx),wz=UZ.up(Gq.hz),at=(x,z)=>(R.oz+z)*W+R.ox+x,wt=[];for(let z=2;z<N-2;z++)for(let x=2;x<N-2;x++)if(g[at(x,z)]===GW)wt.push([x,z]);
+  const Rw=rng(3131),pd=[],ps=m.passes.filter(p=>p.a===r||p.b===r).map(p=>{const a=L0[p.a],A=m.regions[p.a],x=p.x-a.ox,z=p.z-a.oz;return[A.ox+(x===0?0:x===N0?N:UX.up(x))-R.ox,A.oz+(z===0?0:z===N0?N:UZ.up(z))-R.oz];});
+  for(let t=0;t<6000&&pd.length<7&&wt.length;t++){const[x,z]=wt[Math.floor(Rw()*wt.length)],d=(t<3000?2.6:1.9)+Rw()*0.7;if(Math.abs(x-wx)<d+3||Math.abs(z-wz)<d+3||pd.some(q=>Math.hypot(q[0]-x,q[1]-z)<12)||ps.some(q=>Math.hypot(q[0]-x,q[1]-z)<11))continue;
+   if(isl[r].some(i=>Math.hypot(i.x+i.dx-x,i.z+i.dz-z)<(i.box?i.box+1:i.r)+d+1.5))continue;let ok=true;for(let b=-5;b<=5&&ok;b++)for(let a=-5;a<=5;a++){const X=x+a,Z=z+b;if(X<2||Z<2||X>=N-2||Z>=N-2)continue;if(Math.hypot(a,b)<d+1&&g[at(X,Z)]===GP){ok=false;break;}}if(ok)pd.push([x,z,d]);}
+  for(const[x,z]of wt){const q=at(x,z);if(!pd.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+Math.sin(x*1.7+z*2.3)*0.35))g[q]=G0;}
+  for(let z=2;z<N-2;z++)for(let x=2;x<N-2;x++)if(g[at(x,z)]===GB)g[at(x,z)]=GP;window.__pond=pd;}
  const inI=(i,x,z)=>i.box?Math.abs(x-i.x)<=i.box&&Math.abs(z-i.z)<=i.box:Math.hypot(x-i.x,z-i.z)<=i.r,find=(r,x,z)=>{let b=null,d=1e9;for(const i of isl[r])if(inI(i,x,z)){const q=Math.hypot(x-i.x,z-i.z)/i.r;if(q<d){d=q;b=i;}}return b;};
  const nearI=(r,x,z)=>{for(const i of isl[r]){const a=x-i.dx,b=z-i.dz;if(i.box?Math.abs(a-i.x)<=i.box&&Math.abs(b-i.z)<=i.box:Math.hypot(a-i.x,b-i.z)<=i.r-0.4)return true;}return false;};
  const late=[];
@@ -56,7 +63,7 @@ function growWorld(m){const O=m.obj,G0_=m.g,W0=m.W,L0=m.regions.map(r=>({ox:r.ox
  // açılan boşluklar: birbirine yakın öbekler hâlinde ağaç, kaya, süs
  for(let r=0;r<RG.length;r++){const R=m.regions[r],C=CLUSTER[r],X0=extPts(r),GS=r?RG[r].G:SGATE,D0=DECO.filter(d=>(d.r||0)===r);
   const free=(x,z)=>x>=4&&z>=4&&x<N-4&&z<N-4&&!obj[I(R.ox+x,R.oz+z)]&&!lm[I(R.ox+x,R.oz+z)]&&g[I(R.ox+x,R.oz+z)]===G0,far=(x,z,d)=>!nearI(r,x+0.5,z+0.5)&&!X0.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)&&!GS.some(q=>Math.hypot(q.x-R.ox-x,q.z-R.oz-z)<4.5)&&!m.passes.some(p=>Math.hypot(p.x-R.ox-x,p.z-R.oz-z)<8);
-  const gr=C.g.length?C.g:[["kaya",4,[2,3]]];let n=0;for(let t=0;t<4000&&n<12;t++){const x=5+Math.floor(Rf()*(N-10)),z=5+Math.floor(Rf()*(N-10));if(!free(x,z)||!far(x,z))continue;let cl=false;for(let b=-4;b<=4&&!cl;b++)for(let a=-4;a<=4;a++)if(x+a>=0&&z+b>=0&&x+a<N&&z+b<N&&obj[I(R.ox+x+a,R.oz+z+b)]){cl=true;break;}if(cl)continue;n++;
+  const gr=C.g.length?C.g:[["kaya",4,[2,3]]];let n=0;for(let t=0;t<(r===3?9000:4000)&&n<(r===3?24:12);t++){const x=5+Math.floor(Rf()*(N-10)),z=5+Math.floor(Rf()*(N-10));if(!free(x,z)||!far(x,z))continue;let cl=false;for(let b=-4;b<=4&&!cl;b++)for(let a=-4;a<=4;a++)if(x+a>=0&&z+b>=0&&x+a<N&&z+b<N&&obj[I(R.ox+x+a,R.oz+z+b)]){cl=true;break;}if(cl)continue;n++;
    const e=r!==1&&n%3===0&&C.r?[C.r,0,[3,4]]:gr[n%gr.length],k=e[0],f=PROPM[k].f,c=f>1?1:2+Math.floor(Rf()*3);for(let i=0,d=0;i<14&&d<c;i++){const X=x+Math.round((Rf()-0.5)*3.4),Z=z+Math.round((Rf()-0.5)*3);let ok=true;for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(!free(X+a,Z+b)||!far(X+a,Z+b))ok=false;if(!ok)continue;d++;for(let b=0;b<f;b++)for(let a=0;a<f;a++)obj[I(R.ox+X+a,R.oz+Z+b)]=a||b?{t:"occ"}:{t:"m",k,sc:0.85+Rf()*0.35,rot:f>1?0:Rf()*6.28,f};}}
   const ks=r?RG[r].deco:["pots","bone","bush","stones","bush","pots","skull","column","stones"];for(let t=0,c=0;t<3000&&c<70;t++){const x=3+Rf()*(N-6),z=3+Rf()*(N-6);if(!free(Math.floor(x),Math.floor(z)))continue;const wx=R.ox+x,wz=R.oz+z;if(D0.some(d=>Math.hypot(d.x-wx,d.z-wz)<2.1))continue;c++;deco(r,wx,wz,ks[Math.floor(Rf()*ks.length)]);D0.push(DECO[DECO.length-1]);}}
  MAP=old;return m;}
