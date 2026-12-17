@@ -3084,7 +3084,7 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
  const BASE="models/",LITE=new Set(["clay","salt","guard","urusa","karakum","tuz","sazlik","hayasa"]);
  function want(name,small){let r=MODELS[name];if(r)return r.state==="ready"?r.m:null;r=MODELS[name]={state:"loading",m:null};
   if(!ok){r.state="fail";return null;}
-  fetch(BASE+(LITE.has(name)||name.indexOf("n/")===0?"m/"+name.split("/").pop():name==="arin"?"z/arin":name.indexOf("w/bow")===0||name==="w/s_bow"?"z/"+name.slice(2):name)+".glb"+({arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]?"?v="+{arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]:"")).then(x=>{if(!x.ok)throw new Error(x.status);return x.arrayBuffer();}).then(b=>build(b,{small:small||SETS.q===0})).then(m=>{r.m=m;r.state="ready";}).catch(e=>{console.warn("model",name,e);r.state="fail";});
+  fetch(BASE+(LITE.has(name)||name.indexOf("n/")===0||name.indexOf("p/")===0?"m/"+name.split("/").pop():name==="arin"?"z/arin":name.indexOf("w/bow")===0||name==="w/s_bow"?"z/"+name.slice(2):name)+".glb"+({arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]?"?v="+{arin:2,"b/hayasa_tapinak":2,"b/karakum_tapinak":2,"b/sunak":2,"b/tuz_ev1":2,"b/urusa_ev2":2,"b/urusa_tapinak":2}[name]:"")).then(x=>{if(!x.ok)throw new Error(x.status);return x.arrayBuffer();}).then(b=>build(b,{small:small||SETS.q===0})).then(m=>{r.m=m;r.state="ready";}).catch(e=>{console.warn("model",name,e);r.state="fail";});
   return null;}
  const failed=name=>MODELS[name]&&MODELS[name].state==="fail";
 
