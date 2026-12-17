@@ -12,6 +12,8 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.smashnrise.arinhero.test"
+        // Google's test app id unless this is the real-ads (Play Store) build
+        manifestPlaceholders = [admobAppId: System.getenv("ARIN_ADS") == "live" ? "ca-app-pub-2629776957230544~4514510675" : "ca-app-pub-3940256099942544~3347511713"]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
         versionName "1.0"

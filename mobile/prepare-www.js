@@ -1,5 +1,5 @@
 // Copies the web game from the repo root into www/ for Capacitor,
-// and injects the native ads bridge (test mode for now).
+// and injects the native ads bridge.
 const fs = require('fs');
 const path = require('path');
 
@@ -7,6 +7,13 @@ const ROOT = path.resolve(__dirname, '..');
 const WWW = path.join(__dirname, 'www');
 // The TEST app ships the test build (deneme.html); the Play Store app will ship index.html.
 const GAME = process.env.ARIN_GAME || 'deneme.html';
+// Real ads only when ARIN_ADS=live, and never in the test game.
+const LIVE = process.env.ARIN_ADS === 'live';
+if (LIVE && GAME !== 'index.html') throw new Error('real ads are only allowed in the Play Store build (index.html)');
+const ADS = LIVE ? { live: true, units: {
+  sandik: 'ca-app-pub-2629776957230544/5252877271',
+  kenar: 'ca-app-pub-2629776957230544/5061305581'
+} } : { live: false };
 const FILES = ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'privacy.html'];
 const DIRS = ['models', 'tex'];
 
@@ -25,6 +32,6 @@ html = html.replace(swRe, 'Promise.resolve()');
 const bridge = fs.readFileSync(path.join(__dirname, 'ads-bridge.js'), 'utf8');
 if (!html.includes('</body>')) throw new Error('index.html has no </body>');
 const at = html.lastIndexOf('</body>');
-html = html.slice(0, at) + '<script>\n' + bridge + '\n</script>\n' + html.slice(at);
+html = html.slice(0, at) + '<script>\nwindow.__ARIN_ADS=' + JSON.stringify(ADS) + ';\n' + bridge + '\n</script>\n' + html.slice(at);
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
-console.log('www ready');
+console.log('www ready:', GAME, LIVE ? 'REAL ADS' : 'test ads');
