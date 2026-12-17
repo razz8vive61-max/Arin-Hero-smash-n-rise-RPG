@@ -52,7 +52,7 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
   const l=adsOn()&&!soon?adLeft(t):-1,ad=l<0?"":`<u class="adb ${l>0?"":"no"}" data-t="${t}">${VID}<span>${L2("Aç","Open")}</span><em>${l}/${AD_LIM[t]}</em></u>`;
   if(t===6)return`<div class="sc wide" style="--c:#efe3b8"><i class="inf" data-t="6">i</i><div class="cpic">${A.chImg(6)}</div><div class="tx"><b>${L2("Göksel Sandık","Celestial Chest")}</b><small>${L2("3 ödül birden · Muhafızlardan düşer","3 rewards at once · Dropped by guardians")}</small><div class="two">${bt}${ad}</div></div></div>`;
   return`<div class="sc ${soon?"soon":""}" style="--c:${soon?"#6d5577":c}"><i class="inf" data-t="${t}">i</i><div class="cpic">${A.chImg(t)}</div><b>${NM()[t]}</b><small>${soon?"???":IN()[t]}</small>${bt}${ad}</div>`;}
- function render(){A.dayFix();adDay();dotS();const sp=A.SPC,D='<i class="gm"></i>';
+ function render(){A.dayFix();adDay();dotS();if(window.PKT&&PKT.shop())return;const sp=A.SPC,D='<i class="gm"></i>';
   const sc0=PAN.mag.querySelector(".bd"),top=sc0?sc0.scrollTop:0;
   const body=`<div class="shtop"><span>${A.KEY_SVG()}<b>${fmtN(KEYS.k)}</b> ${L2("anahtar","keys")}</span><span>${A.KEY_SVG("#ff6a3d")}<b>${fmtN(KEYS.s)}</b> ${L2("S anahtarı","S keys")}</span><span class="lim">${L2("Bugün","Today")} ${A.CH2.n}/${A.DAY_LIM}</span></div>${MSG?`<div class="shmsg">${MSG}</div>`:""}
    <div class="ban"><i class="inf" data-t="7">i</i>${A.chImg(7)}<b class="bt">${L2("S Sandığı","S Chest")}</b><small>${L2("S ","S ")}${WNAME[sp.sel]} ${L2(A.S_PITY+" açılışta garanti","guaranteed in "+A.S_PITY+" opens")}</small><div class="pb"><i style="width:${sp.s/A.S_PITY*100}%"></i><span>${sp.s} / ${A.S_PITY}</span></div>
@@ -62,7 +62,7 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
    <div class="sc2">${L2("Anahtar","Keys")}</div><div class="kyr"><div class="kic">${A.KEY_SVG()}</div><div class="kin"><b>${L2("Bronz sandığı açar","Opens the Bronze chest")}</b><small>${L2("Her görevden 1, her muhafızdan 2 düşer.","1 per quest, 2 per guardian.")}</small></div>
     <u class="b d bk ${GEM.d>=A.KEY_GEM?"":"no"}" data-n="1">x1 ${D}${A.KEY_GEM}</u><u class="b d bk ${GEM.d>=A.KEY_GEM*10?"":"no"}" data-n="10">x10 ${D}${A.KEY_GEM*10}</u></div>
    <p class="note">${L2("Her muhafız 5 elmas düşürür ve 1 saat sonra yeniden doğar.","Each guardian drops 5 gems and respawns after 1 hour.")}</p>`;
-  shell("mag",__T("Mağaza"),"",body);const p=PAN.mag;MSG="";const nb=p.querySelector(".bd");if(nb)nb.scrollTop=top;
+  shell("mag",__T("Mağaza"),window.PKT?PKT.tabs():"",body);const p=PAN.mag;if(window.PKT)PKT.wire(p);MSG="";const nb=p.querySelector(".bd");if(nb)nb.scrollTop=top;
   p.querySelectorAll(".inf").forEach(el=>el.onclick=e=>{e.stopPropagation();A.info(+el.dataset.t===7?A.infoS():info(+el.dataset.t));});
   p.querySelectorAll("u[data-h]").forEach(el=>el.onclick=()=>open(+el.dataset.t,+el.dataset.n,el.dataset.h));
   p.querySelectorAll(".adb").forEach(el=>el.onclick=()=>byAd(+el.dataset.t));
@@ -89,4 +89,4 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  const css=document.createElement("style");css.textContent=`
  .rw{display:flex;align-items:center;justify-content:center;width:84px;height:84px}.rw i{width:64px!important;height:64px!important;display:block!important;margin:0!important;background-size:contain!important}.rw.z i{width:92px!important;height:92px!important;background-size:700% 300%!important}.rw.z i.ric{background-size:800% 700%!important}.rw.z i.jic{background-size:700% 400%!important}.rw svg{width:60px!important;height:60px!important}
  #chop .mg{width:min(430px,96vw);gap:8px 6px}#chop .mc{position:relative;min-width:0;padding:7px 3px 8px;gap:3px;border-radius:14px}#chop .mc .mp{height:66px}#chop .mc b{font:800 11px/1.15 var(--fN);min-height:2.3em;display:flex;align-items:center;justify-content:center}#chop .mc small{font:700 9.5px/1.15 var(--fN);opacity:.85}#chop .op{gap:20px}#chop .mc .rw{width:54px;height:54px}#chop .mc .rw i{width:42px!important;height:42px!important}#chop .mc .rw.z i{width:54px!important;height:54px!important}#chop .mc .rw svg{width:38px!important;height:38px!important}#chop .rc .rw{transform:scale(1.25)}`;document.head.appendChild(css);
- setTimeout(dotS,1500);return{render,open,GK,saveGK,info};})();
+ setTimeout(dotS,1500);return{render,open,many,GK,saveGK,info};})();
