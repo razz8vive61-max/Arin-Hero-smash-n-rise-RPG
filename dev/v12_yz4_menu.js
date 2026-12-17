@@ -204,8 +204,8 @@ autoSteer=(o=>function(dt,lock){if(!NAV.on)return o(dt,lock);if(PL.dead>0||joy.o
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a3c";}
 // ================= vitrin: envanterde silahın ölçüsü ve duruşu (oyun içi aynı kalır) =================
 // [boy, kalınlık, kendi ekseninde dönüş] — yüzü oyuncuya bakar; asa kademelerinin kalınlığı modele göre ayrı
-const WZ={staff:[1.1,0.58,0,0,0.03],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.92,0.85,1.2,-0.014,0.26],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
-window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.03]:k==="bow"&&!w.__s?[0.92,0.85,1.2,BGX[w.tier],0.26]:WZ[k];
+const WZ={staff:[1.1,0.58,0,0,0.085],hammer:[0.9,0.7,1.57,0,-0.26],dagger:[0.95,0.85,1.57],bow:[0.92,0.85,1.2,-0.014,0.26],sword:[0.76,0.66,1.57,0,-0.355]},WZT=[0.5,0.4,0.52,0.5,0.54,0.52,0.56];
+window.WINV=(k,w)=>window.__WZ?window.__WZ[k]:k==="staff"&&!w.__s?[1.1,WZT[w.tier],0,0,0.085]:k==="bow"&&!w.__s?[0.92,0.85,1.2,BGX[w.tier],0.26]:WZ[k];
 // yay üst kolundan tutulur, alt ucu yere değer: tutulan yerin eksenden uzaklığı (modelden ölçüldü)
 const BGX=[-0.07,-0.074,-0.066,-0.033,-0.055,-0.041,-0.083];
 {const P0=[-0.8,-0.3,-0.6],pz=(w,a,f,s)=>({side:s||"Right",w,a,f,pole:s?[0.8,-0.3,-0.6]:P0,atkRot:0});

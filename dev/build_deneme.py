@@ -113,7 +113,7 @@ rep1('name==="arin"?"z/arin":name)', 'name==="arin"?"z/arin":name.indexOf("w/bow
 rep1('m3FistSetup(I,EQ==="dagger"?', 'm3FistSetup(I,EQ==="dagger"||EQ==="bow"||(invOpen&&CARRY.sh[EQ+"2"])?')
 rep1('const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;', 'const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):sh?CARRY.sh[EQ+"2"]||null:null;')
 rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(wv&&wv[3]!==undefined?wv[3]:WEAP.__s?-0.04:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;')
-rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?6.1:5.3,tg=[P.x,gy+(zh?1.0:0.84),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.63:1.46),')
+rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?6.4:6,tg=[P.x,gy+(zh?0.95:0.86),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.6:1.5),')
 rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
 # envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı
 rep1('const s=cfg.s,sg=cfg.side==="Right"?-1:1,', 'const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,')
