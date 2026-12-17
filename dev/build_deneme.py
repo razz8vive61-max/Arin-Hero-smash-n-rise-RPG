@@ -2,7 +2,7 @@
 """index.html'den deneme.html üretir: ayrı kayıt alanı (canlı oyunu etkilemez) + dev/v11_*.js yamaları."""
 import json, os, re, glob, sys
 LIVE = len(sys.argv) > 1 and sys.argv[1] == 'live'
-TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js'}
+TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js'}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dev', 'base.html'), encoding='utf-8').read()
@@ -23,6 +23,9 @@ def rep1(a, b):
     global out
     assert out.count(a) == 1, a
     out = out.replace(a, b)
+# harita ölçüsü: yeni 66, eski 54 (arin_oldmap=1)
+rep1('const N=54,GRID=3,WS=N*GRID,PASSW=3;', 'let N=54;const GRID=3,PASSW=3;let WS=N*GRID;')
+rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const CELLN=(()=>{try{return __LS.getItem("arin_oldmap")==="1"?54:66;}catch(e){return 66;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
 rep1('uniform sampler2D uCov;', 'uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;uniform sampler2D uBG;uniform float uBGon;')
 rep1(' float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);',
      ' if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);}'
@@ -36,13 +39,120 @@ rep1('gl.uniform1i(u.uCov,3);gl.activeTexture(gl.TEXTURE0);',
 # Seçkin/muhafız halkası: kameraya çok yakın ya da ekran dışındayken dev çizilip ekranı krem sise boğuyordu
 rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0)continue;',
      'const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);if(!Number.isFinite(R)||R<=0||R>Math.min(W,H)*0.35||s[0]<-R||s[0]>W+R||s[1]<-R||s[1]>H+R)continue;')
+# ===== v12: Uruşa bölümleri, yeni görevler =====
+# kamptaki son yaratık ölmeden de herkes kendi 10 sn'siyle doğar; "yuva dağıt" görevi kamptan 5 yaratık sayar
+rep1('&&e.camp&&e.camp.id>=0&&!e.boss&&!e.tg&&!campGo(e)){e.respawn=0.3;continue;}', '&&false){continue;}')
+rep1('ENEMIES.every(q=>q.camp!==e.camp||q===e||q.state==="dead"))CHN.p[r]++;}', 'campHit(e))CHN.p[r]++;}')
+rep1('function campGo(e){', 'function campHit(e){const c=e.camp;c.kc=(c.kc||0)+1;if(c.kc>=5){c.kc=0;return true;}return false;}\nfunction campGo(e){')
+# sayfa açılırken eski zincire göre görev tabanını sıfırlayan satır: yeni zincirlerde ilerlemeyi siliyordu
+rep1('for(let r=0;r<ACTIVE_REGIONS;r++)if(CHN.b[r]===0&&chCur(r)&&(chCur(r).k==="wup"||chCur(r).k==="stat"))chBase(r);', '')
+# yaratık üstü: "Sv 12 · altın" tek satırda; "Seçkin" yazısı yok
+rep1('if(near)drawGoldTag(s[0],s[1]-10,goldEst(e));', 'if(near)drawMobTag(s[0],s[1]-10,e);')
+i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z]);'); i1 = out.index('}}}', i0)
+out = out[:i0] + '}}' + out[i1+3:]
+# silah yükseltme görevleri yerine yetenek görevleri
+rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
+# kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
+rep1(',smoothstep(0.32,0.5,bw)*0.5);a=cov*', ',smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*')
+rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));')
+rep1(' // clouds over undiscovered regions', ' if(window.V12DECO)V12DECO(mb,x0c,z0c);\n  // clouds over undiscovered regions')
+# yaratık ölümü: gövde gürültü desenine göre eriyip dağılır (yalnız ölen yaratık için ayrı gölgelendirici)
+rep1('PWD=prog(WDVS,DFS,["aP"],["uLVP","uM"]);}catch(e){ok=false;console.warn("skin shaders",e);}',
+     'PWD=prog(WDVS,DFS,["aP"],["uLVP","uM"]);}catch(e){ok=false;console.warn("skin shaders",e);}\n let PX=null;if(ok)try{PX=prog(SVS,SFS.replace("void main(){","uniform vec4 uDis;uniform vec3 uDc;void main(){vec3 q=vW*uDis.z;float dn=0.5+0.5*sin(q.x*7.0+sin(q.y*9.0))*sin(q.y*8.0+sin(q.z*7.0))*sin(q.z*8.0+sin(q.x*9.0));float dd=dn*0.75+clamp((vW.y-uDis.y)*0.5*uDis.z,0.0,1.0)*0.25-uDis.x*1.05;if(dd<0.0)discard;").replace("gl_FragColor=vec4(c,uA);","c=mix(c,c*vec3(0.22,0.18,0.3),uDis.w);c+=uDc*smoothstep(0.16,0.0,dd)*1.7*min(1.0,uDis.x*6.0);gl_FragColor=vec4(c,uA);"),["aP","aN","aU","aJ","aW"],LIT.concat(["uB","uDis","uDc"]));}catch(e){PX=null;console.warn("dissolve",e);}')
+rep1('gl.useProgram(PS.p);setLit(PS,shOn);enable(5);\n  for(const q of QUEUE){', 'gl.useProgram(PS.p);setLit(PS,shOn);enable(5);let dq=null;\n  for(const q of QUEUE){if(PX&&q.I.dis>0){(dq=dq||[]).push(q);continue;}')
+rep1('bindAttrs(pr,true,false);drawPrim(pr);}}\n  if(WQ.length){gl.useProgram(PW.p);', 'bindAttrs(pr,true,false);drawPrim(pr);}}\n  if(dq){gl.useProgram(PX.p);setLit(PX,shOn);for(const q of dq){if(q.I.dis>=1)continue;gl.uniform4fv(PX.u.uB,q.I.B);gl.uniformMatrix4fv(PX.u.uM,false,q.M);gl.uniform3fv(PX.u.uTint,q.tint||[1,1,1]);gl.uniform1f(PX.u.uA,1);gl.uniform4f(PX.u.uDis,q.I.dis,q.I.dy||0,q.I.ds||1,q.I.dk||0);gl.uniform3fv(PX.u.uDc,q.I.dc||[0.6,0.4,1]);for(const pr of q.I.m.prims){if(!pr.skinned)continue;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pr.tex||white());bindAttrs(pr,true,false);drawPrim(pr);}}}\n  if(WQ.length){gl.useProgram(PW.p);')
+rep1('enable(3);\n  for(const q of QUEUE){gl.uniform4fv(PD.u.uB', 'enable(3);\n  for(const q of QUEUE){if(q.I.dis>0.55)continue;gl.uniform4fv(PD.u.uB')
+# koruyucu ve tablet bekçisi: vuracağı yer önceden işaretlenir, oyuncu kaçabilir (BOSSA: v12_x_zolum.js)
+rep1('else if(e.state==="attack"){e.tYaw=Math.atan2(P.x-e.x,P.z-e.z);', 'else if(e.state==="attack"){e.tYaw=e.atk>0&&e.aim?Math.atan2(e.aim.x-e.x,e.aim.z-e.z):Math.atan2(P.x-e.x,P.z-e.z);')
+rep1('else if(e.cd<=0){e.atk=0.0001;e.hitDone=false;}', 'else if(e.cd<=0){e.atk=0.0001;e.hitDone=false;if((e.boss||e.tg)&&window.BOSSA)BOSSA(e);}')
+rep1('if(e.atk>0){e.atk+=dt/0.85;', 'if(e.atk>0){e.atk+=dt/(e.aw||0.85);')
+rep1('if(Math.hypot(P.x-e.x,P.z-e.z)<T.range+0.55)damagePlayer(Math.round(e.dmg*(0.85', 'if(e.aim?Math.hypot(P.x-e.aim.x,P.z-e.aim.z)<e.aim.r:Math.hypot(P.x-e.x,P.z-e.z)<T.range+0.55)damagePlayer(Math.round(e.dmg*(e.aim?e.aim.k:1)*(0.85')
+# ===== hareketler (dev/v12_x_hareket.js) =====
+# model hazırsa eski kutu karakter hesaplanmaz (kılıçta hata veriyor, boşuna işlemci yiyordu)
+assert out.count('let chars=characterParts();') == 2
+out = out.replace('let chars=characterParts();', 'let chars=SK.want("arin")?[]:characterParts();')
+# koşarken vuruş: bacaklar koşu klibinden, gövde vuruş klibinden; gövde hedefe döner
+rep1('  if(inst.rest)for(const i of inst.rest){const n=m.nodes[i];T[i]=n.t.slice();', '  if(inst.layer)inst.layer(m,T,R,S,sampleInto,qn);\n  if(inst.rest)for(const i of inst.rest){const n=m.nodes[i];T[i]=n.t.slice();')
+rep1('  if(inst.post)inst.post(G,m);', '  if(inst.pre)inst.pre(G,m);if(inst.post)inst.post(G,m);')
+# iki vuruş arasında kısa bekleme: kol bir an taşıma duruşuna dönüp titremesin; geçişler yumuşasın
+rep1('SK.play(I,an,{loop:false,restart:true,fade:0.07});', 'SK.play(I,an,{loop:false,restart:true,fade:0.13});')
+rep1(' else{I.la=0;const inHit=I.cur&&I.cur.name==="hit"&&I.cur.t<I.cur.dur*0.8;', ' else if(P.hold>0&&!P.moving){}\n else{I.la=0;const inHit=I.cur&&I.cur.name==="hit"&&I.cur.t<I.cur.dur*0.8;')
+rep1('M3.carry+=((P.atk>0||PL.dead>0', 'M3.carry+=((P.atk>0||P.hold>0||PL.dead>0')
+rep1('((P.atk<=0&&PL.dead<=0&&EQ!=="dagger"?1:0)', '((P.atk<=0&&!(P.hold>0)&&PL.dead<=0&&EQ!=="dagger"?1:0)')
+rep1('"c_dag2"]},spd:1.8,', '"c_dag2"]},spd:1.6,')
+# vurulan yaratık bembeyaz olmasın
+rep1('SK.submit(e._sk,M,e.flash>0?[2.4,2.4,2.4]:null);', 'SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:null);')
+# hasar yazıları küçük
+rep1('${Math.round((f.big?26:18)*sc)}px', '${Math.round((f.big?21:f.num?14:17)*sc)}px')
+rep1('oc.lineWidth=f.big?5:4;', 'oc.lineWidth=f.big?4:3;')
+# ===== joystick ve yürüme (dev/v12_x_hareket.js: yuru, joyPt) =====
+i0 = out.index(' const mag=Math.min(1,Math.hypot(ix,iy));const target=mag*SPEED*ST_ms();'); i1 = out.index(' cam.x+=(P.x-cam.x)*Math.min(1,dt*13);cam.z+=(P.z-cam.z)*Math.min(1,dt*13);', i0)
+out = out[:i0] + ' const rdt=HITSTOP>0?Math.max(dt,dtLast||dt):dt;yuru(ix,iy,rdt);\n' + out[i1:]
+rep1(' cam.x+=(P.x-cam.x)*Math.min(1,dt*13);cam.z+=(P.z-cam.z)*Math.min(1,dt*13);', ' cam.x+=(P.x-cam.x)*(1-Math.exp(-rdt*13));cam.z+=(P.z-cam.z)*(1-Math.exp(-rdt*13));')
+rep1('if(joy.on||busy)return;if(e.clientY<', 'if((joy.on&&!(e.isPrimary&&e.pointerId!==joy.id))||busy)return;if(e.clientY<')
+i0 = out.index('const R=joyR();let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;'); i1 = out.index('e.preventDefault();});', i0)
+out = out[:i0] + 'joyPt(e.clientX,e.clientY);' + out[i1:]
+rep1('ov.addEventListener("pointercancel",endJ);', 'ov.addEventListener("pointercancel",endJ);ov.addEventListener("lostpointercapture",endJ);addEventListener("blur",()=>{if(joy.on)endJ({pointerId:joy.id});});')
+# envanterde gerçek hız; ekstra silah yuvaları kalktı
+out = out.replace('SPEED.toFixed(1)', '(SPEED*ST_ms()).toFixed(1)')
+# zırh: can barı uzun miğferlerin üstünde, envanter kamerası miğferi kesmez
+rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
+rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
+# yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
+rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
+# "seçkin" kelimesi oyuncuya gösterilmez (metinler ve İngilizce sözlük birlikte değişir)
+for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('seçkin bekçiyi devir','iri yarı yaratığı devir'),('seçkin bekçi daha devir','iri yarı yaratık daha devir'),
+             ('seçkin düşman yen','iri yarı yaratık yen'),('Seçkin düşmanlardan','İri yarı yaratıklardan'),('seçkin düşmanlardan','iri yarı yaratıklardan'),
+             ('an elite keeper','a hulking creature'),("the region's elite warriors","the region's hulking creatures"),('another elite keeper','another hulking creature'),
+             ('elite warriors of the region','hulking creatures of the region'),('more elite keepers','more hulking creatures'),('elite keepers','hulking creatures'),('elite enemies','hulking creatures'),('seçkin yaratı','iri yarı yaratı')]:
+    out = out.replace(a, b)
+# ===== yeni menüler (dev/v12_yz4_menu.js, v12_yz5_tema.js) =====
+# kahraman ekranı: arkada gece tapınağı, kahraman ekranın üst bölümünün ortasında durur
+rep1('gl.viewport(vx,vy,vw,vh);gl.clearColor(0.075,0.05,0.032,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);\n CUR=MAIN;gl.useProgram(MAIN.p);const u=MAIN.u,bg=[0.075,0.05,0.032];',
+     'gl.viewport(vx,vy,vw,vh);gl.clear(gl.DEPTH_BUFFER_BIT);\n CUR=MAIN;gl.useProgram(MAIN.p);const u=MAIN.u,bg=[0.26,0.17,0.36];')
+rep1('gl.clearColor(0.06,0.04,0.025,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);', 'gl.clearColor(0.085,0.055,0.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(window.HBG)HBG();')
+# yay: ok ayrı model, S yayı düz (dev/yay_ayir.py); sağ el oku tutar
+rep1('name==="arin"?"z/arin":name)', 'name==="arin"?"z/arin":name.indexOf("w/bow")===0||name==="w/s_bow"?"z/"+name.slice(2):name)')
+rep1('m3FistSetup(I,EQ==="dagger"?', 'm3FistSetup(I,EQ==="dagger"||EQ==="bow"||(invOpen&&CARRY.sh[EQ+"2"])?')
+rep1('const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):null;', 'const c2=EQ==="dagger"?((sh&&CARRY.sh.dagger2)||CARRY.dagger2):sh?CARRY.sh[EQ+"2"]||null:null;')
+rep1('const gx=cfg.gxT?cfg.gxT[WEAP.tier]||0:0;', 'const gx=cfg.gxT?(wv&&wv[3]!==undefined?wv[3]:WEAP.__s?-0.04:cfg.gxT[WEAP.tier]||0):0,gy=wv&&wv[4]!==undefined?wv[4]:cfg.gy;')
+rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),', 'd=zh?6.4:6,tg=[P.x,gy+(zh?0.95:0.86),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.6:1.5),')
+rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
+# envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı
+rep1('const s=cfg.s,sg=cfg.side==="Right"?-1:1,', 'const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,')
+rep1('return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,gc[0]-(Y[0]*cfg.gy+X[0]*gx)*s,gc[1]-(Y[1]*cfg.gy+X[1]*gx)*s,gc[2]-(Y[2]*cfg.gy+X[2]*gx)*s,1];',
+     'return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*gy*s-X[0]*gx*sw,gc[1]-Y[1]*gy*s-X[1]*gx*sw,gc[2]-Y[2]*gy*s-X[2]*gx*sw,1];')
+# haritalar: mor sis, altın çerçeve
+assert out.count('rgba(205,208,214,${0.93*cv})') == 2
+out = out.replace('rgba(205,208,214,${0.93*cv})', 'rgba(52,35,72,${0.95*cv})').replace('rgba(90,92,100,${0.9*cv})', 'rgba(214,194,236,${0.75*cv})')
+rep1('oc.fillStyle="rgba(8,6,4,.78)";oc.fillRect(0,0,W,H);', 'oc.fillStyle="rgba(24,14,36,.93)";oc.fillRect(0,0,W,H);')
+rep1('oc.lineWidth=2;oc.strokeStyle="rgba(255,255,255,.7)";oc.strokeRect(x0,y0,S,S);', 'oc.lineWidth=4;oc.strokeStyle="#e5b843";oc.beginPath();oc.roundRect?oc.roundRect(x0,y0,S,S,14):oc.rect(x0,y0,S,S);oc.stroke();')
+rep1('oc.fillStyle="#fff";oc.font="800 18px system-ui";oc.textAlign="center";oc.textBaseline="bottom";oc.fillText(__T("Dünya Haritası")', 'oc.fillStyle="#ffe9b8";oc.font="900 23px Cinzel,Georgia,serif";oc.textAlign="center";oc.textBaseline="bottom";oc.fillText(__T("Dünya Haritası")')
+rep1('oc.fillStyle="#2a1208";oc.fill();oc.clip();', 'oc.fillStyle="#24163a";oc.fill();oc.clip();')
+rep1('oc.lineWidth=6;oc.strokeStyle="#5a1a0c";oc.beginPath();oc.arc(cx,cy,R+2,0,7);', 'oc.lineWidth=6;oc.strokeStyle="#2c1a42";oc.beginPath();oc.arc(cx,cy,R+2,0,7);')
+rep1('oc.fillStyle="#7a2112";oc.strokeStyle="#f2c14e";oc.lineWidth=2;', 'oc.fillStyle="#432a5c";oc.strokeStyle="#e5b843";oc.lineWidth=2;')
+for a, b in [('oc.strokeStyle="#5a1a0c"', 'oc.strokeStyle="#2c1a42"'), ('oc.strokeStyle="#3a0e06"', 'oc.strokeStyle="#22123a"'), ('stroke="#3a0e06"', 'stroke="#22123a"')]:
+    out = out.replace(a, b)
+# ===== menüler açıkken oyun sürer, durum etkileri (v12_yz7_durum.js, v12_yz9_canli.js) =====
+rep1('if(!chestOpen&&!invOpen&&!modalOpen&&!window.__uip){try{update(dt*gs);}', 'if(!gPause()){try{update(dt*gs);}')
+rep1('if(!window.__uip){try{render(t);}', 'if(!gPause()||invOpen){try{render(t);}')
+rep1('if(!window.__uip&&!invOpen&&!modalOpen&&MAP)bossFX(dt);', 'if(MAP&&!gPause())bossFX(dt);')
+rep1('if(UIP.k==="yet")renderPanel("yet");}};})(onKill);', 'if(UIP.k==="yet"&&typeof yTick==="function"){yTick();const g=PAN.yet.querySelector(".tpg b");if(g)g.textContent=fmtN(TPC.n);}}};})(onKill);')
+rep1('if(e.atk>0){e.atk+=dt/(e.aw||0.85);', 'if(e.atk>0){window.__hb=e;e.atk+=dt/(e.aw||0.85);')
+# harita şekli (v12_yz8b_sekil.js): kayalık yüksekliği
+rep1('rh[k]=SH[st]*(0.7+', 'rh[k]=(window.SHH?SHH(k,x,z,SH[st]):SH[st])*(0.7+')
+# ===== akıcılık: kare süresi yumuşatılır, yürünen yöndeki zemin önceden ve küçük parçalarla hazırlanır =====
+rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));', 'function loop(t){if(needResize){needResize=false;resize();}const dt=gDt(Math.max(0,Math.min(0.05,(t-last)/1000)));')
+rep1('const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;', 'const d0=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz),d=d0<14.5?d0:Math.max(14.5,Math.min(d0,Math.hypot((ci+0.5)*CH-px-(P.vx||0)*1.5,(cj+0.5)*CH-pz-(P.vz||0)*1.5)+2));const key=ci+","+cj;')
+rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.getElementById("ov");let oc=ov.getContext("2d");')
+rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=need.length&&need[0][0]<19?6:3;')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
 # 2) yamalar ana betiğin sonuna (aynı blok içine) eklenir
 icons = json.load(open(os.path.join(ROOT, 'dev', 'icons.json')))
 patch = ''
-for f in sorted(glob.glob(os.path.join(ROOT, 'dev', 'v11_*.js'))):
+for f in sorted(glob.glob(os.path.join(ROOT, 'dev', 'v1[12]_*.js'))):
     if LIVE and os.path.basename(f) in TEST_ONLY: continue
     patch += open(f, encoding='utf-8').read()
 ch = json.load(open(os.path.join(ROOT, 'dev', 'chests.json')))
@@ -53,6 +163,26 @@ end = out.find('\n}\n</script>\n<script>if("serviceWorker"')
 assert end > 0
 out = out[:end] + '\n' + patch + out[end:]
 
+# eski kırmızı/kahve arayüz renkleri her stil bloğunda mor geceye çevrilir (3B dünya renklerine dokunmaz)
+PAL = {'#3a0e06':'#1d1030','#7a2112':'#4b3063','#5a1a0c':'#301d46','#9a2c18':'#573778','#d4573a':'#7a55a0','#3a2614':'#432a58','#22160b':'#1d112b','#a8742e':'#e5b843','#2a0805':'#120919',
+       '#6a4520':'#5d3c7c','#2a1a0c':'#22143a','#3e2915':'#432a58','#1b1108':'#1b1029','#2a0c06':'#3a2152','#0a0302':'#0e0717','#7a2012':'#4b3063','#2a0d06':'#1a0e28','#b8402a':'#7a55a0','#6d1d10':'#3d2556',
+       '#2a1208':'#1d1030','#3a1a10':'#432a50','#200c06':'#1f132d','#5a4a3a':'#5c4c6e','#3a2e24':'#3c2f4a','#241a12':'#241a30','#6a5a4a':'#6a5a7c','#7a1f14':'#4b3063','#3a0c02':'#1d1030','#f2c14e':'#e5b843','#b9801f':'#b98a2c',
+       'rgba(90,26,14':'rgba(72,45,100','rgba(58,14,6':'rgba(34,20,52','rgba(10,8,6':'rgba(24,14,36','rgba(6,4,2':'rgba(10,5,18','rgba(10,6,2':'rgba(12,6,20','rgba(10,3,2':'rgba(12,6,20','rgba(22,14,6':'rgba(26,15,38',
+       'rgba(58,38,20':'rgba(64,42,88','rgba(34,22,11':'rgba(30,18,44','rgba(120,40,20':'rgba(100,66,140','rgba(20,6,4':'rgba(22,12,34','rgba(150,60,30':'rgba(110,74,150','rgba(64,16,8':'rgba(60,38,84','rgba(40,10,6':'rgba(32,18,48',
+       'rgba(40,18,8':'rgba(34,20,52','rgba(20,8,4':'rgba(22,12,34'}
+patch_fog = out.count('fillStyle="#cdd0d6"'); assert patch_fog == 2
+out = out.replace('fillStyle="#cdd0d6"', 'fillStyle="#342348"')
+def recolor(m):
+    s = m.group(0)
+    for a, b in PAL.items(): s = s.replace(a, b)
+    return s
+out = re.sub(r'<style>.*?</style>', recolor, out, flags=re.S)
+out = re.sub(r'textContent=`[^`]*`', recolor, out)
+out = re.sub(r'st\.textContent="#abtn[^"]*"', recolor, out)
+
+# gölgelendiricideki bölge ölçüsü haritayla aynı
+assert len(re.findall(r'(?<![\d.])54\.0(?!\d)', out)) >= 6
+out = re.sub(r'(?<![\d.])54\.0(?!\d)', '${CELLN}.0', out); out = re.sub(r'(?<![\d.])162\.0(?!\d)', '${CELLN*3}.0', out)
 # 2b) İngilizce çeviriler sözlüğe eklenir
 tr=json.load(open(os.path.join(ROOT,'dev','tr_en.json'),encoding='utf-8'))
 anchor='"Hançer": "Dagger",'
@@ -70,6 +200,8 @@ else:
     # yamalar dahil tüm kayıtlar ayrı alana
     out = out.replace('localStorage.getItem', '__LS.getItem').replace('localStorage.setItem', '__LS.setItem')
     out = out.replace('__LS.getItem(P+', 'localStorage.getItem(P+').replace('__LS.setItem(P+', 'localStorage.setItem(P+').replace('__LS.getItem(ks[j])', 'localStorage.getItem(ks[j])')
+    # deneme kaydını silen yardımcı: yalnız "dnm_" önekli anahtarlar (canlı kayda dokunmaz)
+    out = out.replace('__v12wipe()', '(function(){for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("dnm_")===0&&k!=="dnm__init")localStorage.removeItem(k);}})()')
     # 3) DENEME etiketi
     badge = '<div id="dnmtag" style="position:fixed;left:50%;transform:translateX(-50%);top:2px;z-index:99;background:#c0392b;color:#fff;font:700 10px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85">DENEME</div>'
     out = out.replace('</body>', badge + '</body>', 1)
