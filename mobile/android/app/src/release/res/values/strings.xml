@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Arin Hero</string>
+    <string name="title_activity_main">Arin Hero</string>
+    <string name="package_name">com.smashnrise.arinhero</string>
+    <string name="custom_url_scheme">com.smashnrise.arinhero</string>
+</resources>

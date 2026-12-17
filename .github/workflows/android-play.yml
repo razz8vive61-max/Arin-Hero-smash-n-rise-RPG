@@ -1,0 +1,49 @@
+name: Android PLAY bundle (unsigned)
+
+on:
+  push:
+    tags: ['play-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # Tag format: play-v<versionCode>-<versionName>[-live]; "-live" switches the real ads on.
+      - name: Read version from tag
+        run: |
+          T="${GITHUB_REF_NAME#play-v}"
+          case "$T" in *-live) echo "ARIN_ADS=live" >> "$GITHUB_ENV"; T="${T%-live}";; esac
+          echo "ARIN_VERSION_CODE=${T%%-*}" >> "$GITHUB_ENV"
+          echo "ARIN_VERSION_NAME=${T#*-}" >> "$GITHUB_ENV"
+      - name: Build the release game and web files
+        env:
+          ARIN_GAME: index.html
+        run: |
+          python3 dev/build_deneme.py live
+          cd mobile
+          npm ci
+          npm run prep
+          npx cap sync android
+      - name: Build bundle
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace || (sleep 60 && ./gradlew bundleRelease --no-daemon --stacktrace)
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/unsigned.aab"
+      - name: Hand over for signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" unsigned.aab --prerelease \
+            --title "Play bundle $GITHUB_REF_NAME (unsigned)" --notes "Unsigned, cannot be installed or uploaded as is."
