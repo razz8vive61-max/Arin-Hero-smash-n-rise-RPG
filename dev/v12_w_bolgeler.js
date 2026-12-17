@@ -131,11 +131,13 @@ function campsR(r){const G=RG[r],R=rng(900+r),out=[],P=k=>ptR(r,k),C=G.mix,S0=MA
  const ent=MAP.passes.filter(p=>p.a===r-1||p.a===r);
  // önce mekânlar, sonra eşit aralıklı kamplar
  out.push({s:secR(r,P("nest").x,P("nest").z),t:G.type[0],x:P("nest").x,z:P("nest").z+2});out.push({s:1,t:G.type[1],x:P("camp").x,z:P("camp").z+2.2,el:1});out.push({s:2,t:G.type[2],x:P("find2").x,z:P("find2").z+3.2,el:1});
- for(const[s,n]of[[0,8],[1,8],[2,8]]){let c=out.filter(q=>q.s===s).length,el=s===0?0:1;for(let t=0;t<5000&&c<n;t++){const x=G.ox+3+R()*(N-6),z=G.oz+3+R()*(N-6);if(!wkR(r,x,z,s))continue;const d=t<2500?7.5:5.5;if(out.some(q=>Math.hypot(q.x-x,q.z-z)<d)||ent.some(p=>Math.hypot(p.x-x,p.z-z)<7)||G.G.some(g=>Math.hypot(g.x-x,g.z-z)<3.5)||["puz","seal","trez","tg","find1","def"].some(k=>Math.hypot(P(k).x-x,P(k).z-z)<(k==="def"?6:4.6)))continue;
+ const X=BIGM&&EXT[r];if(X)X.camp.forEach((q,i)=>out.push({s:X.cs[i],t:G.type[X.cs[i]],x:G.ox+q[0],z:G.oz+q[1],ex:1,el:i?2:0}));
+ const far=(x,z)=>!X||(Math.hypot(G.ox+X.big.x-x,G.oz+X.big.z-z)>5.8&&X.chest.every(q=>Math.hypot(G.ox+q.x-x,G.oz+q.z-z)>3.5));
+ for(const[s,n]of[[0,8],[1,8],[2,8]]){let c=out.filter(q=>q.s===s&&!q.ex).length,el=s===0?0:1;for(let t=0;t<5000&&c<n;t++){const x=G.ox+3+R()*(N-6),z=G.oz+3+R()*(N-6);if(!wkR(r,x,z,s)||!far(x,z))continue;const d=t<2500?7.5:5.5;if(out.some(q=>Math.hypot(q.x-x,q.z-z)<d)||ent.some(p=>Math.hypot(p.x-x,p.z-z)<7)||G.G.some(g=>Math.hypot(g.x-x,g.z-z)<3.5)||["puz","seal","trez","tg","find1","def"].some(k=>Math.hypot(P(k).x-x,P(k).z-z)<(k==="def"?6:4.6)))continue;
    out.push({s,t:c%2===0?G.type[s]:C[s][1+((c>>1)%(C[s].length-1))],x,z,el:s>0&&c===4?1:0});c++;}}return out;}
 setupSpecials=(function(o){return function(){o();ENEMIES=ENEMIES.filter(e=>!(e.r>=1&&!e.boss&&!e.tg));LOCKR=[];let id=1000;
  for(let r=1;r<RG.length;r++)for(const c of campsR(r)){const[x,z]=near12(c.x,c.z,(a,b)=>wkR(r,a,b,c.s)),camp={x,z,field:null,s:c.s,id:id++};
-  for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,d=(k?1+Math.random()*0.6:0.2)*(ETYPE[c.t].hp>250||c.t==='kum_ruhu'?1.75:1),[ex,ez]=near12(x+Math.cos(a)*d,z+Math.sin(a)*d,(p,q)=>free(p,q)&&secR(r,p,q)===c.s),e=mkR(r,c.t,c.s,ex,ez,camp,c.el&&k===0);(c.s<SR[r]?ENEMIES:LOCKR).push(e);}}};})(setupSpecials);
+  for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,d=(k?1+Math.random()*0.6:0.2)*(ETYPE[c.t].hp>250||c.t==='kum_ruhu'?1.75:1),[ex,ez]=near12(x+Math.cos(a)*d,z+Math.sin(a)*d,(p,q)=>free(p,q)&&secR(r,p,q)===c.s),e=mkR(r,c.t,c.s,ex,ez,camp,c.el&&k===0);if(c.el===2&&k===0)bigE(e);(c.s<SR[r]?ENEMIES:LOCKR).push(e);}}};})(setupSpecials);
 // önceki bölgeden daha az yaratık kesildiği için muhafızın canı Uruşa'daki gibi kısaltıldı
 spawnGuardian=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&r<RG.length&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.boss){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.3,0.18,0.09,0.05][r]);e.dmg=Math.round(e.dmg*0.55*RDM[r]);e.lv=LVREQ[r]+2;}}};})(spawnGuardian);
 spawnTGuard=(function(o){return function(r){const n=ENEMIES.length;o(r);if(r>0&&ENEMIES.length>n){const e=ENEMIES[ENEMIES.length-1];if(e.tg){e.hpMax=e.hp=Math.round(e.hpMax*[1,0.35,0.28,0.16,0.055][r]);e.dmg=Math.round(e.dmg*0.55*RDM[r]);e.lv=RG[r].lv[2]+4;}}};})(spawnTGuard);
@@ -191,7 +193,7 @@ onKill=(function(o){return function(e){const r=e.r;if(inR(r)){const s=chCur(r);i
 // hedef ve yönlendirme
 const campR=(r,f)=>{let b=null,d=1e9;for(const e of ENEMIES){if(e.r!==r||e.state==="dead"||e.boss||e.tg||!f(e))continue;let q=Math.hypot(e.x-P.x,e.z-P.z);if(secR(r,e.x,e.z)!==secR(r,P.x,P.z))q+=25;if(q<d){d=q;b=e;}}return b?{x:b.x,z:b.z}:null;};
 chTarget=(function(o){return function(r){const s=chCur(r);if(!inR(r)||!s||!MAP||s.k==="enter")return o(r);let t=null;const G=RG[r];
- if(s.k==="type")t=campR(r,e=>e.t===s.t);else if(s.k==="elite")t=campR(r,e=>e.elite);else if(s.k==="deep")t=campR(r,e=>e.s12===2);else if(s.k==="camp")t=campR(r,e=>!e.tmp);
+ if(s.k==="type")t=campR(r,e=>e.t===s.t);else if(s.k==="elite")t=campR(r,e=>e.elite&&!e.big12);else if(s.k==="deep")t=campR(r,e=>e.s12===2);else if(s.k==="camp")t=campR(r,e=>!e.tmp);
  else if(s.k==="find"||s.k==="puz")t=ptR(r,s.at);else if(s.k==="coll"){let d=1e9;G.gw.forEach((g,i)=>{if(RST.c[r]&(1<<i))return;const q=Math.hypot(g[0]-P.x,g[1]-P.z);if(q<d){d=q;t={x:g[0],z:g[1]};}});}
  else if(s.k==="def"){const D=ptR(r,"def");t={x:D.x+0.5,z:D.z+2};}else if(s.k==="trez")return null;else t=o(r);
  if(!t||regionOf(P.x,P.z)!==r)return t;const a=secR(r,P.x,P.z),b=secR(r,t.x,t.z);if(a!==b){let bg=null,bd=1e9;
@@ -236,7 +238,7 @@ const IT12=[null,part(mb=>{mb.smooth=true;const c=hex("#a8672f");mb.sph(0,0.24,0
  part(mb=>{const g=hex("#4fae4a");for(let k=0;k<9;k++){const a=k/9*6.283,l=0.24;mb.triN([-Math.sin(a)*0.06,0,Math.cos(a)*0.06],[Math.sin(a)*0.06,0,-Math.cos(a)*0.06],[Math.cos(a)*l,0.42+(k%3)*0.08,Math.sin(a)*l],[0,1,0],[0,1,0],[0,1,0],mulc(g,0.85+(k%3)*0.15),0);}mb.sph(0,0.5,0,0.08,0.08,0.08,hex("#ff6fb0"),5,8,0.4);mb.sph(0.16,0.42,0.06,0.06,0.06,0.06,hex("#ffd35a"),5,8,0.4);mb.sph(-0.14,0.4,-0.06,0.06,0.06,0.06,hex("#ff6fb0"),5,8,0.4);},false),
  part(mb=>{const c=hex("#8d98a8");for(const[x,y,z]of[[-0.16,0,0],[0.16,0,0.02],[0,0.15,0.01]])mb.bbox(x-0.15,y,z-0.22,x+0.15,y+0.14,z+0.22,0.04,mulc(c,1.3),c,mulc(c,0.8));},false)];
 gateParts=(function(o){return function(){const p=o(),r=CURR;if(!MAP)return p;const tt=performance.now()/1000,W1=[1,1,1];
- for(let q=1;q<RG.length;q++){const G=RG[q];if(Math.abs(cam.x-G.ox-27)>52||Math.abs(cam.z-G.oz-27)>52)continue;for(const g of G.G){const op=g.s<SR[q];if(op&&!(g.k>0&&g.k<1))continue;if(Math.hypot(g.x-cam.x,g.z-cam.z)>24)continue;const y=op?-1.3*g.k*g.k:0;for(let z=g.t[1];z<=g.t[3];z++)for(let x=g.t[0];x<=g.t[2];x++)p.push([RUB12,M4.chain(M4.T(x+0.5+(op?Math.sin(tt*60+x)*0.04:0),y,z+0.5),M4.Ry((x*7+z*3)%6),M4.S(1.15,1.5,1.15)),G.rub]);}}
+ for(let q=1;q<RG.length;q++){const G=RG[q];if(Math.abs(cam.x-G.ox-N/2)>N/2+25||Math.abs(cam.z-G.oz-N/2)>N/2+25)continue;for(const g of G.G){const op=g.s<SR[q];if(op&&!(g.k>0&&g.k<1))continue;if(Math.hypot(g.x-cam.x,g.z-cam.z)>24)continue;const y=op?-1.3*g.k*g.k:0;for(let z=g.t[1];z<=g.t[3];z++)for(let x=g.t[0];x<=g.t[2];x++)p.push([RUB12,M4.chain(M4.T(x+0.5+(op?Math.sin(tt*60+x)*0.04:0),y,z+0.5),M4.Ry((x*7+z*3)%6),M4.S(1.15,1.5,1.15)),G.rub]);}}
  if(!inR(r))return p;const G=RG[r],s=chCur(r);
  if(s){if(s.k==="coll")G.gw.forEach((g,i)=>{if(RST.c[r]&(1<<i)||Math.hypot(g[0]-cam.x,g[1]-cam.z)>22)return;p.push([IT12[r],M4.chain(M4.T(g[0],0.06+Math.abs(Math.sin(tt*2.4+i))*0.14,g[1]),M4.Ry(tt*0.7+i),M4.S(1.35,1.35,1.35)),[1.15,1.1,1.05]]);});
   if(s.k==="trez"){const T=ptR(r,"trez");if(Math.hypot(P.x-T.x,P.z-T.z)<14)p.push([CHM,M4.chain(M4.T(T.x,0,T.z),M4.Ry(0.4),M4.S(1.3,1.3,1.3)),W1]);}}
