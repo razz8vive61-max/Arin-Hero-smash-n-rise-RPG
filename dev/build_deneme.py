@@ -99,7 +99,7 @@ out = out.replace('SPEED.toFixed(1)', '(SPEED*ST_ms()).toFixed(1)')
 rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
 rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
 # yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
-rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(LITE.has(name)||name.indexOf("n/")===0?"m/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
+rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(LITE.has(name)||name.indexOf("n/")===0||name.indexOf("p/")===0?"m/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
 # "seçkin" kelimesi oyuncuya gösterilmez (metinler ve İngilizce sözlük birlikte değişir)
 for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('seçkin bekçiyi devir','iri yarı yaratığı devir'),('seçkin bekçi daha devir','iri yarı yaratık daha devir'),
              ('seçkin düşman yen','iri yarı yaratık yen'),('Seçkin düşmanlardan','İri yarı yaratıklardan'),('seçkin düşmanlardan','iri yarı yaratıklardan'),
