@@ -8,11 +8,14 @@ const adsOn=()=>!!(window.ArinAds||window.__v12);
 const adLeft=i=>{adDay();return AD_LIM[i]-ADS.c[i];};
 let adBusy=false;
 const VID='<svg class="vid" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3" fill="#fff" stroke="#2a0d06" stroke-width="1.6"/><path d="M10 8.6l5.4 3.4L10 15.4z" fill="#c0392b"/></svg>';
-async function watchAd(cb){if(adBusy)return;adBusy=true;let ok=false;try{ok=window.ArinAds?await window.ArinAds.rewarded():window.__v12?await fakeAd():false;}catch(e){ok=false;}adBusy=false;
- if(ok)cb();else if(window.ArinAds)banner(L2("Reklam yüklenemedi","Ad not available"),L2("Biraz sonra tekrar dene","Please try again later"));}
+async function watchAd(cb,place){if(adBusy)return;adBusy=true;let ok=false;try{ok=window.ArinAds?await window.ArinAds.rewarded(place||"sandik"):window.__v12?await fakeAd():false;}catch(e){ok=false;}adBusy=false;
+ if(ok)cb();else if(window.ArinAds&&!(window.ArinAds.cancelled&&window.ArinAds.cancelled()))banner(L2("Reklam yüklenemedi","Ad not available"),L2("Biraz sonra tekrar dene","Please try again later"));}
 function fakeAd(){return new Promise(res=>{const d=document.createElement("div");d.id="fakead";d.innerHTML=`<div class="fb"><b>${L2("DENEME REKLAMI","TEST AD")}</b><span>${L2("Gerçek reklam burada açılacak","The real ad will play here")}</span><i><u></u></i><em>5</em><s>✕</s></div>`;document.body.appendChild(d);d.addEventListener("pointerdown",e=>e.stopPropagation());window.__uip=true;
  const t0=performance.now();let done=false;const end=ok=>{if(done)return;done=true;clearInterval(iv);d.remove();window.__uip=!!UIP.k;res(ok);};
  const iv=setInterval(()=>{const q=(performance.now()-t0)/5000;d.querySelector("u").style.width=Math.min(100,q*100)+"%";d.querySelector("em").textContent=Math.max(0,Math.ceil(5-q*5));if(q>=1)end(true);},100);d.querySelector("s").onclick=()=>end(false);});}
+// ---- Ayarlar: reklam izni tercihi (yalnız yasanın istediği ülkelerde görünür) ----
+renderModal=(o=>function(kind){const r=o.apply(this,arguments);if(kind!=="set"||!window.ArinAds||!window.ArinAds.privacyNeeded||!window.ArinAds.privacyNeeded())return r;
+ const bd=modal.querySelector(".sbd");if(!bd)return r;const d=document.createElement("div");d.className="row adpr";d.innerHTML=`<span>${L2("Reklam gizliliği","Ad privacy")}</span><b class="lnk">${L2("Değiştir","Change")}</b>`;d.querySelector("b").onclick=()=>window.ArinAds.privacy();bd.appendChild(d);return r;})(renderModal);
 // ---- kenarda 3 dakikada bir beliren teklif: 30 saniye geri sayar, basılmazsa gider ----
 const AO={t:0,left:0,o:null,ask:false};
 const adEl=document.createElement("div");adEl.id="adof";document.body.appendChild(adEl);
@@ -27,7 +30,7 @@ function adHide(){AO.left=0;AO.o=null;AO.ask=false;AO.t=0;adEl.className="";adAs
 adEl.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();if(!AO.o||AO.ask)return;AO.ask=true;vib(15);
  adAsk.innerHTML=`<div class="ax">${AO.o.ic}<div><b>${AO.o.tx}${AO.o.nm}</b><small>${L2("Kısa bir reklam izle, ödülü al","Watch a short ad to claim it")}</small></div></div><div class="ab"><u class="no">${L2("Vazgeç","No thanks")}</u><u class="ok">${VID}${L2("İzle","Watch")}</u></div>`;adAsk.className="show";
  adAsk.querySelector(".no").onclick=()=>{AO.ask=false;adAsk.className="";};
- adAsk.querySelector(".ok").onclick=()=>{const o=AO.o;adAsk.className="";adEl.className="";watchAd(()=>{ADS.off++;saveAds();o.f();addFloat(P.x,2.6,P.z,o.tx+o.nm,"#ffd35a",true);riseK("255,206,96","255,244,206",0.8);vib([30,30,60]);}).finally(adHide);};});
+ adAsk.querySelector(".ok").onclick=()=>{const o=AO.o;adAsk.className="";adEl.className="";watchAd(()=>{ADS.off++;saveAds();o.f();addFloat(P.x,2.6,P.z,o.tx+o.nm,"#ffd35a",true);riseK("255,206,96","255,244,206",0.8);vib([30,30,60]);},"kenar").finally(adHide);};});
 adAsk.addEventListener("pointerdown",e=>e.stopPropagation());
 setInterval(()=>{if(document.hidden||!MAP||adBusy||!adsOn())return;const ui=invOpen||modalOpen||mapOpen||UIP.k||CINE||PL.dead>0;
  if(AO.left>0){if(ui||AO.ask)return;AO.left-=0.25;const s=Math.ceil(AO.left),i=adEl.querySelector(".tmr i"),t=adEl.querySelector(".tmr span");if(i)i.style.width=AO.left/30*100+"%";if(t)t.textContent=s+"s";adEl.classList.toggle("hur",s<=10);if(AO.left<=0)adHide();return;}
