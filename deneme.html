@@ -607,6 +607,7 @@ precision highp float;
 precision mediump float;
 #endif
 `;
+const CELLN=(()=>{try{return __LS.getItem("arin_oldmap")==="1"?54:66;}catch(e){return 66;}})();
 const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;
 uniform mat4 uVP;uniform mat4 uM;uniform mat4 uLVP;
 varying vec3 vW;varying vec3 vN;varying vec3 vC;varying float vMat;varying vec4 vL;
@@ -618,9 +619,9 @@ uniform vec3 uL2p;uniform vec3 uL2c;uniform float uStudio;uniform vec3 uRimD;uni
 uniform sampler2D uGD;uniform vec2 uMS;uniform sampler2D uRT;uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;uniform sampler2D uBG;uniform float uBGon;
 vec4 rp(float r,float row){return texture2D(uRT,vec2((r+0.5)/9.0,(row+0.5)/8.0));}
 float regAt(vec2 c){return c.y==1.0?3.0+(2.0-c.x):c.y*3.0+c.x;}
-void regionBlend(vec2 p,out float rA,out float rB,out float w){vec2 c=clamp(floor(p/54.0),0.0,2.0);vec2 l=p-c*54.0;rA=regAt(c);rB=rA;w=0.0;
- float d=1e9;vec2 nc=c;if(c.x>0.0&&l.x<d){d=l.x;nc=c-vec2(1.0,0.0);}if(c.x<2.0&&54.0-l.x<d){d=54.0-l.x;nc=c+vec2(1.0,0.0);}
- if(c.y>0.0&&l.y<d){d=l.y;nc=c-vec2(0.0,1.0);}if(c.y<2.0&&54.0-l.y<d){d=54.0-l.y;nc=c+vec2(0.0,1.0);}
+void regionBlend(vec2 p,out float rA,out float rB,out float w){vec2 c=clamp(floor(p/${CELLN}.0),0.0,2.0);vec2 l=p-c*${CELLN}.0;rA=regAt(c);rB=rA;w=0.0;
+ float d=1e9;vec2 nc=c;if(c.x>0.0&&l.x<d){d=l.x;nc=c-vec2(1.0,0.0);}if(c.x<2.0&&${CELLN}.0-l.x<d){d=${CELLN}.0-l.x;nc=c+vec2(1.0,0.0);}
+ if(c.y>0.0&&l.y<d){d=l.y;nc=c-vec2(0.0,1.0);}if(c.y<2.0&&${CELLN}.0-l.y<d){d=${CELLN}.0-l.y;nc=c+vec2(0.0,1.0);}
  if(d<3.0){rB=regAt(nc);w=0.5*(1.0-d/3.0);}}
 float kindOf(float r){return floor(rp(r,0.0).a*255.0/25.0+0.5);}
 float unpack(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
@@ -657,7 +658,7 @@ vec3 ground(vec2 uv,float rg,out float hgt,out float spark){spark=0.0;vec3 G0=rp
  else if(k<3.5){float bl=noise(uv*vec2(31.0,27.0));c*=0.78+0.36*bl;c=mix(c,vec3(0.40,0.33,0.22),smoothstep(0.3,0.15,n2)*0.55);hgt+=bl*0.15;}
  else if(k<4.5){hgt=n1*1.0+n2*0.25+n4*0.02;c=mix(c,c*vec3(0.86,0.9,1.0),smoothstep(0.45,0.25,n1)*0.6);spark=step(0.985,hash(floor(uv*38.0)));}
  else{vec2 v=vor(uv*0.95);float gap=1.0-smoothstep(0.02,0.08,v.y-v.x);c*=0.82+0.22*hash(floor(uv*0.95+v.x*0.0)+floor(v.y*3.0))*0.0+0.22*noise(uv*0.95*1.7);c*=0.92+0.1*n3;c=mix(c,c*0.42,gap);hgt+=-gap*0.4+n3*0.1;}
- if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);} else if(rg<4.5&&uBGon>0.5){float ix=rg-1.0;vec2 lc=clamp((uv-floor(uv/54.0)*54.0)/54.0,0.004,0.996);vec2 tu=(vec2(mod(ix,2.0),floor(ix/2.0))+lc)*0.5; float mul=(rg>1.5&&rg<2.5)||rg>3.5?0.84:0.93;c=texture2D(uBG,tu).rgb*mul;PCc=(rg>2.5&&rg<3.5)?PCc*0.85:mix(PCc,c*1.1,0.5)*0.9;}
+ if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/${CELLN}.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);} else if(rg<4.5&&uBGon>0.5){float ix=rg-1.0;vec2 lc=clamp((uv-floor(uv/${CELLN}.0)*${CELLN}.0)/${CELLN}.0,0.004,0.996);vec2 tu=(vec2(mod(ix,2.0),floor(ix/2.0))+lc)*0.5; float mul=(rg>1.5&&rg<2.5)||rg>3.5?0.84:0.93;c=texture2D(uBG,tu).rgb*mul;PCc=(rg>2.5&&rg<3.5)?PCc*0.85:mix(PCc,c*1.1,0.5)*0.9;}
  float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);
  vec3 pc=PCc*(0.9+0.12*n3+0.07*n4);float ph=n3*0.1+n4*0.05;
  if(k>4.5||(k>1.5&&k<2.5)){vec2 v=vor(uv*1.7);float gp=1.0-smoothstep(0.02,0.07,v.y-v.x);pc*=0.9+0.16*noise(uv*5.3);pc=mix(pc,pc*(k>1.5&&k<2.5?0.82:0.5),gp);ph-=gp*0.35;}
@@ -674,7 +675,7 @@ void main(){vec3 n=normalize(vN);vec3 col=vC*uTint;float m=vMat;
  float rA,rB,bw;regionBlend(vW.xz,rA,rB,bw);
  if(m>5.5){vec2 p=vW.xz;float tt=uTime;float nA=noise(p*0.16+vec2(tt*0.05,tt*0.02))*0.6+noise(p*0.47-vec2(tt*0.08,-tt*0.03))*0.3+noise(p*1.3+tt*0.1)*0.1;
   vec3 fc=mix(rp(rA,5.0).rgb,rp(rB,5.0).rgb,bw);fc=mix(fc,vec3(0.95,0.95,0.97),0.4);float a;
-  if(m<6.5){float dOut=max(max(-p.x,p.x-162.0),max(-p.y,p.y-162.0));a=smoothstep(2.0,13.0,dOut)*clamp(0.75+0.5*(nA-0.4),0.0,1.0);}
+  if(m<6.5){float dOut=max(max(-p.x,p.x-${CELLN*3}.0),max(-p.y,p.y-${CELLN*3}.0));a=smoothstep(2.0,13.0,dOut)*clamp(0.75+0.5*(nA-0.4),0.0,1.0);}
   else{float cov=mix(texture2D(uCov,vec2((rA+0.5)/9.0,0.5)).r,texture2D(uCov,vec2((rB+0.5)/9.0,0.5)).r,smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*clamp(0.6+1.1*(nA-0.42),0.0,1.0);fc*=0.85+0.3*smoothstep(0.4,0.8,nA);}
   if(a<0.01)discard;vec3 c=fc*(0.7+0.4*nA)*(0.55+0.6*uAmb);gl_FragColor=vec4(mix(c,uFog,clamp((length(p-uTgt.xz)-22.0)/24.0,0.0,1.0)*0.4),a*uA);return;}
  float spark=0.0,wdepth=0.0,foam=0.0;
@@ -772,7 +773,7 @@ function vnoise(W,H,cell,r){const gw=Math.ceil(W/cell)+2,gh=Math.ceil(H/cell)+2,
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const fx=x/cell,fy=y/cell,ix=fx|0,iy=fy|0,tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);o[y*W+x]=(g[iy*gw+ix]*(1-sx)+g[iy*gw+ix+1]*sx)*(1-sy)+(g[(iy+1)*gw+ix]*(1-sx)+g[(iy+1)*gw+ix+1]*sx)*sy;}return o;}
 
 const G0=0,GP=2,GW=3,GB=4,GV=5,GR=6;
-const N=54,GRID=3,WS=N*GRID,PASSW=3;
+let N=54;const GRID=3,PASSW=3;let WS=N*GRID;
 const cellOf=r=>{const cz=Math.floor(r/3),k=r%3;return[cz===1?2-k:k,cz];};
 const regionAtCell=(cx,cz)=>cz===1?3+(2-cx):cz*3+cx;
 function sideTo(a,b){const[ax,az]=cellOf(a),[bx,bz]=cellOf(b);return bx>ax?"E":bx<ax?"W":bz>az?"S":"N";}
@@ -4406,10 +4407,10 @@ updBossBar=(function(o){return function(){o();let b=null;for(const e of ENEMIES)
 // ---- bölümler: 0 Giriş, 1 Orta (doğu), 2 Derin (kuzey ve nehrin öte yakası) ----
 const SEC_STEP=[0,4,9];// bölüm kaçıncı görevden sonra açılır
 const SEC_N=[L2("Uruşa Girişi","Urusha Outskirts"),L2("Haydut Kampı","Bandit Camp"),L2("Eski Mezarlık ve Tapınak","Old Graveyard and Temple")];
-const SWX=38,SWZ=23;
+let SWX=38,SWZ=23,RVX=14,WX0=12;const SEC0={x:27.5,z:26.5};
 function secAt(x,z){if(x<0||z<0||x>=N||z>=N)return -1;if(x>=SWX)return 1;if(z<SWZ)return 2;
  // nehrin batı yakası Derin bölüme bağlı (tek köprü orada)
- const zi=Math.floor(z);let rv=-1;if(MAP)for(let i=2;i<14;i++){const t=MAP.g[zi*MAP.W+i];if(t===GW||t===GB){rv=i;break;}}return rv>=0&&x<rv?2:0;}
+ const zi=Math.floor(z);let rv=-1;if(MAP)for(let i=2;i<RVX;i++){const t=MAP.g[zi*MAP.W+i];if(t===GW||t===GB){rv=i;break;}}return rv>=0&&x<rv?2:0;}
 function secOpenN(){if(PROG.open[0]||PROG.guard[0])return 3;const i=CHN.i[0];return i>=SEC_STEP[2]?3:i>=SEC_STEP[1]?2:1;}
 let SECO=1;window.SECFOG=true;
 // geçitler: [x0,z0,x1,z1], hangi bölümle açılır
@@ -4547,7 +4548,7 @@ let GD12=null;const FOG12=[1,1,1];
 function fogUp(){if(!GD12)return;let any=false;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const s=GD12.s[z*N+x],f=s<0?0:FOG12[s];if(f>0.01)any=true;GD12.d[(z*N+x)*4+3]=Math.round(255*(1-f));}
  window.SECFOG=any;window.SECFOGS=window.SECFOGS||[];SECFOGS[0]=any;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,GD12.d);gl.activeTexture(gl.TEXTURE0);}
 uploadGD=(function(o){return function(){const ti=gl.texImage2D;let keep=null;gl.texImage2D=function(...a){if(a[3]===MAP.W&&a[8]&&a[8].length===MAP.W*MAP.H*4)keep=a[8];return ti.apply(gl,a);};try{o();}finally{delete gl.texImage2D;if(gl.texImage2D!==ti)gl.texImage2D=ti;}
- if(!keep)return;const d=new Uint8Array(N*N*4),s=new Int8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++){const a=(z*MAP.W+x)*4,b=(z*N+x)*4;d[b]=keep[a];d[b+1]=keep[a+1];d[b+2]=keep[a+2];d[b+3]=255;let v=secAt(x+0.5,z+0.5);if((x===SWX||z===SWZ)&&x>=12){const q=x===SWX?[secAt(x-0.5,z+0.5),1]:[secAt(x+0.5,z-0.5),0];v=Math.min(q[0],q[1]);}s[z*N+x]=v;}
+ if(!keep)return;const d=new Uint8Array(N*N*4),s=new Int8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++){const a=(z*MAP.W+x)*4,b=(z*N+x)*4;d[b]=keep[a];d[b+1]=keep[a+1];d[b+2]=keep[a+2];d[b+3]=255;let v=secAt(x+0.5,z+0.5);if((x===SWX||z===SWZ)&&x>=WX0){const q=x===SWX?[secAt(x-0.5,z+0.5),1]:[secAt(x+0.5,z-0.5),0];v=Math.min(q[0],q[1]);}s[z*N+x]=v;}
  GD12={d,s};for(let k=0;k<3;k++)FOG12[k]=k<SECO?0:1;fogUp();};})(uploadGD);
 function mm12(){if(!mmCanvas)return;const x=mmCanvas.getContext("2d");x.fillStyle="#342348";for(let j=0;j<N;j++)for(let i=0;i<N;i++){const s=secAt(i+0.5,j+0.5);if(s>=SECO)x.fillRect(i,j,1,1);}}
 buildMinimap=(function(o){return function(){o();mm12();};})(buildMinimap);
@@ -4607,7 +4608,7 @@ onKill=(function(o){return function(e){const s=cur0();if(s&&e.r===0&&s.k==="deep
 const campOf=f=>{let b=null,d=1e9;for(const e of ENEMIES){if(e.r!==0||e.state==="dead"||!f(e))continue;const q=Math.hypot(e.x-P.x,e.z-P.z);if(q<d){d=q;b=e;}}return b?{x:b.x,z:b.z}:null;};
 chTarget=(function(o){return function(r){const s=chCur(r);if(r!==0||!s||!MAP)return o(r);let t=null;
  if(!HASW())return SCH?{x:SCH.x,z:SCH.z}:null;
- if(s.k==="type")t=campOf(e=>e.t===s.t);else if(s.k==="elite")t=campOf(e=>e.elite);else if(s.k==="deep")t=campOf(e=>e.s12===2);
+ if(s.k==="type")t=campOf(e=>e.t===s.t);else if(s.k==="elite")t=campOf(e=>e.elite&&!e.big12);else if(s.k==="deep")t=campOf(e=>e.s12===2);
  else if(s.k==="find"||s.k==="puz")t=PL12[s.at];else if(s.k==="coll"){let d=1e9;GOODS.forEach((g,i)=>{if(CRG&(1<<i))return;const q=Math.hypot(g[0]-P.x,g[1]-P.z);if(q<d){d=q;t={x:g[0],z:g[1]};}});}
  else if(s.k==="def")t={x:SHR.x,z:SHR.z+1.5};else if(s.k==="trez")return null;else t=o(r);
  if(!t)return null;const a=secAt(P.x,P.z),b=secAt(t.x,t.z);if(a>=0&&b>=0&&a!==b){let bg=null,bd=1e9;for(const g of SGATE){if(g.s>=SECO||!((g.a===a&&g.b===b)||(g.a===b&&g.b===a)))continue;const d=Math.hypot(g.x-P.x,g.z-P.z)+Math.hypot(g.x-t.x,g.z-t.z);if(d<bd){bd=d;bg=g;}}
@@ -4648,7 +4649,7 @@ function tick12(dt){if(!MAP||CURR!==0){if(!(CURR>0&&CURR<ACTIVE_REGIONS))card(""
    if(d<1.5){const g=1200;GOLD.g+=g;saveGold();updGold(true);KEYS.k+=2;try{__LS.setItem("arin_keys",JSON.stringify(KEYS));}catch(e){}chFX(T);banner(L2("Gizli sandık bulundu!","Hidden chest found!"),"+"+fmtN(g)+L2(" altın · +2 anahtar"," gold · +2 keys"));done0();}}
   card(h);}
  // nadir hazine
- if(!TRZ){trzT-=dt;if(trzT<=0&&HASW()){for(let k=0;k<60;k++){const x=4+Math.random()*(N-8),z=4+Math.random()*(N-8),sc=secAt(x,z),d=Math.hypot(x-P.x,z-P.z);if(sc<0||sc>=SECO||x<14||d<10||d>26||!wk12(x,z,sc))continue;TRZ={x,z,s:sc};banner(L2("Yakınlarda bir hazine belirdi","A treasure appeared nearby"),L2("Mini haritadaki parlak noktayı izle","Follow the bright dot on the minimap"));break;}trzT=20;}}
+ if(!TRZ){trzT-=dt;if(trzT<=0&&HASW()){for(let k=0;k<60;k++){const x=4+Math.random()*(N-8),z=4+Math.random()*(N-8),sc=secAt(x,z),d=Math.hypot(x-P.x,z-P.z);if(sc<0||sc>=SECO||x<RVX||d<10||d>26||!wk12(x,z,sc))continue;TRZ={x,z,s:sc};banner(L2("Yakınlarda bir hazine belirdi","A treasure appeared nearby"),L2("Mini haritadaki parlak noktayı izle","Follow the bright dot on the minimap"));break;}trzT=20;}}
  else if(Math.hypot(P.x-TRZ.x,P.z-TRZ.z)<1.3){const g=[300,500,800][TRZ.s];GOLD.g+=g;saveGold();updGold(true);chFX(TRZ);addFloat(TRZ.x,1.8,TRZ.z,"+"+g+L2(" altın"," gold"),"#ffd35a",true);TRZ=null;trzT=150;}}
 function chFX(p){FX.push({k:"pillar",x:p.x,y:0,z:p.z,t:0,life:1.1,r:1});fxSparks(p.x,0.6,p.z,26,"255,205,70",5);SHAKE=Math.max(SHAKE,0.2);vib(50);}
 progTick=(function(o){return function(dt){o(dt);if(!CINE)tick12(dt);else for(const g of SGATE)if(g.k>0&&g.k<1&&CINE.t>0.9)g.k=Math.min(1,g.k+dt/1.1);};})(progTick);
@@ -5382,6 +5383,69 @@ void main(){vec2 p=vU.xy;float s=vU.z,r=length(p),a=0.0,w=0.0,op=0.0;
  return{draw,boom,get n(){return nq;},get ps(){return ps.length;},get tr(){return tr.length;} ,COL,fullSet};
 })();
 if(ZFX)SK.drawMain=(o=>function(s,ov){o(s,ov);try{ZFX.draw(ov);}catch(e){if(!ZFX.er){ZFX.er=1;console.warn("zfx",e);}}})(SK.drawMain);
+// ================= v12: büyük haritalar — her bölge 54×54 yerine 66×66 kare (alan yarı yarıya fazla) =================
+// Bölge önce eski ölçüsünde kurulur, sonra araya sütun ve satırlar eklenerek esnetilir. Görev yerleri çevresiyle birlikte,
+// bozulmadan kayar; duvarlar ve kapılar yeni yerinde baştan örülür. Eski haritaya dönmek için: localStorage arin_oldmap=1
+const BIGM=CELLN>54,N0=54;
+const XIN=[4,9,13,17,23,26,30,32,41,45,48,50],ZIN=[4,8,12,16,20,26,31,35,39,43,47,50];// hangi sütun/satırdan sonra yeni yer açılır
+const mkUp=I=>{const up=c=>{let n=0;for(const i of I)if(i<c)n++;return c+n;},old=[];for(let c=0;c<N0;c++){old.push(c);if(I.includes(c))old.push(c);}
+ return{up,last:c=>up(c)+(I.includes(c)?1:0),old:c=>c<0?c:c>=old.length?c-old.length+N0:old[c],pt:v=>{const f=Math.floor(v);return up(f)+(v-f);},bk:v=>{const f=Math.floor(v);return(f<0?f:f>=old.length?f-old.length+N0:old[f])+(v-f);}};};
+const UX=mkUp(XIN),UZ=mkUp(ZIN);
+const ISLR={nest:4.2,cart:4,camp:6.6,well:4.2,grave:5,seal:4.2,trez:2.4,find1:4.4,puz:4.4,find2:5.2,def:3,tg:3.4};
+// ---- yeni yerler (bölge içi yeni koordinat): yan yollar, kamplar, saklı sandıklar, özel yer ----
+const EXT=[{path:[[[21.5,56],[21,59.5],[18.5,61.3],[14.5,61.3]],[[57,56],[59.5,59.5],[62.2,60],[62.4,54.8]],[[28.5,55],[28.5,59]],[[34,8],[35.5,4.5]]],camp:[[28.5,59.8,3.7],[60.2,21.5,3.6]],chest:[{id:"u1",s:0,x:14.2,z:61.3,w:{g:800,k:3}},{id:"u2",s:1,x:62.4,z:54.2,w:{k:4,t:8}},{id:"u3",s:2,x:35.5,z:3.8,w:{g:1500,k:5}}],big:{x:54.5,z:14.5,r:3.8,s:1}}];
+const extPts=r=>{const E=EXT[r],o=[];if(!E||!BIGM)return o;for(const p of E.path)for(let k=0;k+1<p.length;k++){const[a,b]=p[k],[c,d]=p[k+1],n=Math.ceil(Math.hypot(c-a,d-b));for(let i=0;i<=n;i++)o.push([a+(c-a)*i/n,b+(d-b)*i/n,1.45]);}for(const c of E.camp)o.push(c);for(const c of E.chest)o.push([c.x,c.z,1.7]);if(E.big)o.push([E.big.x,E.big.z,E.big.r]);return o;};
+function growWorld(m){const O=m.obj,G0_=m.g,W0=m.W,L0=m.regions.map(r=>({ox:r.ox,oz:r.oz,L:Object.assign({},r.L),S:Object.assign({},r.S)})),DO=DECO.slice();DECO.length=0;
+ N=CELLN;WS=N*GRID;const W=WS,g=new Uint8Array(W*W),obj=new Array(W*W).fill(null),lm=new Uint8Array(W*W),reg=new Uint8Array(W*W);
+ const isl=[];// [bölge] → adalar {x,z,r,dx,dz} (bölge içi eski koordinat)
+ m.regions.forEach((R,r)=>{const A=[],a0=L0[r],add=(x,z,d)=>A.push({x,z,r:d,dx:UX.up(Math.floor(x))-Math.floor(x),dz:UZ.up(Math.floor(z))-Math.floor(z)});
+  if(r===0)for(const k in PL12)add(PL12[k].x,PL12[k].z,ISLR[k]||4);else if(RG[r])for(const k in RG[r].pl)add(RG[r].pl[k][0],RG[r].pl[k][1],ISLR[k]||4);
+  const lx=a0.L.x-a0.ox,lz=a0.L.y-a0.oz,F=a0.L.F;add(lx+F/2,lz+F/2,F/2+1.6);const T=A[A.length-1];T.box=F/2+1.2;add(a0.S.x-a0.ox+0.5,a0.S.y-a0.oz+0.5,4);isl[r]=A;
+  R.ox=a0.ox/N0*N;R.oz=a0.oz/N0*N;R.L.x=R.ox+lx+T.dx;R.L.y=R.oz+lz+T.dz;R.S.x=R.ox+UX.up(a0.S.x-a0.ox);R.S.y=R.oz+UZ.up(a0.S.y-a0.oz);
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const q=(R.oz+z)*W+R.ox+x;g[q]=G0_[(a0.oz+UZ.old(z))*W0+a0.ox+UX.old(x)];reg[q]=r;}
+  if(r)for(const i of A)for(let b=-Math.ceil(i.r);b<=i.r;b++)for(let a=-Math.ceil(i.r);a<=i.r;a++){if(Math.hypot(a,b)>i.r)continue;const x=Math.floor(i.x)+a,z=Math.floor(i.z)+b,X=x+i.dx,Z=z+i.dz;if(x<2||z<2||x>=N0-2||z>=N0-2||X<2||Z<2||X>=N-2||Z>=N-2)continue;const s=G0_[(a0.oz+z)*W0+a0.ox+x],q=(R.oz+Z)*W+R.ox+X;if(s!==GW&&g[q]===GW)g[q]=s;}
+  for(let z=0;z<F;z++)for(let x=0;x<F;x++){const q=(R.L.y+z)*W+R.L.x+x;lm[q]=1;g[q]=G0;}});
+ const inI=(i,x,z)=>i.box?Math.abs(x-i.x)<=i.box&&Math.abs(z-i.z)<=i.box:Math.hypot(x-i.x,z-i.z)<=i.r,find=(r,x,z)=>{let b=null,d=1e9;for(const i of isl[r])if(inI(i,x,z)){const q=Math.hypot(x-i.x,z-i.z)/i.r;if(q<d){d=q;b=i;}}return b;};
+ const nearI=(r,x,z)=>{for(const i of isl[r]){const a=x-i.dx,b=z-i.dz;if(i.box?Math.abs(a-i.x)<=i.box&&Math.abs(b-i.z)<=i.box:Math.hypot(a-i.x,b-i.z)<=i.r-0.4)return true;}return false;};
+ const late=[];
+ for(let r=0;r<9;r++){const a0=L0[r],R=m.regions[r];for(let z=0;z<N0;z++)for(let x=0;x<N0;x++){const o=O[(a0.oz+z)*W0+a0.ox+x];if(!o||o.gate||(o.t==="x12"&&(o.k==="wall"||o.k==="wallR")))continue;
+   const cx=o.t==="x12"?o.x-a0.ox:x+0.5,cz=o.t==="x12"?o.z-a0.oz:z+0.5,i=find(r,cx,cz),f=o.t==="m"?o.f||1:o.t==="house2"?2:1;
+   if(o.t==="occ"){if(i)late.push([R.ox+x+i.dx,R.oz+z+i.dz,o,x,z,r]);continue;}
+   const X=i?x+i.dx:UX.up(x),Z=i?z+i.dz:UZ.up(z);let ok=true;for(let b=0;b<f&&ok;b++)for(let a=0;a<f;a++){const p=X+a,q=Z+b,k=(R.oz+q)*W+R.ox+p;if(p<2||q<2||p>=N-2||q>=N-2||obj[k]||lm[k]||g[k]===GW||(!i&&nearI(r,p+0.5,q+0.5))){ok=false;break;}}if(!ok)continue;
+   const n=Object.assign({},o);if(o.t==="x12"){n.x=o.x-a0.ox-x+X+R.ox;n.z=o.z-a0.oz-z+Z+R.oz;}for(let b=0;b<f;b++)for(let a=0;a<f;a++)obj[(R.oz+Z+b)*W+R.ox+X+a]=a||b?{t:"occ"}:n;}}
+ // çok kareli yapıların kapladığı yan kareler (yalnız görev yerlerindekiler; evlerinki yukarıda yazıldı)
+ for(const[X,Z,o,x,z,r]of late){let own=false;const a0=L0[r];for(let b=0;b<4&&!own;b++)for(let a=0;a<4;a++){if(!a&&!b||x-a<0||z-b<0)continue;const p=O[(a0.oz+z-b)*W0+a0.ox+x-a],f=p&&(p.t==="m"?p.f||1:p.t==="house2"?2:0);if(f&&a<f&&b<f){own=true;break;}}if(!own&&!obj[Z*W+X])obj[Z*W+X]=o;}
+ for(const d of DO){const r=d.r||0,a0=L0[r],R=m.regions[r],x=d.x-a0.ox,z=d.z-a0.oz,i=find(r,x,z);DECO.push(Object.assign(d,{x:R.ox+(i?x+i.dx:UX.pt(x)),z:R.oz+(i?z+i.dz:UZ.pt(z))}));}
+ for(const p of m.passes){const a=L0[p.a],R=m.regions[p.a],x=p.x-a.ox,z=p.z-a.oz;p.x=R.ox+(x===0?0:x===N0?N:UX.up(x));p.z=R.oz+(z===0?0:z===N0?N:UZ.up(z));}
+ Object.assign(m,{W,H:W,g,obj,lm,reg});
+ // sabitler yeni ölçüye geçer
+ const mv=(p,a,b)=>{p[a]=UX.up(Math.floor(p[a]))+(p[a]-Math.floor(p[a]));p[b]=UZ.up(Math.floor(p[b]))+(p[b]-Math.floor(p[b]));},gt=(q,ox,oz,o2x,o2z)=>{const t=q.t;t[0]=o2x+UX.up(t[0]-ox);t[1]=o2z+UZ.up(t[1]-oz);t[2]=o2x+UX.last(t[2]-ox);t[3]=o2z+UZ.last(t[3]-oz);q.x=(t[0]+t[2]+1)/2;q.z=(t[1]+t[3]+1)/2;};
+ for(const k in PL12)mv(PL12[k],"x","z");for(const q of GOODS)mv(q,0,1);for(const q of SGATE)gt(q,0,0,0,0);for(const c of CAMP12)mv(c,2,3);CAMP12.push([0,"akrep",28.5,59.8],[1,"haydut",60.2,21.5,2]);SWX=UX.up(SWX);SWZ=UZ.up(SWZ);RVX=18;WX0=15;SEC0.x=UX.pt(27.5);SEC0.z=UZ.pt(26.5);
+ for(let r=1;r<RG.length;r++){const G=RG[r],R=m.regions[r],o=G.ox,p=G.oz,cut=G.cut;G.ox=R.ox;G.oz=R.oz;G.vx=UX.up(G.vx);G.hz=UZ.up(G.hz);G.cut=(x,z)=>cut(UX.bk(x),UZ.bk(z));for(const k in G.pl)mv(G.pl[k],0,1);for(const q of G.goods)mv(q,0,1);G.gw.forEach((q,i)=>{q[0]=G.ox+G.goods[i][0];q[1]=G.oz+G.goods[i][1];});for(const q of G.G)gt(q,o,p,G.ox,G.oz);
+  if(RSPOT[r]){const s=RSPOT[r];if(s.boss){const L=R.L;s.boss=null;}s.tg=ptR(r,"tg");}}
+ // duvarlar yeni hatta örülür
+ const old=MAP;MAP=m;const I=(x,z)=>z*W+x,kill=(x,z)=>{for(let b=0;b<4;b++)for(let a=0;a<4;a++){const X=x-a,Z=z-b;if(X<0||Z<0)continue;const o=obj[I(X,Z)];if(!o||o.t!=="m")continue;const f=o.f||1;if(a<f&&b<f){for(let q=0;q<f;q++)for(let p=0;p<f;p++)obj[I(X+p,Z+q)]=null;return;}}obj[I(x,z)]=null;};
+ const line=(r,GS,open,rr)=>{const gate=(x,z)=>GS.find(q=>x>=q.t[0]&&x<=q.t[2]&&z>=q.t[1]&&z<=q.t[3]),Rn=rng(909+r);
+  for(const q of GS){for(let z=Math.floor(q.z-2.4);z<=q.z+2.4;z++)for(let x=Math.floor(q.x-2.4);x<=q.x+2.4;x++)if(Math.hypot(x+0.5-q.x,z+0.5-q.z)<=2.4&&obj[I(x,z)]&&!lm[I(x,z)]){kill(x,z);if(g[I(x,z)]===GW&&r)g[I(x,z)]=G0;}}
+  return(x,z,h)=>{const q=I(x,z);if(lm[q]||g[q]===GR)return;const k=gate(x,z);if(k){g[q]=GP;kill(x,z);if(open<=k.s)obj[q]={t:"altar",gate:1};return;}if(g[q]===GW)return;if(g[q]===GB){if(!r)return;g[q]=G0;}
+   const o=obj[q];if(o&&(o.t==="occ"||(o.t==="m"&&(o.f||1)>1)))return;kill(x,z);const n={t:"x12",k:r?"wallR":"wall",x,z,s:Rn(),hz:h,nx:!!gate(x+(h?1:0),z+(h?0:1))||!!gate(x-(h?1:0),z-(h?0:1))};if(r)n.r=r;obj[q]=n;g[q]=G0;};};
+ {const w=line(0,SGATE,SECO);for(let x=2;x<=SWX;x++)if(secAt(x,SWZ+0.5)!==2||x>=WX0)w(x,SWZ,true);for(let z=2;z<N-2;z++)if(z!==SWZ)w(SWX,z,false);}
+ for(let r=1;r<RG.length;r++){const G=RG[r],w=line(r,G.G,SR[r]);for(let z=2;z<N-2;z++)w(G.ox+G.vx,G.oz+z,false);for(let x=2;x<N-2;x++)if(G.cut(x+0.5,G.hz-0.5)!==G.cut(x+0.5,G.hz+0.5)&&x!==G.vx)w(G.ox+x,G.oz+G.hz,true);
+  const L=m.regions[r].L,lx=L.x+L.F/2,f4=(x,z)=>walk(x,z)&&walk(x+1,z)&&walk(x-1,z)&&walk(x,z+1)&&walk(x,z-1);let b=null;for(let d=1;d<8&&!b;d++)for(const a of[0,1,-1,2,-2]){const X=Math.floor(lx)+a,Z=L.y+L.F+d;if(f4(X,Z)){b={x:X+0.5,z:Z+0.5};break;}}RSPOT[r]={boss:b||{x:lx,z:L.y+L.F+2.5},tg:ptR(r,"tg")};}
+ // yeni yerlerin zemini açılır, özel yer ve küçük ayrıntılar konur
+ const Rf=rng(4242),put=(r,x,z,k,o={})=>{const q=I(Math.floor(x),Math.floor(z));if(obj[q]||lm[q]||g[q]===GW)return false;obj[q]=Object.assign({t:"x12",k,x,z,s:Rf()},r?{r}:{},o);return true;},deco=(r,x,z,k)=>DECO.push(Object.assign({x,z,k,s:Rf()},r?{r}:{}));
+ EXT.forEach((E,r)=>{const R=m.regions[r];for(const[x,z,d]of extPts(r))for(let b=-Math.ceil(d);b<=d;b++)for(let a=-Math.ceil(d);a<=d;a++){const X=Math.floor(x)+a,Z=Math.floor(z)+b;if(Math.hypot(X+0.5-x,Z+0.5-z)>d||X<2||Z<2||X>=N-2||Z>=N-2)continue;const q=I(R.ox+X,R.oz+Z),o=obj[q];if(lm[q]||(o&&(o.gate||o.k==="wall"||o.k==="wallR")))continue;if(o)kill(R.ox+X,R.oz+Z);}
+  if(E.big){const x=R.ox+E.big.x,z=R.oz+E.big.z;put(r,x,z,"dev");for(let b=-1;b<=0;b++)for(let a=-2;a<=3;a++){const q=I(Math.floor(x)+a,Math.floor(z)+b);if(!obj[q])obj[q]={t:"occ"};}for(let k=0;k<9;k++){const a=Rf()*6.283,d=2.6+Rf()*1.6;deco(r,x+Math.cos(a)*d,z+1+Math.sin(a)*d*0.8,["stones","column","shard","bone"][k%4]);}}
+  for(const p of E.path)p.forEach(([x,z],k)=>{if(k)deco(r,R.ox+x+(Rf()-0.5)*1.6,R.oz+z+(Rf()-0.5)*1.2,["skull","bone","pots","bone"][(k+p.length)%4]);});
+  for(const[x,z,d]of E.camp)for(let k=0;k<8;k++){const a=Rf()*6.283,e=1+Rf()*(d-1);deco(r,R.ox+x+Math.cos(a)*e,R.oz+z+Math.sin(a)*e,k%3?"bone":"skull");}});
+ // açılan boşluklar: birbirine yakın öbekler hâlinde ağaç, kaya, süs
+ for(let r=0;r<RG.length;r++){const R=m.regions[r],C=CLUSTER[r],X0=extPts(r),GS=r?RG[r].G:SGATE,D0=DECO.filter(d=>(d.r||0)===r);
+  const free=(x,z)=>x>=4&&z>=4&&x<N-4&&z<N-4&&!obj[I(R.ox+x,R.oz+z)]&&!lm[I(R.ox+x,R.oz+z)]&&g[I(R.ox+x,R.oz+z)]===G0,far=(x,z,d)=>!nearI(r,x+0.5,z+0.5)&&!X0.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)&&!GS.some(q=>Math.hypot(q.x-R.ox-x,q.z-R.oz-z)<4.5)&&!m.passes.some(p=>Math.hypot(p.x-R.ox-x,p.z-R.oz-z)<8);
+  const gr=C.g.length?C.g:[["kaya",4,[2,3]]];let n=0;for(let t=0;t<4000&&n<12;t++){const x=5+Math.floor(Rf()*(N-10)),z=5+Math.floor(Rf()*(N-10));if(!free(x,z)||!far(x,z))continue;let cl=false;for(let b=-4;b<=4&&!cl;b++)for(let a=-4;a<=4;a++)if(x+a>=0&&z+b>=0&&x+a<N&&z+b<N&&obj[I(R.ox+x+a,R.oz+z+b)]){cl=true;break;}if(cl)continue;n++;
+   const e=r!==1&&n%3===0&&C.r?[C.r,0,[3,4]]:gr[n%gr.length],k=e[0],f=PROPM[k].f,c=f>1?1:2+Math.floor(Rf()*3);for(let i=0,d=0;i<14&&d<c;i++){const X=x+Math.round((Rf()-0.5)*3.4),Z=z+Math.round((Rf()-0.5)*3);let ok=true;for(let b=0;b<f;b++)for(let a=0;a<f;a++)if(!free(X+a,Z+b)||!far(X+a,Z+b))ok=false;if(!ok)continue;d++;for(let b=0;b<f;b++)for(let a=0;a<f;a++)obj[I(R.ox+X+a,R.oz+Z+b)]=a||b?{t:"occ"}:{t:"m",k,sc:0.85+Rf()*0.35,rot:f>1?0:Rf()*6.28,f};}}
+  const ks=r?RG[r].deco:["pots","bone","bush","stones","bush","pots","skull","column","stones"];for(let t=0,c=0;t<3000&&c<70;t++){const x=3+Rf()*(N-6),z=3+Rf()*(N-6);if(!free(Math.floor(x),Math.floor(z)))continue;const wx=R.ox+x,wz=R.oz+z;if(D0.some(d=>Math.hypot(d.x-wx,d.z-wz)<2.1))continue;c++;deco(r,wx,wz,ks[Math.floor(Rf()*ks.length)]);D0.push(DECO[DECO.length-1]);}}
+ MAP=old;return m;}
+genWorld=(o=>function(){const m=o();return BIGM&&N===N0?growWorld(m):m;})(genWorld);
 // ================= v12: eşya sistemi — zırh parçaları (düşer, seviye atlar, set gücü verir) ve yeni envanter =================
 SLOT_LV.splice(1);// ekstra silah yuvaları kalktı
 const GS=["h","c","b"],GSN={h:()=>L2("Miğfer","Helmet"),c:()=>L2("Göğüslük","Chestplate"),b:()=>L2("Bot","Boots")};
@@ -6302,8 +6366,9 @@ function shapeR(m,r){const g0=m.regions[r],ox=g0.ox,oz=g0.oz,W=m.W,G=(x,z)=>(oz+
  // korunan yerler
  const P=[],add=(x,z,d)=>P.push([x,z,d]);add(g0.S.x-ox+0.5,g0.S.y-oz+0.5,r?3.5:8);const L=g0.L;
  for(const p of m.passes)if(p.a===r||p.b===r){const x=p.x-ox,z=p.z-oz;add(Math.max(0,Math.min(N,x)),Math.max(0,Math.min(N,z)),7);}
- if(r===0){for(const k in PL12)add(PL12[k].x,PL12[k].z,{nest:4.4,cart:4,camp:6.6,well:5,grave:5.2,seal:4.6,trez:2.4}[k]||4);for(const q of GOODS)add(q[0],q[1],2);for(const q of SGATE)add(q.x,q.z,3.2);add(27.5,26.5,4);}
+ if(r===0){for(const k in PL12)add(PL12[k].x,PL12[k].z,{nest:4.4,cart:4,camp:6.6,well:5,grave:5.2,seal:4.6,trez:2.4}[k]||4);for(const q of GOODS)add(q[0],q[1],2);for(const q of SGATE)add(q.x,q.z,3.2);add(SEC0.x,SEC0.z,4);}
  else{const Q=RG[r];for(const k in Q.pl)add(Q.pl[k][0],Q.pl[k][1],{nest:4.4,find1:4.2,camp:6.4,puz:5,find2:5.4,seal:4.6,trez:2.6,tg:3.6,def:5}[k]||4);for(const q of Q.goods)add(q[0],q[1],2.2);for(const q of Q.G)add(q.x-ox,q.z-oz,3.2);}
+ if(typeof EXT!=="undefined")for(const q of extPts(r))add(q[0],q[1],q[2]);
  const keep0=(x,z)=>{if(x>=L.x-ox-3&&x<L.x-ox+L.F+3&&z>=L.y-oz-2&&z<L.y-oz+L.F+6)return true;for(const[a,b,d]of P)if((a-x-0.5)*(a-x-0.5)+(b-z-0.5)*(b-z-0.5)<d*d)return true;return false;};
  const KM=new Int8Array(N*N).fill(-1),keep=(x,z)=>{if(x<0||z<0||x>=N||z>=N)return keep0(x,z);const k=z*N+x;if(KM[k]<0)KM[k]=keep0(x,z)?1:0;return KM[k]===1;};
  const gate=q=>{const o=m.obj[q];return o&&o.t==="altar"&&o.gate;},op=(x,z)=>{const q=G(x,z),t=m.g[q];return !m.lm[q]&&(!m.obj[q]||gate(q))&&t!==GW&&t!==GV&&t!==GR;};
@@ -6339,6 +6404,29 @@ buildRidge=(o=>function(mb,i,j,th,rr){const q=shIn(i,j);if(!q||shPass(i,j))retur
  else if(rr()<0.34)rockMesh(mb,i+0.5,gy-0.35,j+0.5,0.95+rr()*0.5,(south?0.5:1)+rr()*1.0,0.9+rr()*0.5,mulc(c,0.93),sd,sn,5,8,true);})(buildRidge);
 // haritalarda kayalık gece renginde kalır: bölgeler kare değil, kendi biçimiyle görünür
 buildMinimap=(o=>function(){o();if(!MSHAPE||!mmCanvas)return;const x=mmCanvas.getContext("2d");for(let r=0;r<SHPD.length;r++){const D=SHPD[r],g=MAP.regions[r];if(!D)continue;for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(MAP.g[(g.oz+j)*MAP.W+g.ox+i]!==GR)continue;let e=false;for(let b=-1;b<=1&&!e;b++)for(let a=-1;a<=1;a++)if(shOpen(g.ox+i+a,g.oz+j+b)){e=true;break;}x.fillStyle=e?"#6d4f86":"#2f2046";x.fillRect(g.ox+i,g.oz+j,1,1);}}})(buildMinimap);
+// ================= v12: büyüyen haritalardaki yeni yerler — saklı sandıklar, güçlü yaratık kampı, gömülü dev =================
+// ---- Uruşa: yarısı kuma gömülü dev heykel ----
+B12.dev=function(mb,o){const{x,z}=o,c=[hex("#e6d5b2"),hex("#d2bd94"),hex("#b59d75")],d=hex("#8d7755"),gd=K12.gold,tl=K12.teal,td=K12.tealD,B=M4.chain(M4.T(x,-0.25,z-0.3),M4.Rz(-0.16),M4.Rx(-0.2),M4.S(1.25,1.25,1.25)),T=(...a)=>mb.xf(M4.chain(B,...a));mb.smooth=false;
+ T();mb.bbox(-1.75,0,-0.75,1.75,1.25,0.75,0.28,c[0],c[1],c[2],2,0.1);mb.bbox(-1.5,1.1,-0.62,1.5,1.62,0.62,0.24,c[0],c[1],c[2],2,0.12);// omuzlar
+ for(let k=0;k<5;k++)mb.box(-1.1+k*0.46,0.35,0.72,-0.8+k*0.46,1.15,0.82,k%2?gd:tl,k%2?gd:td);mb.box(-1.25,1.15,0.6,1.25,1.3,0.76,gd,gd);// gerdanlık
+ mb.bbox(-0.42,1.5,-0.4,0.42,1.95,0.36,0.08,c[1],c[2],c[2]);mb.bbox(-0.82,1.8,-0.72,0.82,3.35,0.66,0.2,c[0],c[1],c[2],2,0.04);// boyun, baş
+ mb.bbox(-0.66,1.35,0.42,0.66,2.35,0.98,0.14,c[1],d,d,2,0.08);for(let r=0;r<4;r++)for(let k=0;k<5;k++)mb.box(-0.58+k*0.24,1.42+r*0.22,0.96,-0.42+k*0.24,1.56+r*0.22,1.04,c[0],c[2]);// sakal
+ mb.box(-0.34,2.36,0.64,0.34,2.46,0.76,d,d);mb.bbox(-0.13,2.4,0.6,0.13,2.9,0.92,0.04,c[0],c[1],c[2]);// ağız, burun
+ for(const s of[-1,1]){mb.box(s*0.4-0.2,2.72,0.62,s*0.4+0.2,2.92,0.7,d,d);mb.box(s*0.4-0.11,2.75,0.68,s*0.4+0.11,2.89,0.73,hex("#7df0e2"),hex("#7df0e2"),null,1);mb.box(s*0.4-0.27,2.96,0.6,s*0.4+0.27,3.06,0.8,c[2],d);mb.bbox(s*0.95-0.16,1.75,-0.5,s*0.95+0.16,3.0,0.3,0.07,c[1],c[2],d);}// gözler, kaşlar, saç
+ mb.bbox(-0.94,3.2,-0.82,0.94,3.5,0.78,0.06,gd,hex("#b9832a"),hex("#9a6a1f"));mb.smooth=true;mb.cyl(0,3.48,0,0.8,0.62,0.75,12,c[0],true,0,c[1]);mb.smooth=false;for(let k=0;k<6;k++){const a=k/6*6.283+0.52;mb.box(Math.cos(a)*0.7-0.08,3.62,Math.sin(a)*0.7-0.08,Math.cos(a)*0.7+0.08,3.95,Math.sin(a)*0.7+0.08,k%2?tl:gd,k%2?td:gd);}// taç
+ // kumdan çıkan el
+ mb.xf(M4.chain(M4.T(x+2.95,-0.2,z+0.45),M4.Rz(-0.22),M4.Rx(-0.1),M4.S(1.2,1.2,1.2)));mb.bbox(-0.3,0,-0.26,0.3,0.95,0.26,0.08,c[1],c[2],d);mb.box(-0.34,0.55,-0.3,0.34,0.72,0.3,gd,gd);mb.bbox(-0.36,0.92,-0.22,0.36,1.5,0.22,0.07,c[0],c[1],c[2]);for(let k=0;k<4;k++)mb.bbox(-0.35+k*0.18,1.46,-0.1,-0.2+k*0.18,[1.86,1.98,1.94,1.78][k],0.12,0.03,c[0],c[1],c[2]);mb.bbox(-0.56,1.05,-0.1,-0.34,1.5,0.12,0.03,c[0],c[1],c[2]);mb.xf(null);
+ // önüne yığılmış kum ve düşen parçalar
+ mb.smooth=true;mb.sph(x-0.5,-0.2,z+0.75,3.0,0.66,1.4,K12.sand,7,14,0,true);mb.sph(x+2.4,-0.2,z+0.6,1.5,0.42,0.9,K12.sandD,6,12,0,true);mb.smooth=false;rock12(mb,x-2.9,z+1.1,0.36,0.34,5);rock12(mb,x+0.9,z+1.5,0.26,0.22,9);};
+// ---- güçlü yaratık: iri, sağlam, iyi ganimet ----
+setupSpecials=(o=>function(){o();if(!BIGM)return;const c=EXT[0].camp[1];for(const L of[ENEMIES,LOCK12])for(const e of L)if(e.r===0&&e.elite&&Math.hypot(e.camp.x-c[0],e.camp.z-c[1])<5){e.big12=1;e.hpMax=e.hp=Math.round(e.hpMax*1.9);e.dmg=Math.round(e.dmg*1.25);e.lv=11;e.sc*=1.22;}})(setupSpecials);
+onKill=(o=>function(e){o(e);if(!e.big12)return;const r=Math.max(0,Math.min(6,e.r|0));TPC.n+=3;saveTP();updTP(true);addFloat(e.x,2.6,e.z,"+3"+L2(" tablet parçası"," tablet fragments"),"#ffcf7a",true);if(Math.random()<0.35)setTimeout(()=>gearDrop(e.x+0.8,e.z,r),250);})(onKill);
+// ---- saklı sandıklar: bir kez açılır; yaklaşınca parıldar ----
+let HZD=[];try{HZD=JSON.parse(__LS.getItem("arin_hz")||"[]")||[];}catch(e){}
+const hzL=[];EXT.forEach((E,r)=>E.chest.forEach(c=>hzL.push(Object.assign({r},c))));const hzP=c=>{const g=MAP.regions[c.r];return{x:g.ox+c.x,z:g.oz+c.z};},hzOn=c=>BIGM&&!HZD.includes(c.id)&&(c.r?SR[c.r]:SECO)>c.s;
+let hzT=0;progTick=(o=>function(dt){o(dt);if(!MAP||!BIGM||PL.dead>0||(hzT-=dt)>0)return;hzT=0.12;for(const c of hzL){if(c.r!==CURR||!hzOn(c))continue;const p=hzP(c),d=Math.hypot(P.x-p.x,P.z-p.z);if(d<7&&Math.random()<0.25)fxSparks(p.x,0.7,p.z,3,"255,220,120",1.6);
+  if(d<1.35){HZD.push(c.id);try{__LS.setItem("arin_hz",JSON.stringify(HZD));}catch(e){}evGive(c.w);chFX(p);const w=c.w,t=[];if(w.g)t.push(fmtN(w.g)+L2(" altın"," gold"));if(w.k)t.push(w.k+L2(" anahtar"," keys"));if(w.t)t.push(w.t+L2(" tablet parçası"," tablet fragments"));const A=hzL.filter(q=>q.r===c.r),n=A.filter(q=>HZD.includes(q.id)).length;banner(L2("Saklı sandık bulundu! ","Hidden chest found! ")+n+"/"+A.length,"+"+t.join(" · +"));}}})(progTick);
+gateParts=(o=>function(){const r=o();if(!MAP||!BIGM)return r;const tt=performance.now()/1000;for(const c of hzL){if(!hzOn(c))continue;const p=hzP(c);if(Math.hypot(p.x-cam.x,p.z-cam.z)<18)r.push([CHM,M4.chain(M4.T(p.x,0,p.z),M4.Ry(Math.sin(tt*1.3)*0.12),M4.S(1.15,1.15,1.15)),[1.1,1.05,1]]);}return r;})(gateParts);
 // ================= v12: menüler açıkken oyun arkada sürer; can azalınca kırmızı uyarı =================
 const chopEl=document.getElementById("chop"),lowEl=document.createElement("div");lowEl.id="lowhp";document.body.appendChild(lowEl);
 // yalnız sandık açılışı, reklam, ayarlar/profil ve keşif anı oyunu durdurur
@@ -6395,7 +6483,7 @@ const VD={
  const pan=document.getElementById("tppan");
  new MutationObserver(()=>{const b=pan.querySelector(".tpi");if(!b||b.querySelector(".r12"))return;
   const mk=(t,f)=>{const u=document.createElement("u");u.className="r12";u.textContent=t;u.style.background="linear-gradient(#35b8a8,#136f66)";u.style.color="#fff";u.onclick=f;b.insertBefore(u,b.querySelector(".x"));};
-  mk(L2("Uruşa'yı baştan oyna","Replay Urusha"),()=>{PROG.guard[0]=false;PROG.open[0]=false;PROG.altar=false;PROG.disc[0]=false;CHN.i[0]=0;CHN.p[0]=0;CHN.b[0]=0;saveProg();saveChain();try{__LS.setItem("arin_crg","0");__LS.setItem("arin_ch12","1");}catch(e){}location.reload();});
+  mk(L2("Uruşa'yı baştan oyna","Replay Urusha"),()=>{PROG.guard[0]=false;PROG.open[0]=false;PROG.altar=false;PROG.disc[0]=false;CHN.i[0]=0;CHN.p[0]=0;CHN.b[0]=0;saveProg();saveChain();try{__LS.setItem("arin_crg","0");__LS.setItem("arin_hz","[]");__LS.setItem("arin_ch12","1");}catch(e){}location.reload();});
   mk(L2("Sıfırdan başla (deneme)","New game (test)"),()=>{if(!confirm(L2("Deneme kaydın silinir, canlı oyunun etkilenmez. Emin misin?","Your test save will be erased, the live game is not affected. Sure?")))return;const lang=__LS.getItem("arin_lang");(function(){for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("dnm_")===0&&k!=="dnm__init")localStorage.removeItem(k);}})();try{__LS.setItem("arin_lang",lang||"tr");}catch(e){}location.reload();});
   // deneme: sıradaki haritaya atla (o haritaya uygun seviye ve silahla)
   const nr=Math.max(CURR,PROG.open.findIndex((o,i)=>i<ACTIVE_REGIONS-1&&!o));if(nr>=0&&nr+1<ACTIVE_REGIONS)mk(L2("Atla: ","Skip to: ")+THEMES[nr+1].name,()=>{const r=nr+1;if(!confirm(L2("Deneme: "+THEMES[r].name+" haritasına geçilsin mi? Önceki haritalar bitmiş sayılır.","Test: go to "+THEMES[r].name+"? Earlier maps will count as finished.")))return;
@@ -6406,14 +6494,14 @@ const VD={
   mk(L2("Rünleri aç ve 60 rün ver","Unlock runes, give 60"),()=>{RUN.on=true;for(let i=0;i<60;i++)runAdd(rRnd(Math.min(6,Math.floor(i/9))));runSync();banner(L2("Rünler verildi","Runes given"),"");});
   mk(L2("Kan Ayı'nı şimdi başlat (20 dk)","Start Blood Moon now (20 min)"),()=>{KAN.force=Date.now()+1200000;hpClose();});
   mk(L2("Ücretli bilet sırasını aç (deneme)","Unlock premium pass rows (test)"),()=>{PASS.pl=PASS.ps=true;passSave();evDot();banner(L2("Biletler açıldı","Passes unlocked"),"");});
-  mk(MSHAPE?L2("Haritayı eski kare haline döndür","Switch back to old square maps"):L2("Yeni kıvrımlı haritaya geç","Switch to new curved maps"),()=>{try{__LS.setItem("arin_oldmap",MSHAPE?"1":"0");}catch(e){}location.reload();});
+  mk(MSHAPE?L2("Eski küçük haritaya dön","Switch back to old small maps"):L2("Yeni büyük haritaya geç","Switch to new big maps"),()=>{try{__LS.setItem("arin_oldmap",MSHAPE?"1":"0");}catch(e){}location.reload();});
   mk(L2("10 seviye atla","Gain 10 levels"),()=>{for(let i=0;i<10;i++)gainXP(xpNeed(LV.l));applyLv();updHUD();});
   mk(L2("Sandık dene: elmas, anahtar, Göksel ver","Chests: give gems, keys, Celestial"),()=>{GEM.d+=5000;saveGem();updGem(true);KEYS.k+=50;SHAPI.saveKeys();SH12.GK.n+=5;SH12.saveGK();GOLD.g+=1e7;saveGold();updGold(true);});
   mk(L2("Reklam teklifini şimdi göster","Show ad offer now"),()=>{hpClose();adOffer(true);});
  }).observe(pan,{childList:true});
  try{localStorage.removeItem("arin_ztest");}catch(e){}
  const hpClose=()=>{const q=pan;q.classList.remove("show");};
- window.__v12={get MAP(){return MAP;},walk:(x,z)=>walk(x,z),blocked:(x,z)=>blocked(x,z),ptRR:(r,k)=>ptR(r,k),RGG:()=>RG,SRR:SR,RSPOT,ZG,ZIG,KAN,PASS,get KP(){return KP;},zGo,zEnd,pWait,evDot:()=>evDot(),PST,st:(k,h)=>stApply(k,h),RUN,JEW,RVC:()=>RVC,runAdd,runSet,runMerge,runPick,runCnt,runSync,jewAdd,runFound,rRoll,rBest,pw:()=>pwNow(),PL,CARRY,VD,HERO,SAPI,FIST,FV,M3,get m3m(){return M3.hero;},get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
+ window.__v12={get MAP(){return MAP;},walk:(x,z)=>walk(x,z),blocked:(x,z)=>blocked(x,z),ptRR:(r,k)=>ptR(r,k),RGG:()=>RG,SRR:SR,RSPOT,ZG,ZIG,KAN,PASS,get KP(){return KP;},zGo,zEnd,pWait,evDot:()=>evDot(),PST,st:(k,h)=>stApply(k,h),RUN,JEW,RVC:()=>RVC,runAdd,runSet,runMerge,runPick,runCnt,runSync,jewAdd,runFound,rRoll,rBest,pw:()=>pwNow(),PL,CARRY,VD,HERO,SAPI,FIST,FV,M3,get m3m(){return M3.hero;},get GEAR(){return GEAR;},gearAdd,gearSync,gearDrop,adOffer,ADS,setCheck,levelUpFX:()=>levelUpFX(),tierUpFX:()=>tierUpFX(),SK,damageEnemy:(e,n,c)=>damageEnemy(e,n,c),spawnG:r=>spawnGuardian(r),chBoom,chFX:p=>chFX(p),KFX,get FXL(){return FX.length;},CMB,RG,STV,get LVo(){return LV;},WSTATE,applyLv:()=>applyLv(),WD:()=>weapDamage(),SR,PZR,ptR,secR,RST,DFR,get LOCKR(){return LOCKR;},pPos,pHint,tgtR:r=>chTarget(r),progR:r=>chProg(r),cur:r=>chCur(r),warp(r,i){for(let q=0;q<r;q++){PROG.guard[q]=PROG.open[q]=true;CHN.i[q]=chainFor(q).length;if(q)PROG.tab[q]=true;}CHN.i[r]=i||0;CHN.p[r]=0;chBase(r);saveProg();saveChain();},Z:ZEQ,ZLV,ZFX,chain:CHN,get s(){return SECO;},get E(){return ENEMIES;},secAt,done0,PUZ,DEF,PL12,SGATE,GOODS,get cine(){return CINE;},LV,get TPC(){return TPC;},upStat,get trz(){return TRZ;},set trzT(v){trzT=v;},free,walk,tgt:()=>chTarget(0),prog:()=>chProg(0),open:()=>openStarter(),oSec:s=>openSec(s),HZD,big:()=>BIGM,AUTO,joy,keys,spots:regSpots,G:()=>GOLD.g,equipS:k=>equip(k)};
 }
 
 }

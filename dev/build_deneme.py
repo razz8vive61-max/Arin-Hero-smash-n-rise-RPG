@@ -23,6 +23,9 @@ def rep1(a, b):
     global out
     assert out.count(a) == 1, a
     out = out.replace(a, b)
+# harita ölçüsü: yeni 66, eski 54 (arin_oldmap=1)
+rep1('const N=54,GRID=3,WS=N*GRID,PASSW=3;', 'let N=54;const GRID=3,PASSW=3;let WS=N*GRID;')
+rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const CELLN=(()=>{try{return __LS.getItem("arin_oldmap")==="1"?54:66;}catch(e){return 66;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
 rep1('uniform sampler2D uCov;', 'uniform sampler2D uCov;uniform sampler2D uUR;uniform float uURon;uniform sampler2D uBG;uniform float uBGon;')
 rep1(' float pm=smoothstep(0.42,0.62,gd.r+(n3-0.5)*0.16);',
      ' if(rg<0.5&&uURon>0.5){vec2 tu=clamp(uv/54.0,0.0,1.0);c=texture2D(uUR,tu).rgb*0.92;PCc=c*1.12+vec3(0.02,0.015,0.0);}'
@@ -177,6 +180,9 @@ out = re.sub(r'<style>.*?</style>', recolor, out, flags=re.S)
 out = re.sub(r'textContent=`[^`]*`', recolor, out)
 out = re.sub(r'st\.textContent="#abtn[^"]*"', recolor, out)
 
+# gölgelendiricideki bölge ölçüsü haritayla aynı
+assert len(re.findall(r'(?<![\d.])54\.0(?!\d)', out)) >= 6
+out = re.sub(r'(?<![\d.])54\.0(?!\d)', '${CELLN}.0', out); out = re.sub(r'(?<![\d.])162\.0(?!\d)', '${CELLN*3}.0', out)
 # 2b) İngilizce çeviriler sözlüğe eklenir
 tr=json.load(open(os.path.join(ROOT,'dev','tr_en.json'),encoding='utf-8'))
 anchor='"Hançer": "Dagger",'

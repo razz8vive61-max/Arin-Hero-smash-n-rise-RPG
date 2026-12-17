@@ -7,8 +7,9 @@ function shapeR(m,r){const g0=m.regions[r],ox=g0.ox,oz=g0.oz,W=m.W,G=(x,z)=>(oz+
  // korunan yerler
  const P=[],add=(x,z,d)=>P.push([x,z,d]);add(g0.S.x-ox+0.5,g0.S.y-oz+0.5,r?3.5:8);const L=g0.L;
  for(const p of m.passes)if(p.a===r||p.b===r){const x=p.x-ox,z=p.z-oz;add(Math.max(0,Math.min(N,x)),Math.max(0,Math.min(N,z)),7);}
- if(r===0){for(const k in PL12)add(PL12[k].x,PL12[k].z,{nest:4.4,cart:4,camp:6.6,well:5,grave:5.2,seal:4.6,trez:2.4}[k]||4);for(const q of GOODS)add(q[0],q[1],2);for(const q of SGATE)add(q.x,q.z,3.2);add(27.5,26.5,4);}
+ if(r===0){for(const k in PL12)add(PL12[k].x,PL12[k].z,{nest:4.4,cart:4,camp:6.6,well:5,grave:5.2,seal:4.6,trez:2.4}[k]||4);for(const q of GOODS)add(q[0],q[1],2);for(const q of SGATE)add(q.x,q.z,3.2);add(SEC0.x,SEC0.z,4);}
  else{const Q=RG[r];for(const k in Q.pl)add(Q.pl[k][0],Q.pl[k][1],{nest:4.4,find1:4.2,camp:6.4,puz:5,find2:5.4,seal:4.6,trez:2.6,tg:3.6,def:5}[k]||4);for(const q of Q.goods)add(q[0],q[1],2.2);for(const q of Q.G)add(q.x-ox,q.z-oz,3.2);}
+ if(typeof EXT!=="undefined")for(const q of extPts(r))add(q[0],q[1],q[2]);
  const keep0=(x,z)=>{if(x>=L.x-ox-3&&x<L.x-ox+L.F+3&&z>=L.y-oz-2&&z<L.y-oz+L.F+6)return true;for(const[a,b,d]of P)if((a-x-0.5)*(a-x-0.5)+(b-z-0.5)*(b-z-0.5)<d*d)return true;return false;};
  const KM=new Int8Array(N*N).fill(-1),keep=(x,z)=>{if(x<0||z<0||x>=N||z>=N)return keep0(x,z);const k=z*N+x;if(KM[k]<0)KM[k]=keep0(x,z)?1:0;return KM[k]===1;};
  const gate=q=>{const o=m.obj[q];return o&&o.t==="altar"&&o.gate;},op=(x,z)=>{const q=G(x,z),t=m.g[q];return !m.lm[q]&&(!m.obj[q]||gate(q))&&t!==GW&&t!==GV&&t!==GR;};
