@@ -99,7 +99,7 @@ out = out.replace('SPEED.toFixed(1)', '(SPEED*ST_ms()).toFixed(1)')
 rep1('toScreen([P.x,1.85,P.z]);hpEl', 'toScreen([P.x,ZEQ.h>=0?2.4:2.16,P.z]);hpEl')
 rep1('d=4.4,tg=[P.x,gy+0.64,P.z],ey=[P.x+Math.sin(a)*d,gy+1.3,', 'zh=ZEQ.h>=0,d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.45:1.3),')
 # yaratıkların hafif kopyaları (30 bin yerine 7 bin üçgen): models/l/
-rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(name==="guard"||name.indexOf("n/")===0?"l/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
+rep1('fetch(BASE+name+".glb"+(', 'fetch(BASE+(LITE.has(name)||name.indexOf("n/")===0?"m/"+name.split("/").pop():name==="arin"?"z/arin":name)+".glb"+(')
 # "seçkin" kelimesi oyuncuya gösterilmez (metinler ve İngilizce sözlük birlikte değişir)
 for a, b in [('seçkin savaşçısını yen','iri yarı yaratığını yen'),('seçkin bekçiyi devir','iri yarı yaratığı devir'),('seçkin bekçi daha devir','iri yarı yaratık daha devir'),
              ('seçkin düşman yen','iri yarı yaratık yen'),('Seçkin düşmanlardan','İri yarı yaratıklardan'),('seçkin düşmanlardan','iri yarı yaratıklardan'),
@@ -120,6 +120,8 @@ rep1('d=zh?5.0:4.4,tg=[P.x,gy+(zh?0.8:0.64),P.z],ey=[P.x+Math.sin(a)*d,gy+(zh?1.
 rep1('if(UIP.k==="gor")PAN.gor.querySelector(".bd").innerHTML=questHTML();', 'if(UIP.k==="gor"&&typeof questTick==="function")questTick();')
 # envanterde silahlar elde dev gibi durmasın: boy ve kalınlık ayrı küçülür, yüzü oyuncuya döner (WINV: v12_yz4_menu.js); oyun içi boy aynı
 rep1('const s=cfg.s,sg=cfg.side==="Right"?-1:1,', 'const wv=invOpen&&window.WINV?WINV(EQ,WEAP):null;if(wv&&wv[2]){const ra=wv[2]*(cfg.side==="Right"||EQ==="bow"?1:-1),c=Math.cos(ra),q=Math.sin(ra),A=X;X=X.map((v,i)=>v*c+Z[i]*q);Z=Z.map((v,i)=>v*c-A[i]*q);}const s=cfg.s*(wv?wv[0]:1),sw=cfg.s*(wv?wv[1]:1),sg=cfg.side==="Right"?-1:1,')
+# hafif kopyalar (models/m): yaratıklar ~3 bin, muhafızlar ~8 bin üçgen, yalnız renk dokusu
+rep1('const BASE="models/";', 'const BASE="models/",LITE=new Set(["clay","salt","guard","urusa","karakum","tuz","sazlik","hayasa"]);')
 rep1('return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,gc[0]-(Y[0]*cfg.gy+X[0]*gx)*s,gc[1]-(Y[1]*cfg.gy+X[1]*gx)*s,gc[2]-(Y[2]*cfg.gy+X[2]*gx)*s,1];',
      'return[X[0]*sw,X[1]*sw,X[2]*sw,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*sw,Z[1]*sw,Z[2]*sw,0,gc[0]-Y[0]*gy*s-X[0]*gx*sw,gc[1]-Y[1]*gy*s-X[1]*gx*sw,gc[2]-Y[2]*gy*s-X[2]*gx*sw,1];')
 # haritalar: mor sis, altın çerçeve
@@ -142,10 +144,10 @@ rep1('if(e.atk>0){e.atk+=dt/(e.aw||0.85);', 'if(e.atk>0){window.__hb=e;e.atk+=dt
 # harita şekli (v12_yz8b_sekil.js): kayalık yüksekliği
 rep1('rh[k]=SH[st]*(0.7+', 'rh[k]=(window.SHH?SHH(k,x,z,SH[st]):SH[st])*(0.7+')
 # ===== akıcılık: kare süresi yumuşatılır, yürünen yöndeki zemin önceden ve küçük parçalarla hazırlanır =====
-rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));', 'function loop(t){if(needResize){needResize=false;resize();}const dt=gDt(Math.max(0,Math.min(0.05,(t-last)/1000)));')
+rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.max(0,Math.min(0.05,(t-last)/1000));', 'function loop(t){if(fpsSkip(t)){requestAnimationFrame(loop);return;}if(needResize){needResize=false;resize();}const dt=gDt(Math.max(0,Math.min(0.05,(t-last)/1000)));')
 rep1('const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;', 'const d0=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz),d=d0<14.5?d0:Math.max(14.5,Math.min(d0,Math.hypot((ci+0.5)*CH-px-(P.vx||0)*1.5,(cj+0.5)*CH-pz-(P.vz||0)*1.5)+2));const key=ci+","+cj;')
 rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.getElementById("ov");let oc=ov.getContext("2d");')
-rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=need.length&&need[0][0]<19?6:3;')
+rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=sBud(need.length?need[0][0]:99);')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
