@@ -21,7 +21,9 @@ fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f));
 fs.copyFileSync(path.join(ROOT, GAME), path.join(WWW, 'index.html'));
-for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true });
+// Heavy originals that the game no longer loads (it uses the light copies in models/m and models/z).
+const SKIP = new Set(['l', 'n', 'p', 'arin.glb', 'clay.glb', 'salt.glb', 'guard.glb', 'urusa.glb', 'karakum.glb', 'tuz.glb', 'sazlik.glb', 'hayasa.glb'].map(f => path.join(ROOT, 'models', f)));
+for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true, filter: f => !SKIP.has(f) });
 
 // The service worker is for the web version only; the app ships its files inside.
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
