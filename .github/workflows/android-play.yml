@@ -2,7 +2,8 @@ name: Android PLAY bundle (unsigned)
 
 on:
   push:
-    tags: ['play-v*']
+    branches: [capacitor]
+    paths: ['mobile/play-release.json'] # raise the version there to build a new Play bundle
 
 permissions:
   contents: write
@@ -19,13 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Tag format: play-v<versionCode>-<versionName>[-live]; "-live" switches the real ads on.
-      - name: Read version from tag
+      - name: Read version
         run: |
-          T="${GITHUB_REF_NAME#play-v}"
-          case "$T" in *-live) echo "ARIN_ADS=live" >> "$GITHUB_ENV"; T="${T%-live}";; esac
-          echo "ARIN_VERSION_CODE=${T%%-*}" >> "$GITHUB_ENV"
-          echo "ARIN_VERSION_NAME=${T#*-}" >> "$GITHUB_ENV"
+          node -e 'const r=require("./mobile/play-release.json");console.log("ARIN_VERSION_CODE="+r.versionCode+"\nARIN_VERSION_NAME="+r.versionName+"\nPLAY_TAG=play-"+r.versionCode+(r.realAds===true?"\nARIN_ADS=live":""))' | tee -a "$GITHUB_ENV"
       - name: Build the release game and web files
         env:
           ARIN_GAME: index.html
@@ -45,5 +42,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" unsigned.aab --prerelease \
-            --title "Play bundle $GITHUB_REF_NAME (unsigned)" --notes "Unsigned, cannot be installed or uploaded as is."
+          gh release delete "$PLAY_TAG" --yes --cleanup-tag || true
+          gh release create "$PLAY_TAG" unsigned.aab --target "$GITHUB_SHA" --prerelease \
+            --title "Play bundle $PLAY_TAG (unsigned)" --notes "Unsigned, cannot be installed or uploaded as is."
