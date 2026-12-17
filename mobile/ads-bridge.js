@@ -38,21 +38,6 @@
     }
   };
 
-  // Test-only button to check that ads work on the phone.
-  function addTestButton() {
-    var b = document.createElement('button');
-    b.textContent = 'REKLAM TEST';
-    b.style.cssText = 'position:fixed;left:8px;top:45%;z-index:99999;padding:8px 10px;border-radius:10px;' +
-      'border:2px solid #d4a24c;background:#8b2e1a;color:#fff;font:bold 12px sans-serif;opacity:.85';
-    b.onclick = function () {
-      b.disabled = true; b.textContent = '...';
-      window.ArinAds.showRewarded().then(function (ok) {
-        b.disabled = false; b.textContent = 'REKLAM TEST';
-        alert(ok ? 'Reklam izlendi ✓' : ('Reklam olmadı.\n' + (window.ArinAds.lastError() || 'Reklam yarıda kapatıldı (ödül yok)')));
-      });
-    };
-    document.body.appendChild(b);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addTestButton);
-  else addTestButton();
+  // The game calls this name.
+  window.ArinAds.rewarded = window.ArinAds.showRewarded;
 })();
