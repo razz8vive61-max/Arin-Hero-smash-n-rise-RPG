@@ -7,10 +7,8 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  const NM=()=>[L2("Ahşap","Wood"),L2("Bakır","Copper"),L2("Bronz","Bronze"),L2("Demir","Iron"),L2("Obsidyen","Obsidian"),L2("Altın-Lapis","Gold-Lapis"),L2("Göksel","Celestial")];
  const IN=()=>[L2("Günlük sürpriz","Daily surprise"),L2("Tablet parçası","Tablet fragments"),L2("Silah","Weapon"),L2("Rün","Rune"),L2("Zırh","Armor"),L2("Takı","Jewelry"),rOn()?L2("Zırh · rün · sürpriz","Armor · rune · surprise"):L2("Zırh · parça · sürpriz","Armor · fragments · surprise")];
  const avg=H=>(GOLD_MOB[Math.min(4,H)][0]+GOLD_MOB[Math.min(4,H)][1])/2,rd=v=>{const k=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.round(v/k)*k;};
- const pr=t=>t===1?A.CPRICE[hiR()]*10:A.CPRICE[A.hiTier()];
- // günlük altın sınırı: Bakır 100; Bronz haritayla büyür. Anahtarla, elmasla, reklamla açılanlar sayılmaz.
- const BLIM=[100,150,200,250,300],lim=t=>t===1?100:BLIM[Math.min(BLIM.length-1,hiR())];
- const gd=()=>{const d=A.today();if(!A.CH2.g||A.CH2.g.day!==d)A.CH2.g={day:d,1:0,2:0};return A.CH2.g;},lf=t=>Math.max(0,lim(t)-gd()[t]);
+ // günlük sınır yok; Bronz ~20 yaratık, Bakır ~31-42 yaratık altını eder
+ const BPR=[600,3000,15000,65000,300000,1500000,7500000],pr=t=>t===1?A.CPRICE[hiR()]*10:BPR[hiR()];
  const big=(c)=>`<span class="rw"><i class="${c}"></i></span>`;
  // ---- ödüller ----
  const rGold=m=>{const n=rd(avg(hiR())*m);GOLD.g+=n;saveGold();updGold(true);return{c:"#ffd35a",head:L2("Altın","Gold"),img:big("cn"),name:"+"+fmtN(n),sub:L2("altın","gold")};};
@@ -30,15 +28,13 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  const say=m=>{MSG=m;render();};
  // ---- açma yolları: altın, anahtar, elmas, reklam, bedava, stok ----
  function open(t,m,how){A.dayFix();
-  if(how==="g"&&m>lf(t))return say(lf(t)?L2(`Bugün altınla ${lf(t)} sandık daha açabilirsin`,`You can open ${lf(t)} more with gold today`):t===2?L2("Bugünkü altın sınırı doldu · anahtarla açmaya devam edebilirsin","Daily gold limit reached · you can keep opening with keys"):L2("Bugünkü altın sınırı doldu","Daily gold limit reached"));
   if(how==="g"){const c=pr(t)*m;if(GOLD.g<c)return say(L2("Yeterli altının yok","Not enough gold"));GOLD.g-=c;saveGold();updGold();}
   else if(how==="k"){if(KEYS.k<m)return say(L2("Anahtarın yok · görevlerden ve muhafızlardan kazanılır","No keys · earned from quests and guardians"));KEYS.k-=m;A.saveKeys();}
   else if(how==="d"){const c=m===10?DP[t][1]:DP[t][0]*m;if(GEM.d<c)return say(L2("Yeterli elmasın yok","Not enough gems"));GEM.d-=c;saveGem();updGem(true);}
   else if(how==="f"){if(FR===A.today())return render();FR=A.today();try{localStorage.setItem("arin_free",FR);}catch(e){}dotS();}
   else if(how==="s"){if(GK.n<m)return render();GK.n-=m;saveGK();}
-  if(how==="g"){gd()[t]+=m;A.saveCh2();}
   const res=many(t,m);let ag=null;const one=L2("Bir tane daha aç","Open another"),ten=L2("10 Aç","Open 10");
-  if(how==="g"&&GOLD.g>=pr(t)*m&&lf(t)>=m)ag={t:(m===10?ten:one)+" · "+fmtN(pr(t)*m)+" 🪙",f:()=>open(t,m,how)};
+  if(how==="g"&&GOLD.g>=pr(t)*m)ag={t:(m===10?ten:one)+" · "+fmtN(pr(t)*m)+" 🪙",f:()=>open(t,m,how)};
   else if(how==="k"&&KEYS.k>=m)ag={t:(m===10?ten:one)+" · "+m+" 🔑",f:()=>open(t,m,how)};
   else if(how==="d"&&GEM.d>=DP[t][m===10?1:0])ag={t:(m===10?ten:one)+" · "+DP[t][m===10?1:0]+" 💎",f:()=>open(t,m,how)};
   else if(how==="s"&&GK.n>=1)ag={t:one+" · x"+GK.n,f:()=>open(t,1,"s")};
@@ -47,14 +43,14 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  // ---- mağaza ekranı ----
  function card(t){const c=TIER_COL[t],soon=t===3&&!rOn(),G='<i class="cn"></i>',D='<i class="gm"></i>',K=A.KEY_SVG("#3a1a04"),b=(cls,how,m,h,ok)=>`<u class="${cls} ${ok?"":"no"}" data-t="${t}" data-h="${how}" data-n="${m}">${h}</u>`;let bt="";
   if(t===0){const f=FR!==A.today();bt=f?b("b f","f",1,L2("BEDAVA","FREE"),true):`<u class="b off">${L2("Yarın bedava","Free tomorrow")}</u>`;}
-  else if(t===1)bt=b("b","g",1,G+fmtN(pr(1)),GOLD.g>=pr(1)&&lf(1)>0)+`<div class="two">${b("b s","g",10,"x10 "+G+fmtN(pr(1)*10),GOLD.g>=pr(1)*10&&lf(1)>=10)}</div>`;
-  else if(t===2){const k=KEYS.k>=10?10:1;bt=b("b","g",1,G+fmtN(pr(2)),GOLD.g>=pr(2)&&lf(2)>0)+`<div class="two">${b("b s","g",10,"x10",GOLD.g>=pr(2)*10&&lf(2)>=10)}${b("b s k","k",k,K+k,KEYS.k>=k)}</div>`;}
+  else if(t===1)bt=b("b","g",1,G+fmtN(pr(1)),GOLD.g>=pr(1))+`<div class="two">${b("b s","g",10,"x10 "+G+fmtN(pr(1)*10),GOLD.g>=pr(1)*10)}</div>`;
+  else if(t===2){const k=KEYS.k>=10?10:1;bt=b("b","g",1,G+fmtN(pr(2)),GOLD.g>=pr(2))+`<div class="two">${b("b s","g",10,"x10",GOLD.g>=pr(2)*10)}${b("b s k","k",k,K+k,KEYS.k>=k)}</div>`;}
   else if(DP[t]&&!soon)bt=b("b d","d",1,D+DP[t][0],GEM.d>=DP[t][0])+`<div class="two">${b("b d s","d",10,"x10 "+D+DP[t][1],GEM.d>=DP[t][1])}</div>`;
   else if(t===6)bt=GK.n?b("b f","s",1,L2("AÇ","OPEN")+" · x"+GK.n,true):`<u class="b off">x0</u>`;
   else bt=`<u class="b off">${L2("4. haritada","Map 4")}</u>`;
   const l=adsOn()&&!soon?adLeft(t):-1,ad=l<0?"":`<u class="adb ${l>0?"":"no"}" data-t="${t}">${VID}<span>${L2("Aç","Open")}</span><em>${l}/${AD_LIM[t]}</em></u>`;
   if(t===6)return`<div class="sc wide" style="--c:#efe3b8"><i class="inf" data-t="6">i</i><div class="cpic">${A.chImg(6)}</div><div class="tx"><b>${L2("Göksel Sandık","Celestial Chest")}</b><small>${L2("3 ödül birden · Muhafızlardan düşer","3 rewards at once · Dropped by guardians")}</small><div class="two">${bt}${ad}</div></div></div>`;
-  return`<div class="sc ${soon?"soon":""}" style="--c:${soon?"#6d5577":c}"><i class="inf" data-t="${t}">i</i><div class="cpic">${A.chImg(t)}</div><b>${NM()[t]}</b><small>${soon?"???":IN()[t]}</small>${t===1||t===2?`<small class="gl ${lf(t)?"":"z"}">${L2("Altınla","Gold")} ${gd()[t]}/${lim(t)}</small>`:""}${bt}${ad}</div>`;}
+  return`<div class="sc ${soon?"soon":""}" style="--c:${soon?"#6d5577":c}"><i class="inf" data-t="${t}">i</i><div class="cpic">${A.chImg(t)}</div><b>${NM()[t]}</b><small>${soon?"???":IN()[t]}</small>${bt}${ad}</div>`;}
  function render(){A.dayFix();adDay();dotS();if(window.PKT&&PKT.shop())return;const sp=A.SPC,D='<i class="gm"></i>';
   const sc0=PAN.mag.querySelector(".bd"),top=sc0?sc0.scrollTop:0;
   const body=`<div class="shtop"><span>${A.KEY_SVG()}<b>${fmtN(KEYS.k)}</b> ${L2("anahtar","keys")}</span><span>${A.KEY_SVG("#ff6a3d")}<b>${fmtN(KEYS.s)}</b> ${L2("S anahtarı","S keys")}</span></div>${MSG?`<div class="shmsg">${MSG}</div>`:""}
@@ -77,8 +73,8 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  function info(t){const c=TIER_COL[t],H=hiR(),ln=(a,b)=>`<div class="ir sm"><b>${a}</b><em>${L2(b,b.replace(/%([\d,]+)/,(m,n)=>n.replace(",",".")+"%"))}</em></div>`,hd=`<div class="ih" style="color:${c}">${NM()[t]} ${L2("Sandık","Chest")}</div>`,sec=x=>`<div class="isec">${x}</div>`,no=x=>`<p class="inote">${x}</p>`,O=sec(L2("Çıkma oranları","Drop rates")),m=TP_MUL[H],S=GSET();
   const arm=()=>H>0?ln(S[H]+" "+L2("zırh","armor"),"%60")+ln(S[H-1]+" "+L2("zırh","armor"),"%40"):ln(S[0]+" "+L2("zırh","armor"),"%100"),pc=GS.map(s=>ln(GSN[s](),"%33,3")).join("");
   if(t===0)return hd+O+ln(`${fmtN(rd(avg(H)*20))} – ${fmtN(rd(avg(H)*40))} ${L2("altın","gold")}`,"%60")+ln("1 "+L2("anahtar","key"),"%14")+ln("2 "+L2("anahtar","keys"),"%6")+ln(`${fmtN(2*m)} – ${fmtN(4*m)} ${L2("tablet parçası","fragments")}`,"%12")+ln("5 "+L2("elmas","gems"),"%8")+no(L2("Her gün bir kez bedava açılır.","Free once every day."));
-  if(t===1)return hd+O+[1,2,3].map(n=>ln(fmtN(n*m)+" "+L2("tablet parçası","fragments"),"%33,3")).join("")+no(L2("Tablet parçasıyla Yetenekler bölümünde özelliklerini güçlendirirsin. Miktar, ilerlediğin bölgeye göre artar. Altınla günde 100 tane açılır.","Use fragments to upgrade your stats. The amount grows with your region. Up to 100 a day with gold."));
-  if(t===2){const T=A.hiTier();return hd+O+A.WT5.map(k=>`<div class="ir"><span class="iw">${wImg(k,T)}</span><b style="color:${TIER_COL[T]}">${TIER_NAMES[T]} ${WNAME[k]}</b><em>${L2("%20","20%")}</em></div>`).join("")+sec(L2("Aynı silah tekrar çıkarsa","Duplicate weapon"))+ln("+1 "+L2("seviye","level"),"%58,5")+ln("+2 "+L2("seviye","levels"),"%38")+ln("+3 "+L2("seviye","levels"),"%3,5")+no(L2(`Her zaman açtığın en yüksek kademenin silahını verir. Altınla günde ${lim(2)} tane açılır, yeni haritalar bu sınırı 300'e kadar büyütür. Anahtarla sınır yok.`,`Always gives weapons of your highest unlocked tier. Up to ${lim(2)} a day with gold; new maps raise this to 300. No limit with keys.`));}
+  if(t===1)return hd+O+[1,2,3].map(n=>ln(fmtN(n*m)+" "+L2("tablet parçası","fragments"),"%33,3")).join("")+no(L2("Tablet parçasıyla Yetenekler bölümünde özelliklerini güçlendirirsin. Miktar, ilerlediğin bölgeye göre artar.","Use fragments to upgrade your stats. The amount grows with your region."));
+  if(t===2){const T=A.hiTier();return hd+O+A.WT5.map(k=>`<div class="ir"><span class="iw">${wImg(k,T)}</span><b style="color:${TIER_COL[T]}">${TIER_NAMES[T]} ${WNAME[k]}</b><em>${L2("%20","20%")}</em></div>`).join("")+sec(L2("Aynı silah tekrar çıkarsa","Duplicate weapon"))+ln("+1 "+L2("seviye","level"),"%58,5")+ln("+2 "+L2("seviye","levels"),"%38")+ln("+3 "+L2("seviye","levels"),"%3,5")+no(L2(`Her zaman açtığın en yüksek kademenin silahını verir.`,`Always gives weapons of your highest unlocked tier.`));}
   if(t===4)return hd+O+arm()+sec(L2("Parçalar","Pieces"))+pc+no(L2("Kademe, açtığın en yüksek bölgeye göre belirlenir. Aynı parça tekrar çıkarsa seviyesi artar.","Tier follows your highest open region. Duplicates raise the piece's level."));
   if(t===6)return hd+sec(L2("Her açılışta 3 ödül","3 rewards every time"))+ln("1 "+L2("zırh parçası","armor piece"),"%100")+arm()+(rOn()?ln(L2("En az 3. kademe rün","Tier 3+ rune"),"%100"):ln(`${fmtN(6*m)} – ${fmtN(10*m)} ${L2("tablet parçası","fragments")}`,"%100"))+sec(L2("Sürpriz","Surprise"))+ln(L2("S silahı","S weapon"),"%1")+ln("15 – 30 "+L2("elmas","gems"),"%54")+ln("3 – 5 "+L2("anahtar","keys"),"%45")+no(L2(`Satılmaz. Muhafızlardan %10 ihtimalle düşer; 20 muhafızda hiç çıkmazsa sıradaki kesin verir (${GK.p}/20).`,`Not for sale. 10% drop from guardians; guaranteed after 20 without one (${GK.p}/20).`));
   const pct=v=>"%"+String(v).replace(".",",");
@@ -91,6 +87,5 @@ window.SH12=(()=>{const A=SHAPI,ARM=50,ARM10=450,DP={3:[40,360],4:[50,450],5:[50
  function dotS(){const b=bbar.querySelector('b[data-k="mag"]');if(!b)return;let d=b.querySelector(".gdot");if(!d){d=document.createElement("i");d.className="gdot";b.appendChild(d);}d.style.display=FR!==A.today()||GK.n?"block":"none";}
  const css=document.createElement("style");css.textContent=`
  .rw{display:flex;align-items:center;justify-content:center;width:84px;height:84px}.rw i{width:64px!important;height:64px!important;display:block!important;margin:0!important;background-size:contain!important}.rw.z i{width:92px!important;height:92px!important;background-size:700% 300%!important}.rw.z i.ric{background-size:800% 700%!important}.rw.z i.jic{background-size:700% 400%!important}.rw svg{width:60px!important;height:60px!important}
-  #up_mag .sc .gl{margin-top:-2px;font-size:10.5px;color:#ffe08a;opacity:1}#up_mag .sc .gl.z{color:#ff9a86}
  #chop .mg{width:min(430px,96vw);gap:8px 6px}#chop .mc{position:relative;min-width:0;padding:7px 3px 8px;gap:3px;border-radius:14px}#chop .mc .mp{height:66px}#chop .mc b{font:800 11px/1.15 var(--fN);min-height:2.3em;display:flex;align-items:center;justify-content:center}#chop .mc small{font:700 9.5px/1.15 var(--fN);opacity:.85}#chop .op{gap:20px}#chop .mc .rw{width:54px;height:54px}#chop .mc .rw i{width:42px!important;height:42px!important}#chop .mc .rw.z i{width:54px!important;height:54px!important}#chop .mc .rw svg{width:38px!important;height:38px!important}#chop .rc .rw{transform:scale(1.25)}`;document.head.appendChild(css);
- setTimeout(dotS,1500);return{render,open,many,lim,lf,GK,saveGK,info};})();
+ setTimeout(dotS,1500);return{render,open,many,pr,GK,saveGK,info};})();
