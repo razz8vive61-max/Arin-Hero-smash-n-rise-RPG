@@ -10,6 +10,18 @@ setInterval(()=>{const ui=invOpen||UIP.k,f=PL.hpMax>0?PL.hp/PL.hpMax:1,c=ui?PL.d
 // ================= akıcılık =================
 // ekran yenileme süresindeki küçük oynamalar yumuşatılır (titreme gider), toplam zaman korunur
 function gDt(d){const S=gDt;if(!S.a||d>0.034||d<0.004||Math.abs(d-S.a)>S.a*0.45){S.a=S.a?S.a+(d-S.a)*0.2:d;S.e=0;return d;}S.a+=(d-S.a)*0.06;const o=S.a+S.e*0.15;S.e+=d-o;return o;}
+// 120 Hz ekranda oyun saniyede 60 kare çizer (boşuna ısınma olmaz); Pil dostu ayarında 30
+const FPR={l:0,n:0,s:0,hz:60,nx:0,a:0,sc:0,w:8};
+function fpsSkip(t){const d=t-FPR.l;FPR.l=t;if(d>2&&d<40){FPR.s+=d;if(++FPR.n>=40){FPR.hz=1000/(FPR.s/FPR.n);FPR.n=FPR.s=0;}}
+ const k=Math.max(1,Math.round(FPR.hz/(SETS.eco?30:60)-(SETS.eco?0:0.1)));if(k>1&&(FPR.nx=(FPR.nx+1)%k)!==0)return true;FPR.a=performance.now();FPR.sc=0;return false;}
+// menü düğmesinin yeri her karede değil saniyede 3 kez ölçülür
+placeMenu=(o=>{let n=-1e9;return function(){const a=performance.now();if(a-n<330)return;n=a;o();};})(placeMenu);
+// harita parçaları karede boş kalan sürede kurulur: ağır karede az, hafif karede çok
+const sBud=d=>d<17?5:Math.max(1.2,Math.min(4,13-FPR.w));
+streamChunks=(o=>function(n){const a=performance.now(),r=o(n);FPR.sc+=performance.now()-a;return r;})(streamChunks);
+render=(o=>function(t){o(t);if(FPR.a)FPR.w+=(Math.min(30,performance.now()-FPR.a-FPR.sc)-FPR.w)*0.15;})(render);
+renderModal=(o=>function(kind){const r=o.apply(this,arguments);if(kind!=="set")return r;const bd=modal.querySelector(".sbd"),f=bd&&bd.querySelector('.tg[data-s="fps"]');if(!f)return r;
+ const d=document.createElement("div");d.className="row";d.innerHTML=`<span>${L2("Pil dostu (30 FPS)","Battery saver (30 FPS)")}<br><small style="opacity:.7">${L2("Telefon daha az ısınır","Phone stays cooler")}</small></span><b class="tg ${SETS.eco?"on":""}"><i></i></b>`;d.querySelector(".tg").onclick=()=>{SETS.eco=!SETS.eco;saveSets();renderModal(kind);};f.closest(".row").before(d);return r;})(renderModal);
 // yaratık etiketleri bir kez çizilip saklanır
 const TAGC=new Map();drawMobTag=(o=>function(x,y,e){if(!GTAG.complete)return o(x,y,e);const k=mobLv(e)+"|"+goldEst(e)+"|"+(e.elite?1:0)+lvCol(mobLv(e))+odpr;let c=TAGC.get(k);
  if(!c){const w=150,h=26;c=document.createElement("canvas");c.width=Math.ceil(w*odpr);c.height=Math.ceil(h*odpr);const x2=c.getContext("2d"),keep=oc;x2.setTransform(odpr,0,0,odpr,0,0);oc=x2;try{o(w/2,h/2,e);}finally{oc=keep;}if(TAGC.size>160)TAGC.delete(TAGC.keys().next().value);TAGC.set(k,c);}
