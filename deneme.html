@@ -6745,6 +6745,15 @@ renderModal=(o=>function(kind){o(kind);if(kind==="set")return;const bd=modal.que
  const d=document.createElement("div");d.innerHTML=`<div class="sec">${L2("Bulut kayıt","Cloud save")}</div><div class="stats"><div><span>${L2("Durum","Status")}</span>${st}</div><div><span>${L2("Oyuncu kimliği","Player ID")}</span><b style="font-size:11px;letter-spacing:.5px">${CLD.uid?CLD.uid.slice(0,10).toUpperCase():"…"}</b></div></div>
   <div class="nkrow" style="margin-top:8px"><b class="save cldnow" style="flex:1;text-align:center">${L2("Şimdi kaydet","Save now")}</b></div><p class="note">${L2("İlerlemen otomatik olarak buluta kaydedilir. Telefon değiştirince taşımak için Google ile bağlama yakında geliyor.","Your progress is saved to the cloud automatically. Linking with Google, to move it to a new phone, is coming soon.")}</p>`;
  bd.appendChild(d);const b=d.querySelector(".cldnow");b.onclick=async()=>{b.textContent=L2("Kaydediliyor…","Saving…");const ok=await cldSave(true);if(modalOpen)renderModal(kind);};})(renderModal);
+// ================= v13: Arin'in canı 10 kat, yaratık hasarı 10 kat (yaratık savaşlarının zorluğu aynı kalır) =================
+// Silah hasarı ve yaratık canları değişmez. Arena'da rakip hasarı 10 kat olmaz: dövüşler uzar.
+const HPK=10;window.HPK=HPK;
+applyLv=(o=>function(){const h=PL.hp,was=PL.hpMax;o();PL.hpMax=Math.round(PL.hpMax*HPK);PL.regen=(PL.regen||1)*HPK;PL.hp=Math.min(Math.max(h,0),PL.hpMax);})(applyLv);
+{applyLv();if(PL.hp<PL.hpMax*0.12)PL.hp=PL.hpMax;}
+// yaratıktan gelen her hasar (zehir/yanık gibi durumlar da) 10 kat; Arena dövüşünde değil
+damagePlayer=(o=>function(a){if(!(window.ARN&&ARN.on))a=Math.round(a*HPK);return o(a);})(damagePlayer);
+// can çalma da can ölçeğinde
+damageEnemy=(o=>function(e,amt,crit,op){o(e,amt,crit,op);if(STV&&STV.ls&&PL.dead<=0&&amt>0&&!(op&&op.dot))PL.hp=Math.min(PL.hpMax,PL.hp+amt*STV.ls*0.001*(HPK-1));})(damageEnemy);
 // ================= v13 düzeltmeler =================
 // haftalık "özellik geliştir" görevleri sayılmıyordu: yetenek ağacı upStat'ı yeniden tanımlayınca haftalık sayaç sarmalayıcısı düşmüştü
 upStat=(o=>function(k){const r=o(k);if(r){weekCheck();WEEK.ups=(WEEK.ups|0)+1;saveWeek();}return r;})(upStat);
@@ -6762,7 +6771,7 @@ for(let i=0;i<GLF.length;i++)GLF[i]=gateLeaf(GSTYLE[i]);
 for(const m of GFR)if(m)m.po=true;
 // ================= v13: ARENA — başka oyuncuların Arin kopyalarıyla dövüş, 10 lig (I-II-III), 72 saatlik döngü, günlük ödül =================
 // Rakibi yapay zekâ oynatır. Sunucu: Firestore (arena / test_arena). Rakip yetmezse sana yakın güçte "gezgin" rakipler eklenir.
-const ACOL=CLD.test?"test_arena":"arena",AFREE=8,ABUY=50,ABUYMAX=5,ASEC=60,AANCH=Date.UTC(2026,11,14,21,0,0);
+const ACOL=CLD.test?"test_arena":"arena",AFREE=8,ABUY=50,ABUYMAX=5,ASEC=90,AANCH=Date.UTC(2026,11,14,21,0,0);
 const aCyc=()=>Math.floor((Date.now()-AANCH)/(72*3600e3)),aDay=()=>Math.floor((Date.now()-AANCH)/864e5),aCycLeft=()=>(AANCH+(aCyc()+1)*72*3600e3-Date.now())/1000;
 const ALG=[["Tahta","Wood","#9b6a3a"],["Bronz","Bronze","#cd7f32"],["Demir","Iron","#8a939e"],["Gümüş","Silver","#d5dce4"],["Altın","Gold","#f2c14e"],["Platin","Platinum","#7fe3d6"],["Elmas","Diamond","#7ab8ff"],["Usta","Master","#b07cff"],["Efsane","Legend","#ff6a4a"],["Göksel","Celestial","#fff2b0"]];
 const ATOP=27;// basamak 0..26 = 9 lig × III-II-I, 27 = Göksel (bölünmez)
@@ -6781,7 +6790,7 @@ damageEnemy=(o=>function(e,amt,crit,op){if(!e.rv&&amt>0&&!ARN.on&&!ZG.on)ADPS.d+
 setInterval(()=>{if(ARN.on||ZG.on||!PL.target||PL.dead>0)return;ADPS.t+=0.5;if(ADPS.t>120){ADPS.d*=0.5;ADPS.t*=0.5;}if(Math.random()<0.05)try{__LS.setItem("arin_dps",JSON.stringify(ADPS));}catch(e){}},500);
 function aDps(){const cr=Math.min(1,(EQ==="dagger"?0.25:0.15)+ST_crit()),f=HASW()?weapDamage()*(1+cr*(ST_cm()-1))*wRate(EQ,WEAP.tier)*ST_as()*1.4:10;return ADPS.t>=20?Math.max(f*0.6,Math.min(f*4,ADPS.d/ADPS.t)):f;}
 function aSnap(){const cd=Math.max(0.3,atkCd());
- return{eq:EQ,t:WEAP.tier|0,s:!!WEAP.__s,z:[ZEQ.h,ZEQ.c,ZEQ.b],hp:Math.round(PL.hpMax),dmg:Math.max(1,Math.round(aDps()*cd)),cd:+Math.max(0.3,atkCd()).toFixed(2),rng:+Math.min(7,(curAtk().range||1.5)).toFixed(2),ms:+(SPEED*ST_ms()).toFixed(2),ls:+(((STV&&STV.ls)||0)*0.001).toFixed(4),rg:+(PL.regen||1).toFixed(1)};}
+ return{v:2,eq:EQ,t:WEAP.tier|0,s:!!WEAP.__s,z:[ZEQ.h,ZEQ.c,ZEQ.b],hp:Math.round(PL.hpMax),dmg:Math.max(1,Math.round(aDps()*cd)),cd:+Math.max(0.3,atkCd()).toFixed(2),rng:+Math.min(7,(curAtk().range||1.5)).toFixed(2),ms:+(SPEED*ST_ms()).toFixed(2),ls:+(((STV&&STV.ls)||0)*0.001).toFixed(4),rg:+(PL.regen||1).toFixed(1)};}
 const aPw=()=>Math.max(1,Math.round(pwNow()));
 // ---- sunucu ----
 const aBase=()=>({n:PROF.nick.slice(0,16),lv:LV.l,pw:aPw(),s:aSnap(),ut:Date.now()});
@@ -6803,7 +6812,7 @@ async function aSync(){if(ARN.busy)return;ARN.busy=true;ARN.st="load";try{const{
    Object.assign(me,{pcy:me.cy,pcp:me.cp|0,pclg:me.clg,cy:C,cp:0,clg:me.lg,dlg:me.lg});}
   Object.assign(me,aBase());await S.setDoc(ref,me);ARN.me=me;if(ALS.cl.length>40)ALS.cl=ALS.cl.slice(-40);alsSave();
   for(const[t,w,s]of pops){evGive(w);await new Promise(r=>setTimeout(r,350));evPop(t,w,s);}}
- ARN.st="ok";ARN.err="";aLogLoad();if(!ARN.opps)aFind();}
+ ARN.st="ok";ARN.err="";aLogLoad();if(!ARN.opps)aFind();if(!ARN.rk||Date.now()-ARN.rkT>60000)aRank();}
  catch(e){ARN.st="err";ARN.err=String(e&&e.message||e);console.warn("arena",e);}finally{ARN.busy=false;aRe();}}
 async function aSave(){if(!ARN.me)return;try{const{S,ref}=await aDoc();Object.assign(ARN.me,aBase());await S.setDoc(ref,ARN.me);}catch(e){console.warn("arena save",e);}}
 // ---- rakipler: gücü sana yakın gerçek oyuncular; yetmezse gezginler ----
@@ -6814,31 +6823,50 @@ function aBot(k){const me=aSnap(),f=[0.82,0.95,1.1][k%3]*(0.97+Math.random()*0.0
 async function aFind(){ARN.opps=null;aRe();const my=aPw(),L=[];try{const{f,S}=await aDoc();const q=await S.getDocs(S.query(S.collection(f.db,ACOL),S.where("pw",">=",Math.floor(my*0.7)),S.where("pw","<=",Math.ceil(my*1.35)),S.orderBy("pw"),S.limit(40)));
   q.forEach(d=>{if(d.id===f.uid)return;const v=d.data();if(v&&v.s&&v.s.hp>0)L.push({id:d.id,n:v.n,lv:v.lv,pw:v.pw,lg:v.lg|0,s:v.s});});}catch(e){console.warn("arena find",e);}
  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}const pick=L.slice(0,3);let k=0;while(pick.length<3){const b=aBot(k++);if(pick.some(q=>q.n.replace(/\d+$/,"")===b.n.replace(/\d+$/,""))&&k<20)continue;pick.push(b);}pick.sort((a,b)=>a.pw-b.pw);ARN.opps=pick;aRe();}
-async function aRank(){if(!ARN.me)return;ARN.rk=null;aRe();try{ARN.rk=await aGroup("clg","cy","cp","pclg","pcy","pcp",ARN.me.clg,ARN.me.cy);}catch(e){ARN.rk=[];}ARN.rkT=Date.now();aRe();}
+async function aRank(){if(!ARN.me)return;try{ARN.rk=await aGroup("clg","cy","cp","pclg","pcy","pcp",ARN.me.clg,ARN.me.cy);}catch(e){ARN.rk=[];}ARN.rkT=Date.now();aRe();}
 async function aLogLoad(){try{const{f,S}=await aDoc();const q=await S.getDocs(S.query(S.collection(f.db,ACOL,f.uid,"log"),S.orderBy("t","desc"),S.limit(8)));const L=[];q.forEach(d=>L.push(d.data()));ARN.log=L;aRe();}catch(e){ARN.log=[];}}
 // ---- dövüş: kulenin arena alanında; rakip bir düşman gibi davranır, Arin modeliyle çizilir ----
 ETYPE.rival={name:L2("Rakip","Rival"),hp:1,dmg:1,speed:4,range:1.5,cd:1,r:0.32,hpY:2.25};FXC.rival=FXC.haydut||FXC.guard;
-const ahEl=document.createElement("div");ahEl.id="ahud";ahEl.innerHTML=`<div class="ah1"><b class="an1"></b><div class="ab"><i></i></div></div><div class="aht"><small>${L2("SÜRE","TIME")}</small><b></b></div><div class="ah1 r"><b class="an2"></b><div class="ab"><i></i></div></div><u>✕</u>`;document.body.appendChild(ahEl);
+const ahEl=document.createElement("div");ahEl.id="ahud";ahEl.innerHTML=`<div class="ah1"><b class="an1"></b><div class="ab"><i></i><span></span></div></div><div class="aht"><small>${L2("SÜRE","TIME")}</small><b></b></div><div class="ah1 r"><b class="an2"></b><div class="ab"><i></i><span></span></div></div><u>✕</u>`;document.body.appendChild(ahEl);
 ahEl.querySelector("u").addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();if(ARN.on&&!ARN.res)aFinish(false,L2("Dövüşten çekildin","You left the fight"));});
 function aGo(o){if(ARN.on||ZG.on||PL.dead>0||!HASW())return;if(aLeft()<=0){banner(L2("Bugünkü hakların bitti","No fights left today"),L2("Yarın yenilenir","Refills tomorrow"));return;}
  ALS.used++;alsSave();closeAllPanels();const[cx,cz]=zMid();fadeEl.innerHTML="";fadeEl.style.opacity=1;window.__freeze=true;
  setTimeout(()=>{ARN.on=true;ARN.res=null;ARN.o=o;ARN.t=ASEC;ARN.back=[P.x,P.z];ARN.pk=PROF.nick;navOff();P.x=cx-3;P.z=cz;P.vx=P.vz=0;P.spd=0;P.yaw=P.tYaw=Math.PI/2;cam.x=P.x;cam.z=P.z;PL.target=null;PL.hp=PL.hpMax;PL.dead=0;PL.inv=1;
-  AUTO.ax=cx;AUTO.az=cz;FLOW=null;updRegion(0.001);ENVS=null;updRegion(0.6);THEMES[ZR].name=nameEl.textContent="Arena";streamChunks(60);document.body.classList.add("arn");window.__freeze=false;fadeEl.style.opacity=0;aSpawn(o,cx+3,cz);
-  banner("Arena",`${PROF.nick}  vs  ${o.n}`);vib([40,30,60]);},380);}
-function aSpawn(o,x,z){const s=o.s,T=ETYPE.rival;T.speed=Math.max(2.6,Math.min(5,s.ms||4));T.range=Math.max(1.2,Math.min(6.5,s.rng||1.5));T.cd=Math.max(0.35,s.cd||1);
+  AUTO.ax=cx;AUTO.az=cz;FLOW=null;updRegion(0.001);ENVS=null;updRegion(0.6);THEMES[ZR].name=nameEl.textContent="Arena";streamChunks(60);document.body.classList.add("arn");window.__freeze=false;fadeEl.style.opacity=0;ARN.wait=true;aIntro(o,()=>{if(!ARN.on||ARN.o!==o||ARN.res){avEl.className="";return;}ARN.wait=false;aSpawn(o,cx+3,cz);});},380);}
+const avEl=document.createElement("div");avEl.id="avs";document.body.appendChild(avEl);
+function aIntro(o,done){const me=ARN.me,ml=me?me.lg:0,ol=o.lg|0,pc=(n,lg,lv,pw,r)=>`<div class="avp ${r?"r":""}">${aBadge(lg,58)}<b>${String(n).replace(/</g,"")}</b><small>${aLgName(lg)}</small><span>${L2("Sv ","Lv ")}${lv} · ${L2("Güç","Power")} ${fmtN(pw)}</span></div>`;
+ avEl.innerHTML=`<div class="avc">${pc(PROF.nick,ml,LV.l,aPw(),0)}<div class="avx">VS</div>${pc(o.n,ol,o.lv,o.pw,1)}</div><div class="avn"></div>`;avEl.className="show";vib([30,40,60]);
+ const n=avEl.querySelector(".avn"),seq=["3","2","1",L2("SAVAŞ!","FIGHT!")];let i=0;
+ setTimeout(function step(){if(i===0)avEl.classList.add("cnt");n.textContent=seq[i];n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop");vib(i<3?15:[40,30,80]);i++;if(i<seq.length)setTimeout(step,650);else setTimeout(()=>{avEl.className="";done();},600);},1500);}
+function aSpawn(o,x,z){const s=Object.assign({},o.s);if(!(s.v>=2)){s.hp=s.hp*(window.HPK||1);s.rg=(s.rg||1)*(window.HPK||1);}o.s=s;const T=ETYPE.rival;T.speed=Math.max(2.6,Math.min(5,s.ms||4));T.range=Math.max(1.2,Math.min(6.5,s.rng||1.5));T.cd=Math.max(0.35,s.cd||1);
  const e={t:"rival",r:Math.min(4,hiR()),rv:o,tmp:true,lv:o.lv,camp:{x,z,field:null,id:-1},hx:x,hz:z,x,z,yaw:-Math.PI/2,tYaw:-Math.PI/2,spd:0,phase:0,hpMax:s.hp,hp:s.hp,dmg:s.dmg,state:"chase",cd:1.2,atk:0,hitDone:false,dead:0,respawn:1e9,flash:0,wander:1,wx:x,wz:z,seed:1,showHp:9,sc:1,elite:false,rise:0,aw:Math.min(0.85,Math.max(0.3,T.cd*0.8))};
  ARN.e=e;ENEMIES.push(e);FX.push({k:"pillar",x,y:0,z,t:0,life:0.8,r:0.8,col:"255,120,60"});}
-function aTick(dt){if(!ARN.on)return;const[cx,cz]=zMid(),e=ARN.e;if(Math.hypot(P.x-cx,P.z-cz)>ZRAD+1.5){P.x=cx;P.z=cz;}
+function aTick(dt){if(!ARN.on)return;const[cx,cz]=zMid(),e=ARN.e;if(Math.hypot(P.x-cx,P.z-cz)>ZRAD+1.5){P.x=cx;P.z=cz;}if(ARN.wait){aHud();return;}
  if(e){if(e.state!=="dead"){if(e.state==="return"||e.state==="idle")e.state="chase";e.showHp=9;if(Math.hypot(e.x-cx,e.z-cz)>ZRAD+1){e.x=cx;e.z=cz;}e.hp=Math.min(e.hpMax,e.hp+(e.rv.s.rg||0)*dt);}
   else if(!ARN.res)aFinish(true,L2("Rakibi yendin!","You beat your rival!"));if(e.state!=="dead"&&e.hp<=0){e.hp=0;e.dead=0.001;e.state="dead";}}
  if(!ARN.res){ARN.t-=dt;if(ARN.t<=0){const a=PL.hp/PL.hpMax,b=e?e.hp/e.hpMax:0;aFinish(a>b,a>b?L2("Süre doldu, canın daha fazla","Time up, you had more health"):L2("Süre doldu, rakibin canı daha fazla","Time up, your rival had more health"));}}
- const h=ahEl;h.querySelector(".an1").textContent=PROF.nick;h.querySelector(".an2").textContent=e?e.rv.n:"";h.querySelectorAll(".ab i")[0].style.width=Math.max(0,PL.hp/PL.hpMax*100)+"%";h.querySelectorAll(".ab i")[1].style.width=e?Math.max(0,e.hp/e.hpMax*100)+"%":"0";h.querySelector(".aht b").textContent=Math.max(0,Math.ceil(ARN.t));}
-function aFinish(win,why){if(ARN.res)return;ARN.res={win,why};PL.target=null;if(ARN.e&&ARN.e.state!=="dead"){ARN.e.state="ret2";ARN.e.atk=0;}if(win){riseK("255,214,90","255,244,206",1);vib([40,30,90]);}banner(win?L2("ZAFER!","VICTORY!"):L2("YENİLGİ","DEFEAT"),why);setTimeout(aEnd,1700);}
+ aHud();}
+function aHud(){const h=ahEl,e=ARN.e,o=ARN.o;h.querySelector(".an1").textContent=PROF.nick;h.querySelector(".an2").textContent=o?o.n:"";const bi=h.querySelectorAll(".ab i"),bs=h.querySelectorAll(".ab span");
+ bi[0].style.width=Math.max(0,PL.hp/PL.hpMax*100)+"%";bs[0].textContent=fmtN(Math.max(0,Math.round(PL.hp)))+" / "+fmtN(PL.hpMax);
+ const eh=e?e.hp:o?o.s.hp:0,em=e?e.hpMax:o?o.s.hp:1;bi[1].style.width=Math.max(0,eh/em*100)+"%";bs[1].textContent=fmtN(Math.max(0,Math.round(eh)))+" / "+fmtN(em);
+ const t=Math.max(0,Math.ceil(ARN.t)),tb=h.querySelector(".aht b");tb.textContent=t;tb.classList.toggle("lo",t<=10&&!ARN.wait);}
+function aFinish(win,why){if(ARN.res)return;ARN.wait=false;avEl.className="";ARN.res={win,why};PL.target=null;if(ARN.e&&ARN.e.state!=="dead"){ARN.e.state="ret2";ARN.e.atk=0;}if(win){riseK("255,214,90","255,244,206",1);vib([40,30,90]);}banner(win?L2("ZAFER!","VICTORY!"):L2("YENİLGİ","DEFEAT"),why);setTimeout(aEnd,1700);}
 function aEnd(){if(!ARN.on)return;const r=ARN.res||{win:false,why:""},o=ARN.o,b=ARN.back;ENEMIES=ENEMIES.filter(x=>x!==ARN.e);ARN.e=null;ARN.on=false;document.body.classList.remove("arn");fadeEl.innerHTML="";fadeEl.style.opacity=1;window.__freeze=true;
  setTimeout(()=>{P.x=b[0];P.z=b[1];P.vx=P.vz=0;P.spd=0;cam.x=P.x;cam.z=P.z;PL.hp=PL.hpMax;PL.dead=0;PL.inv=2;PL.target=null;AUTO.ax=P.x;AUTO.az=P.z;FLOW=null;ENVS=null;updRegion(0.6);THEMES[ZR].name=ZNM;DISC[ZR]=false;COV[ZR]=1;save();streamChunks(60);window.__freeze=false;fadeEl.style.opacity=0;
   const up=o&&(o.lg>(ARN.me?ARN.me.lg:0)||o.pw>aPw()*1.15),dp=r.win?20+(up?10:0):-8,w=r.win?{g:evRd(evAvg(hiR())*12)}:{};if(r.win)evGive(w);
   if(ARN.me){const m=ARN.me;m.cp=Math.max(0,(m.cp|0)+dp);m.dp=Math.max(0,(m.dp|0)+dp);if(r.win)m.w=(m.w|0)+1;else m.l=(m.l|0)+1;aSave();if(o&&!o.bot)aLog(o,r.win);}
-  ARN.opps=null;setTimeout(()=>{evPop(r.win?L2("Zafer!","Victory!"):L2("Yenilgi","Defeat"),w,`${r.why}<br><b style="color:${dp>0?"#8df07a":"#ff8a7a"}">${dp>0?"+":""}${dp} ${L2("puan","points")}</b>`);EVN="arn";if(aOpen())aFind();},450);},420);}
+  ARN.opps=null;setTimeout(()=>{aResult(r,dp,w);EVN="arn";if(aOpen())aFind();},450);},420);}
+const arEl=document.createElement("div");arEl.id="ares";document.body.appendChild(arEl);arEl.addEventListener("pointerdown",e=>e.stopPropagation());
+function aResult(r,dp,w){const me=ARN.me,pts=me?me.cp|0:0;
+ arEl.innerHTML=`<div class="arc ${r.win?"w":"l"}"><div class="art">${r.win?L2("ZAFER","VICTORY"):L2("YENİLGİ","DEFEAT")}</div><p>${r.why}</p>
+  <div class="arp"><b class="${dp>0?"up":"dn"}">${dp>0?"+":""}${dp}</b><span>${L2("puan","points")}</span></div>
+  <div class="arl">${aBadge(me?me.lg:0,40)}<div><b>${me?aLgName(me.lg):""}</b><small>${L2("Bu döngüdeki puanın","Your points this cycle")}: ${pts}</small><div class="arb"><i style="width:0%"></i></div><small class="ark2">${L2("Sıran hesaplanıyor…","Checking your rank…")}</small></div></div>
+  ${w&&w.g?`<div class="evg">${evIc(w)}</div>`:""}<div class="big12 g arok">${L2("TAMAM","OK")}</div></div>`;
+ arEl.className="show";vib(r.win?[40,30,90]:60);arEl.querySelector(".arok").onclick=()=>{arEl.className="";};
+ (async()=>{await aRank();const L=ARN.rk||[],n=L.length,i=L.findIndex(x=>x.id===CLD.uid),k=arEl.querySelector(".ark2"),b=arEl.querySelector(".arb i");if(!k)return;
+  if(i<0){k.textContent=L2("Henüz sıralamaya girmedin","Not ranked yet");return;}const top=me&&me.lg>=ATOP;
+  k.textContent=top?L2(`Göksel sıralaması: ${i+1}. / ${n}`,`Celestial rank: ${i+1} / ${n}`):i<15?L2(`Sıran: ${i+1}. / ${n} · döngü bitince yükselirsin!`,`Rank ${i+1} / ${n} · you'll move up when the cycle ends!`):L2(`Sıran: ${i+1}. / ${n} · ilk 15'e ${L[14]?L[14].p-pts+1:"?"} puan kaldı`,`Rank ${i+1} / ${n} · ${L[14]?L[14].p-pts+1:"?"} points to the top 15`);
+  b.style.width=Math.max(4,Math.min(100,n<=1?100:(1-i/(n-1))*100))+"%";})();}
 async function aLog(o,win){try{const{f,S}=await aDoc();await S.addDoc(S.collection(f.db,ACOL,o.id,"log"),{a:f.uid,n:PROF.nick.slice(0,16),w:!!win,t:Date.now()});}catch(e){console.warn("arena log",e);}}
 updCombat=(o=>function(dt){o(dt);aTick(dt);})(updCombat);
 damagePlayer=(o=>function(a){if(ARN.on){if(ARN.res)return;if(KAN.on)a=Math.round(a/1.2);if(PL.hp-a<=0&&!(PL.inv>0)){PL.hp=1;PL.inv=5;aFinish(false,L2("Arin yere düştü","Arin went down"));return;}}o(a);})(damagePlayer);
@@ -6867,11 +6895,13 @@ function aHTML(){const me=ARN.me,c=aCycLeft(),hd=`<div class="evb"><u class="b b
  if(PROF.nick.charAt(0)==="#")return hd+`<div class="anm"><b>${L2("Arenada görünecek adını seç","Choose your arena name")}</b><div class="nkrow"><input id="anin" maxlength="16" placeholder="${L2("Adın","Your name")}"><b class="save asv">${L2("Kaydet","Save")}</b></div><small class="aer"></small></div>`;
  if(!me)return hd+`<div class="anl">${ARN.st==="err"?L2("Sunucuya bağlanılamadı. İnternetini kontrol et.","Couldn't reach the server. Check your connection.")+`<div class="big12 g arty" style="margin-top:12px">${L2("TEKRAR DENE","RETRY")}</div>`:L2("Arena yükleniyor…","Loading arena…")}</div>`;
  const left=aLeft(),cb=ABUY,can=ALS.buy<ABUYMAX;
- let h=hd+`<div class="ahero"><div class="alb">${aBadge(me.lg,64)}</div><div class="ax"><small>${L2("LİGİN","LEAGUE")}</small><b style="color:${aLgCol(me.lg)}">${aLgName(me.lg)}</b><span>${me.cp|0} ${L2("puan","points")} · ${me.w|0}${L2("G","W")} ${me.l|0}${L2("M","L")}</span></div></div>
+ const rk=ARN.rk,ri=rk?rk.findIndex(x=>x.id===CLD.uid):-1;
+ let h=hd+`<div class="ahero"><div class="alb">${aBadge(me.lg,84)}</div><div class="ax"><small>${L2("LİGİN","LEAGUE")}</small><b style="color:${aLgCol(me.lg)}">${aLgName(me.lg)}</b><span>${me.cp|0} ${L2("puan","points")} · ${me.w|0}${L2("G","W")} ${me.l|0}${L2("M","L")}</span>${rk?`<div class="arb"><i style="width:${ri<0?0:Math.max(4,(1-ri/Math.max(1,rk.length-1))*100)}%"></i></div><small class="ars">${ri<0?L2("Bu döngüde henüz dövüşmedin","No fights this cycle yet"):L2(`Sıran: ${ri+1}. / ${rk.length}`,`Rank: ${ri+1} / ${rk.length}`)+(me.lg<ATOP?(ri<15?L2(" · yükselme sırasındasın"," · in promotion zone"):""):"")}</small>`:""}</div></div>
   <div class="cmp afr"><span>${L2("Bugünkü dövüş hakkın","Fights left today")} <b>${left}/${AFREE+ALS.buy}</b></span>${left<=0&&can?`<div class="big12 g abuy">+1 · ${cb} 💎</div>`:""}</div>
   <div class="sc2">${L2("Rakipler","Rivals")} <i class="aref ${Date.now()-ARN.rfT<10000?"off":""}">↻</i></div><div class="aops">`;
  if(!ARN.opps)h+=`<div class="anl">${L2("Rakip aranıyor…","Finding rivals…")}</div>`;
- else for(let i=0;i<ARN.opps.length;i++){const o=ARN.opps[i],d=o.pw/aPw();h+=`<div class="aop">${aBadge(o.lg|0,34)}<div class="ax"><b>${o.n.replace(/</g,"")}</b><span>${L2("Sv ","Lv ")}${o.lv} · ${L2("Güç","Power")} <em style="color:${d>1.1?"#ff8a7a":d<0.9?"#8df07a":"#ffe08a"}">${fmtN(o.pw)}</em></span></div><div class="big12 ${left>0&&HASW()?"g":"no"} afg" data-o="${i}">${L2("SAVAŞ","FIGHT")}</div></div>`;}
+ else for(let i=0;i<ARN.opps.length;i++){const o=ARN.opps[i],d=o.pw/aPw();const ws=o.s||{},wi=ws.s&&window.SIMG?SIMG[ws.eq]:(WIMG[ws.eq]||[])[ws.t|0],zt=ws.z?Math.max(...ws.z):-1;
+  h+=`<div class="aop">${aBadge(o.lg|0,38)}<div class="aw">${wi?`<img src="${wi}" alt="">`:""}</div><div class="ax"><b>${o.n.replace(/</g,"")}</b><span>${aLgName(o.lg|0)} · ${L2("Sv ","Lv ")}${o.lv}</span><span>${L2("Güç","Power")} <em style="color:${d>1.1?"#ff8a7a":d<0.9?"#8df07a":"#ffe08a"}">${fmtN(o.pw)}</em>${zt>=0?` · ${L2("Zırh","Armor")} <em style="color:${TIER_COL[zt]}">${TIER_NAMES[zt]}</em>`:""}</span></div><div class="big12 ${left>0&&HASW()?"g":"no"} afg" data-o="${i}">${L2("SAVAŞ","FIGHT")}</div></div>`;}
  h+=`</div><div class="sc2">${L2("Lig sıralaması","League ranking")} <small>${aLgName(me.clg)}</small></div>`;
  if(ARN.view!=="rank")h+=`<div class="pall" style="position:static"><div class="big12 arkb">${L2("SIRALAMAYI GÖSTER","SHOW RANKING")}</div></div>`;
  else if(!ARN.rk)h+=`<div class="anl">${L2("Yükleniyor…","Loading…")}</div>`;
@@ -6907,6 +6937,14 @@ setInterval(()=>{if(UIP.k==="etk"&&EV==="arn"){const t=PAN.etk.querySelector("[d
  .alog{margin:0 2px 10px;padding:8px 12px;border-radius:13px;background:rgba(27,16,41,.85);font:600 12.5px/1.8 var(--fN)}.alog b{color:#ffd0c4}
  #ahud{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:9;display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:17px;background:linear-gradient(rgba(90,26,44,.94),rgba(30,12,30,.94));border:2px solid var(--gd);color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.45)}body.arn #ahud{display:flex}body.uopen #ahud,body.inv #ahud{display:none}
  #ahud .ah1{flex:1;min-width:0}#ahud .ah1 b{display:block;font:900 12px var(--fN);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ahud .ah1.r{text-align:right}#ahud .ab{height:11px;margin-top:4px;border-radius:6px;background:rgba(0,0,0,.55);overflow:hidden}#ahud .ab i{display:block;height:100%;background:linear-gradient(90deg,#3ad16a,#9cf07a);transition:width .15s}#ahud .ah1.r .ab i{background:linear-gradient(90deg,#ff7a5a,#e0283a);margin-left:auto}
+ #ahud .ab{position:relative;height:16px!important}#ahud .ab span{position:absolute;inset:0;text-align:center;font:800 10.5px/16px var(--fN);text-shadow:0 1px 2px #000}#ahud .aht b.lo{color:#ff6a5a;animation:alo .5s ease-in-out infinite alternate}@keyframes alo{to{transform:scale(1.18)}}
+ #avs{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 45%,rgba(122,21,38,.82),rgba(14,7,23,.94));pointer-events:auto}#avs.show{display:flex}
+ .avc{display:flex;align-items:center;gap:12px;animation:avin .45s cubic-bezier(.2,1.4,.5,1)}@keyframes avin{from{transform:scale(.6);opacity:0}}.avp{width:128px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;color:#fff}.avp b{font:900 17px var(--fT);color:#ffe9b8;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.avp small{font:800 11px var(--fN);color:#ffdf94}.avp span{font:700 11px var(--fN);opacity:.85}.avp.r b{color:#ffc0b0}
+ .avx{font:900 44px var(--fT);color:#ffd35a;text-shadow:0 0 22px #ff6a3d,0 4px 0 #301d46}#avs .avn{height:90px;margin-top:26px;font:900 72px/90px var(--fT);color:#fff;text-shadow:0 0 30px #ffb04a,0 5px 0 #4b3063}#avs .avn.pop{animation:avp .6s ease-out}@keyframes avp{from{transform:scale(2.2);opacity:0}30%{opacity:1}}#avs.cnt .avc{opacity:.45;transform:scale(.85);transition:.3s}
+ #ares{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(10,5,18,.78)}#ares.show{display:flex}.arc{width:min(86vw,350px);padding:22px 18px 18px;border-radius:22px;text-align:center;color:#fff;border:3px solid var(--gd);background:linear-gradient(#3a2152,#1d1030);box-shadow:0 0 40px rgba(229,184,67,.35);animation:avin .45s cubic-bezier(.2,1.4,.5,1)}.arc.l{border-color:#8a6f9e;box-shadow:0 0 30px rgba(120,80,160,.35)}
+ .art{font:900 40px var(--fT);letter-spacing:2px;color:#ffd35a;text-shadow:0 0 24px #ff9a3d,0 4px 0 #6a2a0c}.arc.l .art{color:#c9b8dc;text-shadow:0 4px 0 #2a1a3e}.arc p{margin:4px 0 12px;font:700 12.5px var(--fN);opacity:.85}.arp b{font:900 44px/1 var(--fN)}.arp b.up{color:#8df07a}.arp b.dn{color:#ff8a7a}.arp span{display:block;font:800 12px var(--fN);opacity:.8;margin-bottom:10px}
+ .arl{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:15px;background:rgba(0,0,0,.28);margin-bottom:8px}.arl>div{flex:1;min-width:0}.arl b{display:block;font:900 15px var(--fT);color:#ffe9b8}.arl small{display:block;font:700 11px var(--fN);opacity:.85}.arb{height:9px;margin:6px 0 4px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden}.arb i{display:block;height:100%;background:linear-gradient(90deg,#e5b843,#ffe08a);transition:width .8s}.arc .big12{margin-top:6px}
+ .ahero .arb{width:170px;max-width:100%}.ars{display:block;font:700 11px var(--fN);opacity:.85}.aop .aw{width:42px;height:42px;flex:none;border-radius:11px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}.aop .aw img{max-width:38px;max-height:38px}.aop .ax span{display:block}
  #ahud .aht{width:46px;text-align:center}#ahud .aht small{display:block;font:800 8.5px var(--fN);letter-spacing:1px;color:#ffdf94}#ahud .aht b{font:900 20px/1 var(--fN)}#ahud u{width:28px;height:28px;flex:none;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;text-decoration:none;font:900 13px system-ui;cursor:pointer}
  body.arn #quest,body.arn #qpan,body.arn #q12,body.arn #adof,body.arn #gate,body.arn #tpbtn,body.arn #sbtn,body.arn #khud{visibility:hidden!important}`;document.head.appendChild(css);}
 // ---- Blender'da yapılan Arena (models/x/arena.glb): kum zemin, kızıl duvar, kuzeyde tribünler, güneyde giriş, mangallar ----
