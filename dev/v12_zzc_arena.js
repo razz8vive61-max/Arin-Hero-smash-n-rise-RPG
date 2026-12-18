@@ -61,7 +61,7 @@ ahEl.querySelector("u").addEventListener("pointerdown",e=>{e.stopPropagation();e
 function aGo(o){if(ARN.on||ZG.on||PL.dead>0||!HASW())return;if(aLeft()<=0){banner(L2("Bugünkü hakların bitti","No fights left today"),L2("Yarın yenilenir","Refills tomorrow"));return;}
  ALS.used++;alsSave();closeAllPanels();const[cx,cz]=zMid();fadeEl.innerHTML="";fadeEl.style.opacity=1;window.__freeze=true;
  setTimeout(()=>{ARN.on=true;ARN.res=null;ARN.o=o;ARN.t=ASEC;ARN.back=[P.x,P.z];ARN.pk=PROF.nick;navOff();P.x=cx-3;P.z=cz;P.vx=P.vz=0;P.spd=0;P.yaw=P.tYaw=Math.PI/2;cam.x=P.x;cam.z=P.z;PL.target=null;PL.hp=PL.hpMax;PL.dead=0;PL.inv=1;
-  AUTO.ax=cx;AUTO.az=cz;FLOW=null;updRegion(0.001);ENVS=null;updRegion(0.6);THEMES[ZR].name=nameEl.textContent="Arena";streamChunks(60);document.body.classList.add("arn");window.__freeze=false;fadeEl.style.opacity=0;ARN.wait=true;aIntro(o,()=>{if(!ARN.on||ARN.o!==o||ARN.res){avEl.className="";return;}ARN.wait=false;aSpawn(o,cx+3,cz);});},380);}
+  AUTO.ax=cx;AUTO.az=cz;FLOW=null;updRegion(0.001);ENVS=null;updRegion(0.6);THEMES[ZR].name=nameEl.textContent="Arena";streamChunks(60);document.body.classList.add("arn");window.__freeze=false;fadeEl.style.opacity=0;ARN.wait=true;toastEl.style.opacity=0;aIntro(o,()=>{if(!ARN.on||ARN.o!==o||ARN.res){avEl.className="";return;}ARN.wait=false;aSpawn(o,cx+3,cz);});},380);}
 const avEl=document.createElement("div");avEl.id="avs";document.body.appendChild(avEl);
 function aIntro(o,done){const me=ARN.me,ml=me?me.lg:0,ol=o.lg|0,pc=(n,lg,lv,pw,r)=>`<div class="avp ${r?"r":""}">${aBadge(lg,58)}<b>${String(n).replace(/</g,"")}</b><small>${aLgName(lg)}</small><span>${L2("Sv ","Lv ")}${lv} · ${L2("Güç","Power")} ${fmtN(pw)}</span></div>`;
  avEl.innerHTML=`<div class="avc">${pc(PROF.nick,ml,LV.l,aPw(),0)}<div class="avx">VS</div>${pc(o.n,ol,o.lv,o.pw,1)}</div><div class="avn"></div>`;avEl.className="show";vib([30,40,60]);
@@ -77,7 +77,7 @@ function aTick(dt){if(!ARN.on)return;const[cx,cz]=zMid(),e=ARN.e;if(Math.hypot(P
  aHud();}
 function aHud(){const h=ahEl,e=ARN.e,o=ARN.o;h.querySelector(".an1").textContent=PROF.nick;h.querySelector(".an2").textContent=o?o.n:"";const bi=h.querySelectorAll(".ab i"),bs=h.querySelectorAll(".ab span");
  bi[0].style.width=Math.max(0,PL.hp/PL.hpMax*100)+"%";bs[0].textContent=fmtN(Math.max(0,Math.round(PL.hp)))+" / "+fmtN(PL.hpMax);
- const eh=e?e.hp:o?o.s.hp:0,em=e?e.hpMax:o?o.s.hp:1;bi[1].style.width=Math.max(0,eh/em*100)+"%";bs[1].textContent=fmtN(Math.max(0,Math.round(eh)))+" / "+fmtN(em);
+ const sh=o?(o.s.v>=2?o.s.hp:o.s.hp*(window.HPK||1)):1,eh=e?e.hp:sh,em=e?e.hpMax:sh;bi[1].style.width=Math.max(0,eh/em*100)+"%";bs[1].textContent=fmtN(Math.max(0,Math.round(eh)))+" / "+fmtN(em);
  const t=Math.max(0,Math.ceil(ARN.t)),tb=h.querySelector(".aht b");tb.textContent=t;tb.classList.toggle("lo",t<=10&&!ARN.wait);}
 function aFinish(win,why){if(ARN.res)return;ARN.wait=false;avEl.className="";ARN.res={win,why};PL.target=null;if(ARN.e&&ARN.e.state!=="dead"){ARN.e.state="ret2";ARN.e.atk=0;}if(win){riseK("255,214,90","255,244,206",1);vib([40,30,90]);}banner(win?L2("ZAFER!","VICTORY!"):L2("YENİLGİ","DEFEAT"),why);setTimeout(aEnd,1700);}
 function aEnd(){if(!ARN.on)return;const r=ARN.res||{win:false,why:""},o=ARN.o,b=ARN.back;ENEMIES=ENEMIES.filter(x=>x!==ARN.e);ARN.e=null;ARN.on=false;document.body.classList.remove("arn");fadeEl.innerHTML="";fadeEl.style.opacity=1;window.__freeze=true;
