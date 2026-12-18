@@ -9,7 +9,7 @@ const FLIP=(()=>{
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HP+`varying vec4 vU;varying vec4 vC;uniform sampler2D uTex;uniform float uOp;void main(){vec4 t=texture2D(uTex,vU.xy);float a=uOp>0.5?smoothstep(0.02,0.5,max(t.r,max(t.g,t.b))):t.a;vec3 c=t.rgb;float l=dot(c,vec3(0.3,0.59,0.11));c=mix(c,vC.rgb*(0.25+l*1.9),vU.w);gl_FragColor=vec4(c*a*vC.a,a*vC.a*(1.0-vU.z));}`));
   ["aP","aU","aC"].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   Q={p,vp:gl.getUniformLocation(p,"uVP"),t:gl.getUniformLocation(p,"uTex"),op:gl.getUniformLocation(p,"uOp")};
-  for(const k in SH){const s=SH[k];const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  for(const k in SH){const s=SH[k];const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);s.ok=1;}catch(e){console.warn("flip",e);}};im.src=s.src;}
  }catch(e){console.warn("flip",e);return null;}
@@ -20,7 +20,7 @@ const FLIP=(()=>{
  function quad(B,n,c,X,Y,cell,S,p,al){const u0=(cell%S.c)/S.c,u1=u0+1/S.c,v0=Math.floor(cell/S.c)/S.r,v1=v0+1/S.r;let o=n*66;const tc=p.tint;
   for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){B[o]=c[0]+X[0]*a+Y[0]*b;B[o+1]=c[1]+X[1]*a+Y[1]*b;B[o+2]=c[2]+X[2]*a+Y[2]*b;B[o+3]=a<0?u0:u1;B[o+4]=b<0?v1:v0;B[o+5]=p.add;B[o+6]=p.ta;B[o+7]=tc[0];B[o+8]=tc[1];B[o+9]=tc[2];B[o+10]=al;o+=11;}}
  function draw(){if(!L.length||invOpen||!MAP)return;E=eye;F=nrm([tgt[0]-E[0],tgt[1]-E[1],tgt[2]-E[2]]);R=nrm([-F[2],0,F[0]]);U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(Q.p);gl.uniformMatrix4fv(Q.vp,false,VP);gl.activeTexture(gl.TEXTURE3);gl.uniform1i(Q.t,3);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(Q.p);gl.uniformMatrix4fv(Q.vp,false,VP);gl.activeTexture(gl.TEXTURE7);gl.uniform1i(Q.t,7);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);
   for(const k in SH){const S=SH[k];if(!S.ok)continue;let n=0;
    for(const p of L){if(p.s!==k||p.dl>0)continue;const q=p.life?Math.min(1,p.t/p.life):0,f0=p.f0||0,f1=p.f1===undefined?S.n-1:p.f1;
     const cell=p.loop?f0+Math.floor(p.t*p.loop+(p.ph||0))%(f1-f0+1):Math.min(f1,f0+Math.floor(q*(f1-f0+1)));
