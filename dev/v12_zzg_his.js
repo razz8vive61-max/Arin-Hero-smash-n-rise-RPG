@@ -39,6 +39,7 @@ function fbBoom(x,z,c,R,m){if(!fbOk()){FX.push({k:"ring",x,y:0.05,z,t:0,life:0.4
 // ---- meteor: savaşta 8 sn'de bir, hedefin üstüne ----
 function metGo(tg){const c=fbCol(),x=tg.x,z=tg.z;AFB.list.push({met:1,x:x+2.6,y:10,z:z-2.6,tx:x,tz:z,tg:null,t:0,c,tier:WEAP.tier|0,dur:0.75,x0:x+2.6,z0:z-2.6});
  if(fbOk()){spr(KC.ring2,x,0.06,z,2.4,1.9,0.8,{m:"gr",col:"255,90,40",a:0.8,kp:1});spr(KC.rune,x,0.05,z,1.6,2.0,0.8,{m:"gr",col:c,vr:2,a:0.7});}}
+function metTrail(f,dt){}
 function metImpact(f){const x=f.tx,z=f.tz,R=2.3;const[d0]=roll(2.5);
  for(const e of ENEMIES){if(e.state==="dead")continue;if(Math.hypot(e.x-x,e.z-z)<R+ETYPE[e.t].r){const crit=Math.random()<0.15+ST_crit();let dm=Math.round(staffDamage()*2.5*(0.9+Math.random()*0.2));if(crit)dm=Math.round(dm*ST_cm());damageEnemy(e,dm,crit,{nokb:true});e.slow=Math.max(e.slow||0,1.5);}}
  fbBoom(x,z,"255,120,40",R,2.1);if(fbOk()){spr(KC.flame,x,0,z,0.8,1.3,0.45,{m:"up",sy:2.6,col:"255,150,60",a:1.1});spr(KC.ring,x,0.06,z,0.5,R*1.8,0.55,{m:"gr",col:"255,200,120"});
@@ -49,8 +50,8 @@ updFX=(o=>function(dt){o(dt);
  // meteor zamanlayıcısı: sadece asa kuşanılıp savaşırken işler
  if(EQ==="staff"&&HASW()&&PL.dead<=0&&PL.target&&PL.target.state!=="dead"&&Math.hypot(PL.target.x-P.x,PL.target.z-P.z)<9){AFB.met+=dt;if(AFB.met>=AFB.metCd){AFB.met=0;metGo(PL.target);}}
  const L=AFB.list;for(let i=L.length-1;i>=0;i--){const f=L[i];f.t+=dt;
-  if(f.met){const q=Math.min(1,f.t/f.dur),e=q*q;f.x=f.x0+(f.tx-f.x0)*e;f.z=f.z0+(f.tz-f.z0)*e;f.y=10*(1-e)+0.3*e;
-   if(fbOk()){if(!f.gone&&!(window.FLIP&&FLIP.ok))spr(KC.fire2,f.x,f.y,f.z,0.9,1.4,0.22,{col:"255,120,40",rot:Math.random()*6});spr(KC.core,f.x,f.y,f.z,0.6,0.7,0.06,{col:"255,240,200"});if(Math.random()<0.6)spr(KC.smoke,f.x,f.y+0.3,f.z,0.6,1.3,0.7,{col:"50,40,36",op:1,a:0.5,vy:0.4,pl:0.1});}
+  if(f.met){const q=Math.min(1,f.t/f.dur),e=q*q;f.x=f.x0+(f.tx-f.x0)*e;f.z=f.z0+(f.tz-f.z0)*e;f.y=(f.y0||10)*(1-e)+0.3*e;
+   if(fbOk())metTrail(f,dt);
    if(q>=1){L.splice(i,1);metImpact(f);}continue;}
   if(f.tg&&f.tg.state!=="dead"){f.tx=f.tg.x;f.tz=f.tg.z;}
   const ddx=f.tx-f.x,ddz=f.tz-f.z,d=Math.hypot(ddx,ddz),st=f.spd*dt;f.y+=(0.75-f.y)*Math.min(1,dt*8);
