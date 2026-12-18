@@ -4,7 +4,7 @@
 (function () {
   var C = window.Capacitor, VC = window.__ARIN_VC | 0;
   if (!C || !C.isNativePlatform || !C.isNativePlatform() || !VC) return;
-  var URL_V = 'https://razz8vive61-max.github.io/arin-hero-smash-n-rise-rpg/version.json';
+  var URL_V = 'https://razz8vive61-max.github.io/Arin-Hero-smash-n-rise-RPG/version.json';
   var STORE = 'https://play.google.com/store/apps/details?id=com.smashnrise.arinhero';
   var shown = false, busy = false;
   function en() { return window.LANG === 'en'; }

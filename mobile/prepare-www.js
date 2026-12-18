@@ -15,7 +15,7 @@ const ADS = LIVE ? { live: true, units: {
   kenar: 'ca-app-pub-2629776957230544/5061305581'
 } } : { live: false };
 const FILES = ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'privacy.html'];
-const DIRS = ['models', 'tex'];
+const DIRS = ['models', 'tex', 'lib'];
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
