@@ -154,4 +154,4 @@ aGo=(o=>function(op){SK.want("x/arena");return o(op);})(aGo);
 updCombat=(o=>function(dt){o(dt);if(!ARN.on)return;ARN.fx=(ARN.fx||0)-dt;if(ARN.fx>0)return;ARN.fx=0.12;const[cx,cz]=zMid(),gy=groundY(cx,cz);
  for(const a of AMG){if(Math.random()<0.45)continue;const x=cx+Math.cos(a)*10.3,z=cz-Math.sin(a)*10.3;spr(KC.flame,x+(Math.random()-0.5)*0.15,gy+1.95,z,0.35,0.12,0.5,{col:"255,150,60",vy:1.2,a:0.9,kp:1});}})(updCombat);
 // Arena'da sıcak gün batımı ışığı (kulenin mor gecesi yerine), kum ve kızıl taş doğru renginde görünsün
-updRegion=(o=>function(dt){o(dt);if(!ARN.on)return;ENV=Object.assign({},ENV,{sky:[0.42,0.27,0.22],skyL:[1.0,0.86,0.68],gnd:[0.62,0.47,0.33],sun:[1.05,0.9,0.72],amb:0.5,torch:0.15,light:nrm([0.35,0.85,0.4])});})(updRegion);
+updRegion=(o=>function(dt){o(dt);if(!ARN.on)return;ENV=Object.assign({},ENVR[0],{tint:[1,1,1]});})(updRegion);
