@@ -7421,6 +7421,11 @@ rMDraw=(o=>function(res){o(res);try{const h=ySheet.querySelector("h3");if(h)h.te
  .rodd table{width:100%;border-collapse:collapse;font:800 11px var(--fN)}.rodd th,.rodd td{padding:5px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)}.rodd th{font:900 13px var(--fN)}
  .rres{display:block;font-style:normal;font:900 15px var(--fT);margin-bottom:2px;color:#ffe08a}.rres.rup{color:#8df07a;text-shadow:0 0 10px rgba(120,255,120,.6)}.rres.rdn{color:#ff8a7a}
  .rodd td:first-child{text-align:left;white-space:nowrap;color:#ffdf94}.rodd td.same{color:#fff}.rodd td.rup{color:#8df07a}.rodd td.rdn{color:#ff8a7a}`;document.head.appendChild(css);}
+// ================= v13: küçük düzeltmeler (tarama) =================
+// "Yola çık" / saldırı ipucu baloncuğu menü, envanter ya da alt pencere açıkken üstte kalıyordu: o sırada gizlenir
+setInterval(()=>{try{if(typeof tutEl==="undefined"||!tutEl)return;const hint=TUTON==="move"||TUTON==="atk";
+ const busy=(UIP&&UIP.k)||invOpen||(typeof ySheet!=="undefined"&&ySheet&&ySheet.classList.contains("show"))||(typeof modalOpen!=="undefined"&&modalOpen)||(window.VTR&&VTR.on);
+ const v=hint&&busy?"hidden":"";if(tutEl.style.visibility!==v)tutEl.style.visibility=v;}catch(e){}},200);
 
 }
 </script>
