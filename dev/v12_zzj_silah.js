@@ -123,3 +123,6 @@ updFX=(o=>function(dt){o(dt);SHAKE=0;
 })(updFX);
 // silah değişince yarım kalan hareketler iptal
 equip=(o=>function(t){XS.dg.lp=null;XS.bw.ds=null;XS.sw.spinT=-1;XS.waves.length=0;return o.apply(this,arguments);})(equip);
+// ---------------- ASA: ateş topu atılırken asanın ucunda büyü parıltısı ----------------
+staffStrike=(o=>function(){o();const f=AFB.list[AFB.list.length-1];if(!f||f.met)return;const c=AFBC[Math.max(0,Math.min(6,f.tier|0))].split(",").map(v=>+v/255);
+ xAdd("mag",{x:f.x,y:f.y,z:f.z,size:0.55,life:0.22,f0:XR.mag.chg[0]+10,f1:XR.mag.chg[1],add:0.85,tint:c,ta:0.7,pl:0.8});})(staffStrike);
