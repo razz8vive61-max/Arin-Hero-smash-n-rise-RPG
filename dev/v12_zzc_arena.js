@@ -149,7 +149,7 @@ setInterval(()=>{if(UIP.k==="etk"&&EV==="arn"){const t=PAN.etk.querySelector("[d
  body.arn #quest,body.arn #qpan,body.arn #q12,body.arn #adof,body.arn #gate,body.arn #tpbtn,body.arn #sbtn,body.arn #khud{visibility:hidden!important}`;document.head.appendChild(css);}
 // ---- Blender'da yapılan Arena (models/x/arena.glb): kum zemin, kızıl duvar, kuzeyde tribünler, güneyde giriş, mangallar ----
 const AMG=[-67.5,-22.5,22.5,67.5,112.5,157.5,202.5,247.5].map(a=>a*Math.PI/180).filter(a=>!(Math.abs(Math.cos(a)*10.3)<2.6&&Math.sin(a)<0));
-propsSubmit=(o=>function(){o();if(!ARN.on)return;const m=SK.want("x/arena");if(!m)return;const[cx,cz]=zMid();if(!ARN.M)ARN.M=M4.T(cx,groundY(cx,cz),cz);SK.submitStatic(m,ARN.M,null);})(propsSubmit);
+propsSubmit=(o=>function(){o();if(!ARN.on)return;const m=SK.want("x/arena");if(!m)return;const[cx,cz]=zMid();if(!ARN.M)ARN.M=M4.T(cx,groundY(cx,cz),cz);SK.submitStatic(m,ARN.M,[0.6,0.58,0.58]);})(propsSubmit);
 aGo=(o=>function(op){SK.want("x/arena");return o(op);})(aGo);
 updCombat=(o=>function(dt){o(dt);if(!ARN.on)return;ARN.fx=(ARN.fx||0)-dt;if(ARN.fx>0)return;ARN.fx=0.12;const[cx,cz]=zMid(),gy=groundY(cx,cz);
  for(const a of AMG){if(Math.random()<0.45)continue;const x=cx+Math.cos(a)*10.3,z=cz-Math.sin(a)*10.3;spr(KC.flame,x+(Math.random()-0.5)*0.15,gy+1.95,z,0.35,0.12,0.5,{col:"255,150,60",vy:1.2,a:0.9,kp:1});}})(updCombat);
