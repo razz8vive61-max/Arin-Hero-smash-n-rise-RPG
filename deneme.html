@@ -7012,6 +7012,12 @@ checkProgress=(o=>function(){const b=PROG.open.slice();o();for(let r=0;r<ACTIVE_
 {const css=document.createElement("style");css.textContent=`
  .ptl0{display:flex;flex-direction:column;gap:7px;margin-top:8px}.ptr{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:14px;background:rgba(27,16,41,.92);border:1.5px solid rgba(127,240,230,.25);cursor:pointer}.ptr>div{flex:1;min-width:0}.ptr b{display:block;font:900 15px var(--fT);color:#ffe9b8}.ptr small{font:700 11.5px var(--fN);opacity:.85}.ptr .big12{flex:none;padding:9px 15px;font-size:13px}
  .ptr.here{border-color:#7ff0e6;box-shadow:0 0 12px rgba(127,240,230,.35);cursor:default}.ptr.lk{opacity:.5;cursor:default}.ptn{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 14px var(--fN);font-style:normal;background:radial-gradient(circle at 35% 30%,#bff8ff,#3aa7c0 60%,#1d4a66);color:#0d2030}.ptl{font-size:18px}`;document.head.appendChild(css);}
+// ================= v13: Tanrıların Kulesi'nin içi (Blender, models/x/kule.glb): taş kat, büyü çemberi, ortada bekçi sahnesi, kırık sütunlar =================
+const KMG=[45,135,225,315].map(a=>a*Math.PI/180);
+propsSubmit=(o=>function(){o();if(!ZG.on)return;const m=SK.want("x/kule");if(!m)return;const[cx,cz]=zMid();if(!ZG.M)ZG.M=M4.T(cx,groundY(cx,cz),cz);SK.submitStatic(m,ZG.M,[0.85,0.85,0.9]);})(propsSubmit);
+zGo=(o=>function(){SK.want("x/kule");return o();})(zGo);
+updCombat=(o=>function(dt){o(dt);if(!ZG.on)return;ZG.kfx=(ZG.kfx||0)-dt;if(ZG.kfx>0)return;ZG.kfx=0.12;const[cx,cz]=zMid(),gy=groundY(cx,cz);
+ for(const a of KMG){if(Math.random()<0.4)continue;spr(KC.flame,cx+Math.cos(a)*4.9+(Math.random()-0.5)*0.15,gy+1.15,cz-Math.sin(a)*4.9,0.38,0.12,0.5,{col:"190,120,255",vy:1.2,a:0.9,kp:1});}})(updCombat);
 
 }
 </script>
