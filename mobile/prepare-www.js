@@ -34,6 +34,10 @@ html = html.replace(swRe, 'Promise.resolve()');
 const bridge = fs.readFileSync(path.join(__dirname, 'ads-bridge.js'), 'utf8');
 if (!html.includes('</body>')) throw new Error('index.html has no </body>');
 const at = html.lastIndexOf('</body>');
-html = html.slice(0, at) + '<script>\nwindow.__ARIN_ADS=' + JSON.stringify(ADS) + ';\n' + bridge + '\n</script>\n' + html.slice(at);
+// Forced update screen: only in the Play Store build, which knows its own versionCode.
+const VC = parseInt(process.env.ARIN_VERSION_CODE || '0', 10);
+const upd = GAME === 'index.html' && VC > 0
+  ? 'window.__ARIN_VC=' + VC + ';\n' + fs.readFileSync(path.join(__dirname, 'update-check.js'), 'utf8') + '\n' : '';
+html = html.slice(0, at) + '<script>\nwindow.__ARIN_ADS=' + JSON.stringify(ADS) + ';\n' + bridge + '\n' + upd + '</script>\n' + html.slice(at);
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
-console.log('www ready:', GAME, LIVE ? 'REAL ADS' : 'test ads');
+console.log('www ready:', GAME, LIVE ? 'REAL ADS' : 'test ads', upd ? 'update check vc=' + VC : 'no update check');
