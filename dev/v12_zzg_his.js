@@ -21,11 +21,11 @@ staffStrike=function(){const T=STAFF_ATK[WEAP.tier],tier=WEAP.tier,tg=PL.target&
  const tx=tg?tg.x:P.x+dx*Math.min(2.6,T.range),tz=tg?tg.z:P.z+dz*Math.min(2.6,T.range);
  AFB.list.push({x:sx,y:sy,z:sz,tx,tz,tg,big,c,tier,t:0,dx,dz,spd:big?12:15,sz:(0.46+tier*0.05)*(big?1.6:1)});
  if(fbOk()){spr(KC.glow,sx,sy,sz,0.2,big?1.1:0.7,0.18,{col:c,kp:1});spr(KC.burst,sx,sy,sz,0.2,big?0.9:0.55,0.16,{col:c,rot:Math.random()*6,kp:1});}
- SHAKE=Math.max(SHAKE,big?0.06:0.02);};
+ };
 function fbImpact(f){const tier=f.tier,R=AFBR[tier]*(f.big?1.5:1),cx=f.x,cz=f.z,hits=[];
  for(const e of ENEMIES){if(e.state==="dead")continue;if(Math.hypot(e.x-cx,e.z-cz)<R+ETYPE[e.t].r){hits.push(e);const crit=Math.random()<0.15+ST_crit();let dm=Math.round(staffDamage()*(0.9+Math.random()*0.2));if(crit)dm=Math.round(dm*ST_cm());damageEnemy(e,dm,crit,{nokb:true});}}
  try{staffSkill(hits,cx,cz,f.dx,f.dz);}catch(e){}
- fbBoom(cx,cz,f.c,R,f.big?1.5:1);SHAKE=Math.max(SHAKE,f.big?0.16:0.07);if(hits.length)HITSTOP=Math.max(HITSTOP,f.big?0.06:0.03);}
+ fbBoom(cx,cz,f.c,R,f.big?1.5:1);if(hits.length)HITSTOP=Math.max(HITSTOP,f.big?0.06:0.03);}
 function fbBoom(x,z,c,R,m){if(!fbOk()){FX.push({k:"ring",x,y:0.05,z,t:0,life:0.4,r0:0.2,r1:R,col:c});return;}
  spr(KC.core,x,0.8,z,0.3,0.9*m,0.16,{col:"255,250,230",kp:1});
  spr(KC.fire2,x,0.7,z,0.4*m,1.5*m,0.42,{col:c,rot:Math.random()*6,kp:1});
@@ -45,7 +45,7 @@ function metImpact(f){const x=f.tx,z=f.tz,R=2.3;const[d0]=roll(2.5);
  fbBoom(x,z,"255,120,40",R,2.1);if(fbOk()){spr(KC.flame,x,0,z,0.8,1.3,0.45,{m:"up",sy:2.6,col:"255,150,60",a:1.1});spr(KC.ring,x,0.06,z,0.5,R*1.8,0.55,{m:"gr",col:"255,200,120"});
   for(let k=0;k<6;k++){const a=k/6*6.283+Math.random()*0.5,r=0.6+Math.random()*1.4;spr(KC.fire,x+Math.cos(a)*r,0,z+Math.sin(a)*r,0.35,0.6,0.6+Math.random()*0.4,{m:"up",sy:2,col:"255,110,30",a:0.9,h:0.6,dl:0.05*k});}}
  if(typeof fxChunks==="function")fxChunks(x,0.3,z,5,["#5a4030","#3a2a20","#ff8a3a"],4.2,1.2);
- SHAKE=Math.max(SHAKE,0.3);HITSTOP=Math.max(HITSTOP,0.07);vib(30);}
+ HITSTOP=Math.max(HITSTOP,0.07);vib(30);}
 updFX=(o=>function(dt){o(dt);
  // meteor zamanlayıcısı: sadece asa kuşanılıp savaşırken işler
  if(EQ==="staff"&&HASW()&&PL.dead<=0&&PL.target&&PL.target.state!=="dead"&&Math.hypot(PL.target.x-P.x,PL.target.z-P.z)<9){AFB.met+=dt;if(AFB.met>=AFB.metCd){AFB.met=0;metGo(PL.target);}}

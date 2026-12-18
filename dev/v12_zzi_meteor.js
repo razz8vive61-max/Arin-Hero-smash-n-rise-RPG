@@ -29,7 +29,7 @@ metImpact=function(f){const x=f.tx,z=f.tz,R=2.3;f.gone=1;const i=MRK.indexOf(f);
   for(let k=0;k<6;k++){const a=k/6*6.283+Math.random()*0.4,v=3.5+Math.random()*2;spr(KC.tw,x,0.7,z,0.25,0.45,0.35,{col:"255,210,120",vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:2,kp:1});}
   if(typeof fireK==="function")fireK(x,z,6,R*0.55,"255,120,30");}
  if(typeof fxChunks==="function")fxChunks(x,0.4,z,9,["#5b4636","#3d2e25","#ff8a2a"],4.6,1.4);
- SHAKE=Math.max(SHAKE,0.32);HITSTOP=Math.max(HITSTOP,0.08);vib(30);};
+ HITSTOP=Math.max(HITSTOP,0.08);vib(30);};
 // kaya çizimi: sahnenin mesh listesine eklenir (arena ve kule dahil)
 gateParts=(o=>function(){const r=o();for(let i=MRK.length-1;i>=0;i--){const f=MRK[i];if(f.gone||!AFB.list.includes(f)){MRK.splice(i,1);continue;}
  const s=1.15;r.push([MET,M4.chain(M4.T(f.x,f.y,f.z),M4.Ry(f.t*5+f.rx),M4.Rx(f.t*7+f.rz),M4.S(s,s,s)),[1.3,1.1,1]]);}return r;})(gateParts);
