@@ -9,15 +9,17 @@ const FLIP=(()=>{
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HP+`varying vec4 vU;varying vec4 vC;uniform sampler2D uTex;uniform float uOp;void main(){vec4 t=texture2D(uTex,vU.xy);float a=uOp>0.5?smoothstep(0.02,0.5,max(t.r,max(t.g,t.b))):t.a;vec3 c=t.rgb;float l=dot(c,vec3(0.3,0.59,0.11));c=mix(c,vC.rgb*(0.25+l*1.9),vU.w);gl_FragColor=vec4(c*a*vC.a,a*vC.a*(1.0-vU.z));}`));
   ["aP","aU","aC"].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   Q={p,vp:gl.getUniformLocation(p,"uVP"),t:gl.getUniformLocation(p,"uTex"),op:gl.getUniformLocation(p,"uOp")};
-  for(const k in SH){const s=SH[k];const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  for(const k in SH)load(k);
+ }catch(e){console.warn("flip",e);return null;}
+ function load(k){const s=SH[k];const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);s.ok=1;}catch(e){console.warn("flip",e);}};im.src=s.src;}
- }catch(e){console.warn("flip",e);return null;}
+ function reg(k,d){if(SH[k])return;SH[k]=d;load(k);}
  const L=[],vb=gl.createBuffer(),MX=160,D=new Float32Array(MX*66);let E,F,R,U;
  // o: {s, x,y,z | ref, size, life, loop(fps), m:"bb"|"up"|"gr", add, tint:[r,g,b], ta, al, dl, f0,f1 (kare aralığı), sy}
  function add(o){if(L.length<MX)L.push(Object.assign({t:0,al:1,add:0,ta:0,tint:[1,1,1],m:"bb",dl:0},o));}
  function upd(dt){for(let i=L.length-1;i>=0;i--){const p=L[i];if(p.dl>0){p.dl-=dt;continue;}p.t+=dt;if(p.ref?(p.ref.gone||p.t>(p.life||9)):p.t>=p.life)L.splice(i,1);}}
- function quad(B,n,c,X,Y,cell,S,p,al){const u0=(cell%S.c)/S.c,u1=u0+1/S.c,v0=Math.floor(cell/S.c)/S.r,v1=v0+1/S.r;let o=n*66;const tc=p.tint;
+ function quad(B,n,c,X,Y,cell,S,p,al){if(S.ar&&p.m!=="up"){Y=[Y[0]*S.ar,Y[1]*S.ar,Y[2]*S.ar];}const u0=(cell%S.c)/S.c,u1=u0+1/S.c,v0=Math.floor(cell/S.c)/S.r,v1=v0+1/S.r;let o=n*66;const tc=p.tint;
   for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){B[o]=c[0]+X[0]*a+Y[0]*b;B[o+1]=c[1]+X[1]*a+Y[1]*b;B[o+2]=c[2]+X[2]*a+Y[2]*b;B[o+3]=a<0?u0:u1;B[o+4]=b<0?v1:v0;B[o+5]=p.add;B[o+6]=p.ta;B[o+7]=tc[0];B[o+8]=tc[1];B[o+9]=tc[2];B[o+10]=al;o+=11;}}
  function draw(){if(!L.length||invOpen||!MAP)return;E=eye;F=nrm([tgt[0]-E[0],tgt[1]-E[1],tgt[2]-E[2]]);R=nrm([-F[2],0,F[0]]);U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(Q.p);gl.uniformMatrix4fv(Q.vp,false,VP);gl.activeTexture(gl.TEXTURE7);gl.uniform1i(Q.t,7);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);
@@ -33,7 +35,7 @@ const FLIP=(()=>{
    if(!n)continue;gl.bindTexture(gl.TEXTURE_2D,S.tex);gl.uniform1f(Q.op,S.op);gl.bufferData(gl.ARRAY_BUFFER,D.subarray(0,n*66),gl.DYNAMIC_DRAW);
    gl.vertexAttribPointer(0,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,44,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,44,28);gl.drawArrays(gl.TRIANGLES,0,n*6);}
   gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(MAIN.p);}
- return{add,upd,draw,get ok(){return SH.fb.ok&&SH.ex1.ok;},L};
+ return{add,upd,draw,reg,has:k=>!!(SH[k]&&SH[k].ok),get ok(){return SH.fb.ok&&SH.ex1.ok;},L};
 })();
 window.FLIP=FLIP;
 if(FLIP){SK.drawMain=(o=>function(s,ov){o(s,ov);if(!ov)try{FLIP.draw();}catch(e){if(!FLIP.er){FLIP.er=1;console.warn("flip",e);}}})(SK.drawMain);
