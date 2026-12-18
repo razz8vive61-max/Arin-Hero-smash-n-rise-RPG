@@ -43,15 +43,15 @@ const flTint=t=>{const c=AFBC[Math.max(0,Math.min(6,t|0))].split(",").map(v=>+v/
 const flOn=()=>FLIP&&!FLIP.er&&FLIP.ok;
 // ---- ateş topu: uçarken kare kare dönen alev ----
 fbBoom=(o=>function(x,z,c,R,m){if(!flOn())return o(x,z,c,R,m);const big=m>1.6,tt=flTint(WEAP.tier);
- FLIP.add(Object.assign({s:big?"ex2":"ex1",x,y:0.9*Math.min(m,1.6),z,size:R*(big?1.45:1.05),life:big?1.3:0.95,add:0.35,fo:0.35,f1:big?21:19,pl:0.9},tt));
+ FLIP.add(Object.assign({s:big?"ex2":"ex1",x,y:0.9*Math.min(m,1.6),z,size:R*(big?0.87:1.0),life:big?0.75:0.45,add:big?0.45:0.6,fo:0.45,f0:big?2:0,f1:big?13:8,pl:0.9,al:big?0.85:1},tt));
  if(!big){spr(KC.core,x,0.8,z,0.3,0.8*m,0.14,{col:"255,250,230",kp:1});spr(KC.ring,x,0.06,z,0.3,R*1.1,0.36,{m:"gr",col:c,kp:1});spr(KC.dirt,x,0.04,z,R*0.7,R*0.9,2.6,{m:"gr",col:"30,18,12",op:1,a:0.55,h:0.7,rot:Math.random()*6});if(typeof fxSparks==="function")fxSparks(x,0.7,z,m>1?8:4,c,5*m);}
- else o(x,z,c,R,m*0.4);})(fbBoom);
+ else{spr(KC.ring,x,0.06,z,0.4,R*1.2,0.4,{m:"gr",col:"255,170,90",kp:1});if(typeof fxSparks==="function")fxSparks(x,0.7,z,8,"255,170,90",6);}})(fbBoom);
 staffStrike=(o=>function(){const n=AFB.list.length;o();if(!flOn())return;const f=AFB.list[AFB.list.length-1];if(!f||AFB.list.length===n)return;const tt=flTint(f.tier);
  FLIP.add(Object.assign({s:"fb",ref:f,size:f.sz*1.35,loop:40,ph:Math.random()*64,add:1,life:2,pl:0.4},tt));f.flip=1;})(staffStrike);
 metGo=(o=>function(tg){const n=AFB.list.length;o(tg);if(!flOn())return;const f=AFB.list[AFB.list.length-1];if(!f||!f.met)return;
  FLIP.add({s:"fb",ref:f,size:1.5,loop:36,add:1,life:3,pl:0.3,tint:[1,0.55,0.2],ta:0.3});})(metGo);
 metImpact=(o=>function(f){o(f);if(!flOn())return;const x=f.tx,z=f.tz;
- for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,r=0.7+Math.random()*1.3;FLIP.add({s:"fl",x:x+Math.cos(a)*r,y:0,z:z+Math.sin(a)*r,m:"up",sy:1.9,size:0.42+Math.random()*0.2,loop:30,ph:Math.random()*64,life:1.6+Math.random()*0.8,fo:0.3,fi:0.08,add:0.45,dl:0.08+k*0.05});}})(metImpact);
+ for(let k=0;k<4;k++){const a=k/4*6.283+Math.random()*0.5,r=0.7+Math.random()*1.3;FLIP.add({s:"fl",x:x+Math.cos(a)*r,y:0,z:z+Math.sin(a)*r,m:"up",sy:1.9,size:0.42+Math.random()*0.2,loop:30,ph:Math.random()*64,life:0.8+Math.random()*0.4,fo:0.4,fi:0.08,add:0.45,dl:0.08+k*0.05});}})(metImpact);
 // uçarken eski parlak iz azaltılır (yeni alev zaten görünüyor), patlama ve meteor yerine kare kare animasyon
 updFX=(o=>function(dt){const L=AFB.list,keep=[];if(flOn())for(const f of L)if(f.flip||f.met){keep.push(f);}
  o(dt);for(const f of keep)if(!AFB.list.includes(f))f.gone=1;})(updFX);
