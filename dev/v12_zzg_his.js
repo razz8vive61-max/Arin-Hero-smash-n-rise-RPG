@@ -7,7 +7,7 @@ damageEnemy=(o=>function(e,amt,crit,op){if(!e)return o.apply(this,arguments);con
 // ---- asa: ateş topu ----
 const AFBC=["255,140,40","255,92,28","255,196,64","110,196,255","176,110,255","120,140,255","214,120,255"];
 const AFBR=[1.0,1.2,1.3,1.2,1.6,2.0,2.6];
-const AFB={list:[],n:0,met:0,metCd:8};window.AFB=AFB;
+const AFB={list:[],n:0,met:0,metCd:12};window.AFB=AFB;
 const fbCol=()=>AFBC[Math.max(0,Math.min(6,WEAP.tier|0))];
 const fbOk=()=>typeof spr==="function"&&typeof KC!=="undefined";
 // büyü pozu: asayı kaldır, ileri uzat (3. vuruşta daha geniş ve yüksek)
@@ -41,9 +41,9 @@ function metGo(tg){const c=fbCol(),x=tg.x,z=tg.z;AFB.list.push({met:1,x:x+2.6,y:
  if(fbOk()){spr(KC.ring2,x,0.06,z,2.4,1.9,0.8,{m:"gr",col:"255,90,40",a:0.8,kp:1});spr(KC.rune,x,0.05,z,1.6,2.0,0.8,{m:"gr",col:c,vr:2,a:0.7});}}
 function metImpact(f){const x=f.tx,z=f.tz,R=2.3;const[d0]=roll(2.5);
  for(const e of ENEMIES){if(e.state==="dead")continue;if(Math.hypot(e.x-x,e.z-z)<R+ETYPE[e.t].r){const crit=Math.random()<0.15+ST_crit();let dm=Math.round(staffDamage()*2.5*(0.9+Math.random()*0.2));if(crit)dm=Math.round(dm*ST_cm());damageEnemy(e,dm,crit,{nokb:true});e.slow=Math.max(e.slow||0,1.5);}}
- fbBoom(x,z,"255,120,40",R,2.1);if(fbOk()){spr(KC.flame,x,0,z,1.0,1.8,0.7,{m:"up",sy:2.6,col:"255,150,60",a:1.1});spr(KC.ring,x,0.06,z,0.5,R*1.8,0.55,{m:"gr",col:"255,200,120"});
-  for(let k=0;k<6;k++){const a=k/6*6.283+Math.random()*0.5,r=0.6+Math.random()*1.4;spr(KC.fire,x+Math.cos(a)*r,0,z+Math.sin(a)*r,0.35,0.6,1.2+Math.random()*0.8,{m:"up",sy:2,col:"255,110,30",a:0.9,h:0.6,dl:0.05*k});}}
- if(typeof fxChunks==="function")fxChunks(x,0.3,z,8,["#5a4030","#3a2a20","#ff8a3a"],4.2,1.2);
+ fbBoom(x,z,"255,120,40",R,2.1);if(fbOk()){spr(KC.flame,x,0,z,0.8,1.3,0.45,{m:"up",sy:2.6,col:"255,150,60",a:1.1});spr(KC.ring,x,0.06,z,0.5,R*1.8,0.55,{m:"gr",col:"255,200,120"});
+  for(let k=0;k<6;k++){const a=k/6*6.283+Math.random()*0.5,r=0.6+Math.random()*1.4;spr(KC.fire,x+Math.cos(a)*r,0,z+Math.sin(a)*r,0.35,0.6,0.6+Math.random()*0.4,{m:"up",sy:2,col:"255,110,30",a:0.9,h:0.6,dl:0.05*k});}}
+ if(typeof fxChunks==="function")fxChunks(x,0.3,z,5,["#5a4030","#3a2a20","#ff8a3a"],4.2,1.2);
  SHAKE=Math.max(SHAKE,0.3);HITSTOP=Math.max(HITSTOP,0.07);vib(30);}
 updFX=(o=>function(dt){o(dt);
  // meteor zamanlayıcısı: sadece asa kuşanılıp savaşırken işler
