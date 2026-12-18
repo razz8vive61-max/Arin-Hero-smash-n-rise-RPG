@@ -1,0 +1,40 @@
+rules_version = '2';
+// Arin Hero — Firestore güvenlik kuralları (Firebase konsoluna bu metin yapıştırılır)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // bulut kayıt: herkes yalnız kendi kaydını okur ve yazar
+    match /{col}/{uid} {
+      allow read, write: if (col == 'users' || col == 'test_users') && me(uid)
+        && (request.resource == null || (request.resource.data.d is string && request.resource.data.d.size() < 900000));
+    }
+
+    // arena: herkes okur (rakip bulmak ve sıralama için), yalnız sahibi yazar
+    function arenaOk(d) {
+      return d.n is string && d.n.size() >= 1 && d.n.size() <= 16
+        && d.lv is int && d.lv >= 1 && d.lv <= 1000
+        && d.pw is number && d.pw >= 0
+        && d.lg is int && d.lg >= 0 && d.lg <= 27
+        && d.cp is int && d.cp >= 0 && d.dp is int && d.dp >= 0;
+    }
+    match /{col}/{uid} {
+      allow read: if (col == 'arena' || col == 'test_arena') && request.auth != null;
+      allow create: if (col == 'arena' || col == 'test_arena') && me(uid) && arenaOk(request.resource.data)
+        && request.resource.data.lg == 0 && request.resource.data.cp == 0;
+      allow update: if (col == 'arena' || col == 'test_arena') && me(uid) && arenaOk(request.resource.data)
+        && request.resource.data.lg - resource.data.lg <= 1 && resource.data.lg - request.resource.data.lg <= 1
+        && (request.resource.data.cy != resource.data.cy || request.resource.data.cp - resource.data.cp <= 30);
+      allow delete: if false;
+
+      // savunma kaydı: saldıran kendi adına bir satır ekler, sahibi okur ve siler
+      match /log/{id} {
+        allow read, delete: if me(uid);
+        allow create: if (col == 'arena' || col == 'test_arena') && request.auth != null
+          && request.resource.data.a == request.auth.uid
+          && request.resource.data.keys().hasOnly(['a', 'n', 'w', 't'])
+          && request.resource.data.n is string && request.resource.data.n.size() <= 16;
+      }
+    }
+  }
+}
