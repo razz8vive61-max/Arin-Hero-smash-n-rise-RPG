@@ -27,10 +27,11 @@ function gearAdd(s,t){const g=GEAR[s];let r;if(!g.o[t]){g.o[t]=1;r={s,t,kind:"ne
 let GSAID=-1;GSAID=gSetT();
 function setCheck(force){const t=gSetT();if(t<0){GSAID=-1;return;}if(t===GSAID&&!force)return;GSAID=t;banner(L2("Set tamamlandı!","Set complete!"),GSET()[t]+L2(" Set · "," Set · ")+gPct(GSETP[t])+L2(" hasar"," damage"));
  if(!invOpen){const c=TIER_COL[t],v=parseInt(c.slice(1),16),q=(v>>16)+","+(v>>8&255)+","+(v&255);riseK(q,"255,244,206",1.25);FX.push({k:"pillar",x:P.x,y:0,z:P.z,t:0,life:1.1,r:0.9,col:q});vib([40,40,90]);}}
+const gCap=(s,t)=>{const o=GEAR[s].o;let h=-1;for(let k=0;k<7;k++)if(o[k])h=k;return Math.min(t,h<0?0:h+(o[h]>=GMAX?1:0));};
 const gRoll=r=>{const t=Math.max(0,Math.min(6,r));return t>0&&Math.random()<0.25?t-1:t;};
 // ---- yaratıktan düşme: normal %2, iri %15, koruyucu ve tablet bekçisi kesin ----
 const colRGB=c=>{const v=parseInt(c.slice(1),16);return(v>>16)+","+(v>>8&255)+","+(v&255);};
-function gearDrop(x,z,r){const s=GS[Math.floor(Math.random()*3)],t=gRoll(r),q=gearAdd(s,t),c=colRGB(TIER_COL[t]),dl=0.35;
+function gearDrop(x,z,r){const s=GS[Math.floor(Math.random()*3)],t=gCap(s,gRoll(r)),q=gearAdd(s,t),c=colRGB(TIER_COL[t]),dl=0.35;
  spr(KC.streak,x,0,z,0.75,0.45,1.5,{m:"up",sy:9,col:c,dl,h:0.6});spr(KC.rune,x,0.1,z,0.3,1,1.4,{m:"gr",col:c,vr:1.6,dl,h:0.6});spr(KC.cross,x,0.8,z,0.4,1.3,0.45,{col:"255,246,220",dl});
  for(let k=0;k<3;k++)FX.push({k:"soul",x,y:0.6,z,t:0,life:1.15,dl:dl+0.45+k*0.07,col:c,ph:k*2.1,s:1.2});setTimeout(()=>gToast(q),1300);vib(30);return q;}
 onKill=(o=>function(e){o(e);const r=Math.max(0,Math.min(6,e.r|0));if(e.boss||e.tg||Math.random()<(e.elite?0.15:0.02))gearDrop(e.x,e.z,r);})(onKill);
