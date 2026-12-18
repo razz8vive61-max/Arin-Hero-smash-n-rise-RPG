@@ -26,13 +26,12 @@
   <path d="M34 44 L34 88 M86 44 L86 88" stroke="#f0c35a" stroke-width="7"/><rect x="14" y="44" width="92" height="6" fill="#f0c35a"/>
   <rect x="52" y="50" width="16" height="16" rx="3" fill="#f0c35a" stroke="#7a4e18" stroke-width="1.5"/><circle cx="60" cy="57" r="2.5" fill="#2e1c0e"/></svg>`;};
 
- // ---- silah seviyesi: sandıktan aynı silah çıktıkça artar, 300'de tablet varsa kademe atlar ----
+ // ---- silah seviyesi: sandıktan aynı silah çıktıkça artar, yalnız 300'de (tablet varsa) kademe atlar; harita değişince kademe atlamaz ----
  function addLv(k,n){const s=WSTATE[k];s.lvl+=n;let up=false;
   while(s.lvl>=WMAX){if(s.tier<6&&tierOpen(s.tier+1)){s.tier++;s.lvl=1+(s.lvl-WMAX);up=true;}else{s.lvl=WMAX;break;}}return up;}
  function rollTier(T){const k=WT5[Math.floor(Math.random()*WT5.length)],s=WSTATE[k];let r;
-  if(!CHEST.own[k]){CHEST.own[k]=true;s.tier=T;s.lvl=1;r={k,kind:"new"};}
-  else if(s.tier<T){s.tier=T;s.lvl=1;r={k,kind:"up"};}
-  else if(s.tier===T){const n=1+(Math.random()<0.35?1:0)+(Math.random()<0.1?1:0);const up=addLv(k,n);r={k,kind:up?"up":"lvl",n};}
+  if(!CHEST.own[k]){CHEST.own[k]=true;s.tier=0;s.lvl=1;r={k,kind:"new"};}
+  else if(s.tier<=T){const n=1+(Math.random()<0.35?1:0)+(Math.random()<0.1?1:0);const up=addLv(k,n);r={k,kind:up?"up":"lvl",n};}
   else{const g=Math.round(CPRICE[T]*0.5);GOLD.g+=g;saveGold();updGold(true);r={k,kind:"gold",g};}
   saveWeap();saveChest();if(k===EQ){updWeapUI();if(r.kind==="up")tierUpFX();}
   if(!HASW()&&CHEST.own[k])equip(k);
