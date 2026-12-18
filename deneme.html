@@ -7204,7 +7204,7 @@ const FLIP=(()=>{
     if(++n>=MX)break;}
    if(!n)continue;gl.bindTexture(gl.TEXTURE_2D,S.tex);gl.uniform1f(Q.op,S.op);gl.bufferData(gl.ARRAY_BUFFER,D.subarray(0,n*66),gl.DYNAMIC_DRAW);
    gl.vertexAttribPointer(0,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,44,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,44,28);gl.drawArrays(gl.TRIANGLES,0,n*6);}
-  for(let i=0;i<3;i++)gl.disableVertexAttribArray(i);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(MAIN.p);}
+  gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(MAIN.p);}
  return{add,upd,draw,get ok(){return SH.fb.ok&&SH.ex1.ok;},L};
 })();
 window.FLIP=FLIP;
