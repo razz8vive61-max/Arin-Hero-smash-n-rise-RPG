@@ -15,6 +15,8 @@ public class MainActivity extends BridgeActivity {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.preferredRefreshRate = 60f;
         getWindow().setAttributes(lp);
+        // Keep the screen on while the game is open (players leave Auto farming running).
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
     }
 
