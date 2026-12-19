@@ -7181,15 +7181,15 @@ const FLIP=(()=>{
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HP+`varying vec4 vU;varying vec4 vC;uniform sampler2D uTex;uniform float uOp;void main(){vec4 t=texture2D(uTex,vU.xy);float a=uOp>0.5?smoothstep(0.02,0.5,max(t.r,max(t.g,t.b))):t.a;vec3 c=t.rgb;float l=dot(c,vec3(0.3,0.59,0.11));c=mix(c,vC.rgb*(0.25+l*1.9),vU.w);gl_FragColor=vec4(c*a*vC.a,a*vC.a*(1.0-vU.z));}`));
   ["aP","aU","aC"].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   Q={p,vp:gl.getUniformLocation(p,"uVP"),t:gl.getUniformLocation(p,"uTex"),op:gl.getUniformLocation(p,"uOp")};
-  for(const k in SH)load(k);
+  // dokular ilk kullanıldıklarında yüklenir (bellek tasarrufu)
  }catch(e){console.warn("flip",e);return null;}
- function load(k){const s=SH[k];const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ function load(k){const s=SH[k];if(!s||s.ld)return;s.ld=1;const im=new Image();im.onload=()=>{try{s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+   let src=im;if((window.SETS&&SETS.q===0||window.__fxHalf)&&im.width>=256){const cv=document.createElement("canvas");cv.width=im.width/2;cv.height=im.height/2;const cx=cv.getContext("2d");cx.drawImage(im,0,0,cv.width,cv.height);src=cv;}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);s.ok=1;}catch(e){console.warn("flip",e);}};im.src=s.src;}
- function reg(k,d){if(SH[k])return;SH[k]=d;load(k);}
+ function reg(k,d){if(SH[k])return;SH[k]=d;}
  const L=[],vb=gl.createBuffer(),MX=160,D=new Float32Array(MX*66);let E,F,R,U;
  // o: {s, x,y,z | ref, size, life, loop(fps), m:"bb"|"up"|"gr", add, tint:[r,g,b], ta, al, dl, f0,f1 (kare aralığı), sy}
- function add(o){if(L.length<MX)L.push(Object.assign({t:0,al:1,add:0,ta:0,tint:[1,1,1],m:"bb",dl:0},o));}
+ function add(o){const S=SH[o.s];if(S&&!S.ld)load(o.s);const cap=[50,100,MX][window.SETS?SETS.q:2]||MX;if(L.length<cap&&(S&&S.ok||o.ref))L.push(Object.assign({t:0,al:1,add:0,ta:0,tint:[1,1,1],m:"bb",dl:0},o));}
  function upd(dt){for(let i=L.length-1;i>=0;i--){const p=L[i];if(p.dl>0){p.dl-=dt;continue;}p.t+=dt;if(p.ref?(p.ref.gone||p.t>(p.life||9)):p.t>=p.life)L.splice(i,1);}}
  function quad(B,n,c,X,Y,cell,S,p,al){if(S.ar&&p.m!=="up"){Y=[Y[0]*S.ar,Y[1]*S.ar,Y[2]*S.ar];}const u0=(cell%S.c)/S.c,u1=u0+1/S.c,v0=Math.floor(cell/S.c)/S.r,v1=v0+1/S.r;let o=n*66;const tc=p.tint;
   for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){B[o]=c[0]+X[0]*a+Y[0]*b;B[o+1]=c[1]+X[1]*a+Y[1]*b;B[o+2]=c[2]+X[2]*a+Y[2]*b;B[o+3]=a<0?u0:u1;B[o+4]=b<0?v1:v0;B[o+5]=p.add;B[o+6]=p.ta;B[o+7]=tc[0];B[o+8]=tc[1];B[o+9]=tc[2];B[o+10]=al;o+=11;}}
@@ -7207,7 +7207,7 @@ const FLIP=(()=>{
    if(!n)continue;gl.bindTexture(gl.TEXTURE_2D,S.tex);gl.uniform1f(Q.op,S.op);gl.bufferData(gl.ARRAY_BUFFER,D.subarray(0,n*66),gl.DYNAMIC_DRAW);
    gl.vertexAttribPointer(0,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,44,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,44,28);gl.drawArrays(gl.TRIANGLES,0,n*6);}
   gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(MAIN.p);}
- return{add,upd,draw,reg,has:k=>!!(SH[k]&&SH[k].ok),get ok(){return SH.fb.ok&&SH.ex1.ok;},L};
+ return{add,upd,draw,reg,has:k=>{const S=SH[k];if(S&&!S.ld)load(k);return !!(S&&S.ok);},get ok(){if(!SH.fb.ld){load("fb");load("ex1");}return SH.fb.ok&&SH.ex1.ok;},L};
 })();
 window.FLIP=FLIP;
 if(FLIP){SK.drawMain=(o=>function(s,ov){o(s,ov);if(!ov)try{FLIP.draw();}catch(e){if(!FLIP.er){FLIP.er=1;console.warn("flip",e);}}})(SK.drawMain);
@@ -7223,7 +7223,7 @@ fbBoom=(o=>function(x,z,c,R,m){if(!flOn())return o(x,z,c,R,m);const big=m>1.6,tt
 staffStrike=(o=>function(){const n=AFB.list.length;o();if(!flOn())return;const f=AFB.list[AFB.list.length-1];if(!f||AFB.list.length===n)return;const tt=flTint(f.tier);
  FLIP.add(Object.assign({s:"fb",ref:f,size:f.sz*1.35,loop:40,ph:Math.random()*64,add:1,life:2,pl:0.4},tt));f.flip=1;})(staffStrike);
 // uçarken eski parlak iz azaltılır (yeni alev zaten görünüyor), patlama ve meteor yerine kare kare animasyon
-updFX=(o=>function(dt){const L=AFB.list,keep=[];if(flOn())for(const f of L)if(f.flip||f.met){keep.push(f);}
+updFX=(o=>function(dt){const L=AFB.list,keep=[];if(L.length&&flOn())for(const f of L)if(f.flip||f.met){keep.push(f);}
  o(dt);for(const f of keep)if(!AFB.list.includes(f))f.gone=1;})(updFX);
 // ================= v13: meteor — oyun tarzı: köşeli low-poly kaya, parlak kuyruk, dolan hedef dairesi, çizgi film çarpması =================
 const MET=(()=>{const rk=hex("#5b4636"),rd=hex("#3d2e25"),lv=hex("#ff8a2a"),lv2=hex("#ffd26a");
@@ -7422,6 +7422,33 @@ rMDraw=(o=>function(res){o(res);try{const h=ySheet.querySelector("h3");if(h)h.te
 setInterval(()=>{try{if(typeof tutEl==="undefined"||!tutEl)return;const hint=TUTON==="move"||TUTON==="atk";
  const busy=(UIP&&UIP.k)||invOpen||(typeof ySheet!=="undefined"&&ySheet&&ySheet.classList.contains("show"))||(typeof modalOpen!=="undefined"&&modalOpen)||(window.VTR&&VTR.on);
  const v=hint&&busy?"hidden":"";if(tutEl.style.visibility!==v)tutEl.style.visibility=v;}catch(e){}},200);
+// ================= v13: performans — otomatik grafik ayarı, efekt sınırı =================
+// 1) İlk açılışta telefonun gücüne göre kalite seçilir (oyuncu Ayarlar'dan değiştirebilir)
+const PQ={man:false,n:0,ft:0,slow:0};
+try{PQ.man=__LS.getItem("arin_qman")==="1";}catch(e){}
+(function(){try{if(__LS.getItem("arin_qauto2"))return;let q=2;const mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||8;let gpu="";
+ try{const ext=gl.getExtension("WEBGL_debug_renderer_info");if(ext)gpu=String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||"");}catch(e){}
+ if(mem<=3||cores<=4||/Mali-(T|G5[0-2]|G7[0-2])|PowerVR|Adreno \(TM\) ([3-5]\d\d|60\d|61[0-2])/i.test(gpu))q=0;
+ else if(mem<=6||/Mali-G(57|68|76|77)|Adreno \(TM\) 6[1-4]\d/i.test(gpu))q=1;
+ PQ.gpu=gpu;if(IS_MOB&&!PQ.man&&q<SETS.q){SETS.q=q;saveSets();applyQ();}__LS.setItem("arin_qauto2",String(q));}catch(e){}})();
+// oyuncu kaliteyi kendisi seçerse otomatik ayar bir daha karışmaz
+document.addEventListener("click",e=>{const o=e.target&&e.target.closest&&e.target.closest("#modal .op[data-q]");if(o){PQ.man=true;try{__LS.setItem("arin_qman","1");}catch(x){}}},true);
+// 2) Oyun sırasında kare hızı uzun süre düşük kalırsa kalite bir kademe düşer
+(function tick(t0){requestAnimationFrame(t=>{const dt=(t-(t0||t))/1000;if(dt>0&&dt<1&&!document.hidden){PQ.ft+=dt;PQ.n++;}
+ if(PQ.ft>=6){const fps=PQ.n/PQ.ft;PQ.ft=0;PQ.n=0;const busy=window.__uip||invOpen||(UIP&&UIP.k)||!MAP;
+  if(!busy&&fps<32)PQ.slow++;else if(fps>45)PQ.slow=0;
+  if(PQ.slow>=2&&SETS.q>0&&!PQ.man){SETS.q--;saveSets();applyQ();PQ.slow=0;try{banner(L2("Grafik kalitesi akıcılık için düşürüldü","Graphics lowered for smoother play"),"");}catch(e){}}}
+ tick(t);});})();
+// 3) Efekt sınırı: düşük kalitede ekranda daha az parçacık
+updFX=(o=>function(dt){o(dt);if(!FX.__cap){const P0=Array.prototype.push;FX.push=function(...a){const cap=[90,170,260][SETS.q]||260;if(FX.length>=cap&&!(a[0]&&a[0].kp))return FX.length;return P0.apply(FX,a);};FX.__cap=1;}})(updFX);
+// 4) Düşük kalitede silah izleri ve tozlar seyreltilir
+// ================= TEST SÜRÜMÜ: performans sayacı (canlı sürüme girmez) =================
+{const h=document.createElement("div");h.id="perfhud";h.style.cssText="position:fixed;left:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:999;pointer-events:none;font:700 10px/1.25 monospace;color:#bfffb0;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:6px;white-space:pre";document.body.appendChild(h);
+ let n=0,t0=performance.now(),worst=0,last=performance.now();
+ (function f(){requestAnimationFrame(()=>{const now=performance.now();worst=Math.max(worst,now-last);last=now;n++;
+  if(now-t0>=1000){const fps=n*1000/(now-t0);let mem="";try{if(performance.memory)mem=" "+Math.round(performance.memory.usedJSHeapSize/1048576)+"MB";}catch(e){}
+   h.textContent=`${Math.round(fps)} FPS  en kötü ${Math.round(worst)}ms\nkalite ${["düşük","orta","yüksek"][SETS.q]}${mem}\nfx ${FX.length}  flip ${window.FLIP?FLIP.L.length:0}`;
+   n=0;t0=now;worst=0;}f();});})();}
 
 }
 </script>
