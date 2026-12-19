@@ -7442,6 +7442,9 @@ document.addEventListener("click",e=>{const o=e.target&&e.target.closest&&e.targ
 // 3) Efekt sınırı: düşük kalitede ekranda daha az parçacık
 updFX=(o=>function(dt){o(dt);if(!FX.__cap){const P0=Array.prototype.push;FX.push=function(...a){const cap=[90,170,260][SETS.q]||260;if(FX.length>=cap&&!(a[0]&&a[0].kp))return FX.length;return P0.apply(FX,a);};FX.__cap=1;}})(updFX);
 // 4) Düşük kalitede silah izleri ve tozlar seyreltilir
+// 5) Tarayıcıda oynarken de ekran kapanmasın (destekleyen tarayıcılarda)
+(function(){let wl=null;const req=async()=>{try{if(navigator.wakeLock&&!document.hidden&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}}catch(e){wl=null;}};
+ document.addEventListener("visibilitychange",req);document.addEventListener("pointerdown",req,{once:true});req();})();
 // ================= TEST SÜRÜMÜ: performans sayacı (canlı sürüme girmez) =================
 {const h=document.createElement("div");h.id="perfhud";h.style.cssText="position:fixed;left:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:999;pointer-events:none;font:700 10px/1.25 monospace;color:#bfffb0;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:6px;white-space:pre";document.body.appendChild(h);
  let n=0,t0=performance.now(),worst=0,last=performance.now();

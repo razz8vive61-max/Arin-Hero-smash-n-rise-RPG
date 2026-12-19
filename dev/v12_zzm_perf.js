@@ -18,3 +18,6 @@ document.addEventListener("click",e=>{const o=e.target&&e.target.closest&&e.targ
 // 3) Efekt sınırı: düşük kalitede ekranda daha az parçacık
 updFX=(o=>function(dt){o(dt);if(!FX.__cap){const P0=Array.prototype.push;FX.push=function(...a){const cap=[90,170,260][SETS.q]||260;if(FX.length>=cap&&!(a[0]&&a[0].kp))return FX.length;return P0.apply(FX,a);};FX.__cap=1;}})(updFX);
 // 4) Düşük kalitede silah izleri ve tozlar seyreltilir
+// 5) Tarayıcıda oynarken de ekran kapanmasın (destekleyen tarayıcılarda)
+(function(){let wl=null;const req=async()=>{try{if(navigator.wakeLock&&!document.hidden&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}}catch(e){wl=null;}};
+ document.addEventListener("visibilitychange",req);document.addEventListener("pointerdown",req,{once:true});req();})();
