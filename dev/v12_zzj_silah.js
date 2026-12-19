@@ -64,13 +64,9 @@ function bwDash(){let near=null,nd=1e9;for(const e of ENEMIES){if(e.state==="dea
   xAdd("wisp",{x:P.x,y:0.3,z:P.z,size:1.0,life:0.6,add:0.1,tint:[0.95,0.9,0.8],ta:0.5,al:0.55,pl:0.2});
   if(typeof spr==="function")spr(KC.trace||KC.glow,P.x,0.6,P.z,0.5,1.4,0.25,{col:"170,230,255",kp:1});return true;}}
  return false;}
-bowRelease=(o=>function(){const tg=PL.target;o();if(!tAlive(tg))return;XS.bw.n++;
- // her 6. atışta Legolas usulü hızlı çoklu atış: iki ok daha (biri başka hedefe)
- if(XS.bw.n%6===0){const others=ENEMIES.filter(e=>e!==tg&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<WATK.bow.range+1);
-  setTimeout(()=>{if(tAlive(tg))fireArrow(tg,{mult:0.6});},70);setTimeout(()=>{const t2=others[0]||tg;if(tAlive(t2))fireArrow(t2,{mult:0.6});},140);}
- const st=P.nock||[P.x,1.05,P.z];xAdd("mag",{x:st[0],y:st[1],z:st[2],size:0.45,life:0.18,f0:XR.mag.chg[0]+12,f1:XR.mag.chg[1],add:0.8,pl:0.8});})(bowRelease);
+// (okçu eski haline döndü: ek ok ve parıltı yok)
 // okun isabetinde mavi kıvılcım
-fireArrow=(o=>function(tg,opt){o(tg,opt);const a=ARROWS[ARROWS.length-1];if(a)a._x=1;})(fireArrow);
+
 // ---------------- AĞIR GÜRZ ----------------
 function hmFx(tg,slam){if(!tAlive(tg)&&!slam)return;const x=tg?tg.x:P.x,z=tg?tg.z:P.z,n=XS.hm.n%2;
  xAdd("slg",{x:(P.x+x)/2,y:1.0,z:(P.z+z)/2,size:1.4,life:0.25,f0:XR.sl[n][0],f1:XR.sl[n][1],add:0.5,rot:n?3.6:0.6,pl:0.9});
@@ -114,7 +110,7 @@ updFX=(o=>function(dt){o(dt);SHAKE=0;
  const ds=XS.bw.ds;
  if(ds){ds.t+=dt;const q=Math.min(1,ds.t/ds.d),e=1-(1-q)*(1-q);P.x=ds.x0+(ds.x1-ds.x0)*e;P.z=ds.z0+(ds.z1-ds.z0)*e;
   if(q>=1){XS.bw.ds=null;PL.atkCd=0;xAdd("wisp",{x:P.x,y:0.25,z:P.z,size:0.8,life:0.5,add:0.1,tint:[0.95,0.9,0.8],ta:0.5,al:0.45,pl:0.2});}}
- else if(EQ==="bow"&&XS.bw.cd<=0&&xIn()&&HASW())bwDash();
+
  // gürz: sersemleyen düşmanın başında dönen yıldızlar
  for(const[e,t]of XS.stunFx){const nt=t-dt;if(nt<=0||e.state==="dead"){XS.stunFx.delete(e);continue;}XS.stunFx.set(e,nt);
   if(!e._dz||e._dz<performance.now()){e._dz=performance.now()+500;xAdd("ring",{x:e.x,y:ETYPE[e.t].hpY+0.05,z:e.z,size:0.55,life:0.5,loop:24,f0:XR.ring.diz[0],f1:XR.ring.diz[1],add:0.3,pl:0.6});}}
