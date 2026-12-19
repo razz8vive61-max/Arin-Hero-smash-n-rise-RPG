@@ -7357,7 +7357,7 @@ const WN={v:"2.1.1",
   const veteran=(typeof LV!=="undefined"&&LV.l>1)||(typeof TUT!=="undefined"&&TUT.move);
   try{__LS.setItem("arin_wn",WN.v);}catch(e){}if(!veteran)return;
   const el=document.createElement("div");el.id="wnew";const L=window.LANG==="en"?WN.en:WN.tr;
-  el.innerHTML=`<div class="wnb"><div class="wnh"><small>${L2("YENİ SÜRÜM","NEW VERSION")}</small><b>${WN.v}</b></div><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul><div class="big12 g wnok">${L2("TAMAM","OK")}</div></div>`;
+  el.innerHTML=`<div class="wnb"><div class="wnh"><small>${L2("GÜNCELLEME","UPDATE")}</small><b>${L2("Yenilikler","What's new")}</b></div><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul><div class="big12 g wnok">${L2("TAMAM","OK")}</div></div>`;
   document.body.appendChild(el);["pointerdown","touchstart"].forEach(k=>el.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   el.querySelector(".wnok").onclick=()=>{el.remove();try{vib(10);}catch(e){}};
  }catch(e){clearInterval(t);}},700);})();
