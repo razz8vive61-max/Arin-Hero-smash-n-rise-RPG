@@ -7423,6 +7423,10 @@ const WN={v:"2.1.1",
   const c=I.m.anims[DG.clip];if(!I.cur||I.cur.name!==DG.clip)SK.play(I,DG.clip,{loop:false,restart:true,fade:0.06});
   if(I.cur)I.cur.set=Math.min(c.dur*0.999,(1-DG.t/DG.T)*c.dur);
   const sp=SK.play;SK.play=()=>{};try{return o(dt);}finally{SK.play=sp;}})(m3Hero);
+ // hançer: hedefin yanındakiler de kesilir (önündeki yayda, %75 hasar), diğer silahlar gibi çoklu vuruş
+ weapStrike=(o=>function(i){const tg=PL.target,r=o(i);if(EQ!=="dagger"||!tg)return r;
+  const[dx,dz]=tdir();let n=0;inCone(2.1,1.05,dx,dz,e=>{if(e===tg||n>=4)return;n++;const[d,c]=roll(0.75);damageEnemy(e,d,c,{nokb:true});});
+  if(n)FX.push({k:"slash",x:P.x,y:0.9,z:P.z,yaw:Math.atan2(dx,dz),t:0,life:0.2,col:"230,235,255",R:1.6,sw:2.0});return r;})(weapStrike);
  window.__dg=DG;
 }
 // ================= TEST SÜRÜMÜ: performans sayacı (canlı sürüme girmez) =================
