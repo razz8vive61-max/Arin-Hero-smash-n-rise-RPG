@@ -1843,7 +1843,7 @@ function damageEnemy(e,amt,crit,o={}){if(e.state==="ret2")return;e.hp-=amt;e.sho
  if(o.dot){addFloat(e.x,ETYPE[e.t].hpY-0.2,e.z,String(amt),o.col||"#ff9a40",false);}else{e.flash=0.14;hitReact(e,crit);addFloat(e.x,ETYPE[e.t].hpY,e.z,crit?amt+"!":String(amt),crit?"#ffd23a":"#ffffff",crit);
  const dx=e.x-P.x,dz=e.z-P.z,l=Math.hypot(dx,dz)||1,kb=o.nokb?0.04:o.kb!==undefined?o.kb*0.5:crit?0.25:0.12;if(eFree(e,e.x+dx/l*kb,e.z+dz/l*kb)){e.x+=dx/l*kb;e.z+=dz/l*kb;}
  fxHit(e,crit);}
- if(e.hp<=0){e.hp=0;e.dead=0.001;e.state="dead";e.respawn=10;fxDeath(e);gainXP(Math.max(1,Math.round(e.hpMax/Math.pow(4,e.r)*(1+0.25*e.r)/10*(1+e.r*0.8)*(e.elite?5:1)*(e.boss?6:1))),e);onKill(e);}}
+ if(e.hp<=0){e.hp=0;e.dead=0.001;e.state="dead";e.respawn=18+Math.random()*6;fxDeath(e);gainXP(Math.max(1,Math.round(e.hpMax/Math.pow(4,e.r)*(1+0.25*e.r)/10*(1+e.r*0.8)*(e.elite?5:1)*(e.boss?6:1))),e);onKill(e);}}
 function damagePlayer(amt){if(PL.dead>0||PL.inv>0)return;PL.hp-=amt;PL.regenT=0;addFloat(P.x,1.9,P.z,"-"+amt,"#ff5a4a",false);P.flash=0.15;fxPlayerHit();
  if(PL.hp<=0){PL.hp=0;PL.dead=0.001;}}
 // kamp toplu doğar: kamp boşalıp son ölenin süresi dolunca hepsi birlikte doğar (seçkin kendi süresiyle)
@@ -1873,7 +1873,7 @@ function updCombat(dt){
  {const px=Math.floor(P.x),pz=Math.floor(P.z);flowT-=dt;if(!FLOW||flowT<=0||FLOW.cx!==px||FLOW.cz!==pz){FLOW=bfsField(px,pz,FR);FLOW.cx=px;FLOW.cz=pz;flowT=0.6;}}
  const NEAR=ENEMIES.filter(o=>o.state!=="dead"&&Math.abs(o.x-P.x)<22&&Math.abs(o.z-P.z)<22);
  for(const e of ENEMIES){const T=ETYPE[e.t];e.flash=Math.max(0,e.flash-dt);e.hitT=Math.max(0,(e.hitT||0)-dt);e.showHp=Math.max(0,e.showHp-dt);
-  if(e.state==="dead"){e.dead+=dt;e.respawn-=dt;if(e.respawn<=0&&false){continue;}if(e.respawn<=0){let sx=e.hx,sz=e.hz;if(Math.hypot(sx-P.x,sz-P.z)<2.5){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.random()*6.283,rr=2.5+Math.random()*1.8,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=3&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}if(!ok){e.respawn=1;continue;}}Object.assign(e,{x:sx,z:sz,hp:e.hpMax,dead:0,state:"idle",atk:0,spd:0,lost:0,stun:0,slow:0,burn:null,rise:0.7,flash:0,hitT:0});if(Math.hypot(e.x-P.x,e.z-P.z)<14){FX.push({k:"ring",x:e.x,y:0.05,z:e.z,t:0,life:0.6,r0:0.2,r1:1.3,col:"230,205,160"});}}continue;}
+  if(e.state==="dead"){e.dead+=dt;e.respawn-=dt;if(e.respawn<=0&&false){continue;}if(e.respawn<=0){let sx=e.hx,sz=e.hz;if(Math.hypot(sx-P.x,sz-P.z)<2.5){let ok=false;for(let k=0;k<10&&!ok;k++){const a=Math.random()*6.283,rr=2.5+Math.random()*1.8,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=3&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}if(!ok){for(let k=0;k<16&&!ok;k++){const a=Math.random()*6.283,rr=1.5+Math.random()*4.5,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=1.8&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}}}Object.assign(e,{x:sx,z:sz,hp:e.hpMax,dead:0,state:"idle",atk:0,spd:0,lost:0,stun:0,slow:0,burn:null,rise:0.7,flash:0,hitT:0});if(Math.hypot(e.x-P.x,e.z-P.z)<14){FX.push({k:"ring",x:e.x,y:0.05,z:e.z,t:0,life:0.6,r0:0.2,r1:1.3,col:"230,205,160"});}}continue;}
   if(e.rise>0){e.rise-=dt;e.spd=0;e.atk=0;if(e.rise<=0)e.rise=0;continue;}
   if(e.boss){if(e.state!=="ret2"&&Math.hypot(e.x-e.hx,e.z-e.hz)>14){e.state="ret2";e.atk=0;e.lost=0;}
    if(e.state==="ret2"){const dx=e.hx-e.x,dz=e.hz-e.z,l=Math.hypot(dx,dz),sp=ETYPE[e.t].speed*3;e.hp=Math.min(e.hpMax,e.hp+e.hpMax*dt/1.5);e.stun=0;e.slow=0;e.burn=null;e.atk=0;
@@ -7478,10 +7478,40 @@ const WN={v:"2.1.1",
  m3Hero=(o=>function(dt){const I=M3.hero,c=I&&I._stf;if(I){I._st=(I._st||0)+dt*1.15;I._stfA=(c&&P.atk>0)?c:null;}
   if(!c||P.atk>0||PL.dead>0||!I.m||!I.m.anims[c]){const r=o(dt);if(I&&I.layer)legLayer(I);return r;}
   if(!I.cur||I.cur.name!==c)SK.play(I,c,{loop:true,fade:0.15,rate:1.15});const sp=SK.play;SK.play=()=>{};try{return o(dt);}finally{SK.play=sp;if(I.layer)legLayer(I);}})(m3Hero);
+ // ---- Arena rakibi bizim gibi vurur: kombo hareketleri + kesik/kıvılcım efektleri ----
+ const TC=["255,236,200","255,170,110","255,200,120","225,232,245","190,120,255","110,160,255","255,240,170"];
+ update=(o=>function(dt){o(dt);const e=typeof ARN!=="undefined"&&ARN.on?ARN.e:null;if(!e||e.state==="dead")return;const a=e.atk||0;
+  if(a>0&&!(e._pa>0))e._ci=(e._ci|0)+1;
+  if(a>=0.55&&(e._pa||0)<0.55&&!ARN.res){const s=e.rv&&e.rv.s||{},eq=s.eq||"sword",t=Math.max(0,Math.min(6,s.t|0)),c=TC[t],yaw=Math.atan2(P.x-e.x,P.z-e.z),near=Math.hypot(P.x-e.x,P.z-e.z)<3.5;
+   if(eq==="staff"||eq==="bow"){FX.push({k:"ring",x:P.x,y:0.1,z:P.z,t:0,life:0.4,r0:0.2,r1:1.6,col:c});}
+   else FX.push({k:"slash",x:e.x,y:0.95,z:e.z,yaw,t:0,life:0.22,col:c,R:1.6,sw:eq==="hammer"?3.0:2.4});
+   if(near){fxSparks(P.x,1.0,P.z,10,c,4);CAMA=Math.min(CAMA,0.96);}}
+  e._pa=a;})(update);
+ m3Hero=(o=>function(dt){const e=typeof ARN!=="undefined"&&ARN.on?ARN.e:null;
+  if(e&&e._ai&&M3.hero===e._ai&&P.atk>0){const L=CMB.list[EQ];if(L&&L.length&&M3.hero.m&&M3.hero.m.anims[L[0]])CMB.cur=L[(e._ci||0)%L.length];}
+  return o(dt);})(m3Hero);
  // ---- Arena sonucu: kazanınca ödülü reklamla 3 kat al ----
  aResult=(o=>function(r,dp,w){o(r,dp,w);try{if(!r.win||!w||!w.g||!adsOn())return;const ok=arEl.querySelector(".arok");if(!ok||arEl.querySelector(".ar3"))return;
   const b=document.createElement("div");b.className="big12 ar3";b.style.cssText="background:linear-gradient(#ffd75a,#e09a16);color:#3a1d00;margin-bottom:8px";b.innerHTML=VID+" "+L2("3 KAT AL","CLAIM x3");ok.parentNode.insertBefore(b,ok);
   b.onclick=()=>watchAd(()=>{evGive({g:w.g*2});b.remove();banner(L2("3 kat ödül!","Triple reward!"),"+"+fmtN(w.g*2));},"arena");}catch(x){console.warn("ar3",x);}})(aResult);
+}
+// ================= v13: test geri bildirimi düzeltmeleri =================
+{
+ // ---- zırh: her karakterin (oyuncu / Arena rakibi / vitrin) kendi kemik tamponu olur ----
+ // eskiden tampon zırh türüne göre ortaktı: rakibin pozu (ölümü dahil) oyuncunun zırhına da biniyordu
+ zPose=function(m,key){const H=M3.hero,hm=H.m,n=m.jk.length,C=H._ZB||(H._ZB={});
+  let z=C[key];if(!z||z.m!==m)z=C[key]={m,B:new Float32Array(SK.MAXJ*12),ix:m.jk.map(k=>SK.node(hm,m.nodes[m.joints[k]].name))};
+  const B=z.B,ix=z.ix,J=zPose.j||(zPose.j=new Float32Array(16));
+  for(let i=0;i<n;i++){const k=m.jk[i],g=H.G[ix[i]];if(!g)continue;SK.mul(g,m.ibm.subarray(k*16,k*16+16),J);for(let r=0;r<3;r++){B[i*12+r*4]=J[r];B[i*12+r*4+1]=J[4+r];B[i*12+r*4+2]=J[8+r];B[i*12+r*4+3]=J[12+r];}}return B;};
+
+ // ---- asa: hedef yoksa boşa ateş etmez; hedef öldüyse menzildeki en yakın düşmana döner ----
+ staffStrike=(o=>function(){let tg=PL.target&&PL.target.state!=="dead"?PL.target:null;
+  if(!tg){const T=STAFF_ATK[WEAP.tier]||{range:4};let b=null,bd=(T.range||4)+1.2;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e;}}
+   if(!b)return;PL.target=b;P.yaw=P.tYaw=Math.atan2(b.x-P.x,b.z-P.z);}
+  return o();})(staffStrike);
+
+ // ---- yakın dövüş daha çok vurur (yakına girme riski ödüllenir): hançer +%35, kılıç ve gürz +%20 ----
+ WFACT.dagger=+(WFACT.dagger*1.35).toFixed(3);WFACT.sword=+(WFACT.sword*1.2).toFixed(3);WFACT.hammer=+(WFACT.hammer*1.2).toFixed(3);
 }
 // ================= TEST SÜRÜMÜ: performans sayacı (canlı sürüme girmez) =================
 {const h=document.createElement("div");h.id="perfhud";h.style.cssText="position:fixed;left:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:999;pointer-events:none;font:700 10px/1.25 monospace;color:#bfffb0;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:6px;white-space:pre";document.body.appendChild(h);

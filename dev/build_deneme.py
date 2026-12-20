@@ -151,6 +151,10 @@ rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=sBud(need.length?
 # Arin modeline anime dövüş klipleri (x_*) eklendi: önbellek yenilensin
 assert out.count('{arin:2,')==2
 out = out.replace('{arin:2,', '{arin:4,')
+# yaratıklar 18–24 sn'de, teker teker doğar (10 sn çok hızlıydı)
+rep1('e.state="dead";e.respawn=10;fxDeath(e);', 'e.state="dead";e.respawn=18+Math.random()*6;fxDeath(e);')
+# kampın ortasında savaşan oyuncu yeniden doğmayı kilitlemesin: yer bulunamazsa daha geniş alanda aranır, yine olmazsa evine doğar
+rep1('if(!ok){e.respawn=1;continue;}}', 'if(!ok){for(let k=0;k<16&&!ok;k++){const a=Math.random()*6.283,rr=1.5+Math.random()*4.5,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=1.8&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}}}')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 

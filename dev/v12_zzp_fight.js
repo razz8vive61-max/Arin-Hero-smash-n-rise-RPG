@@ -47,6 +47,18 @@
  m3Hero=(o=>function(dt){const I=M3.hero,c=I&&I._stf;if(I){I._st=(I._st||0)+dt*1.15;I._stfA=(c&&P.atk>0)?c:null;}
   if(!c||P.atk>0||PL.dead>0||!I.m||!I.m.anims[c]){const r=o(dt);if(I&&I.layer)legLayer(I);return r;}
   if(!I.cur||I.cur.name!==c)SK.play(I,c,{loop:true,fade:0.15,rate:1.15});const sp=SK.play;SK.play=()=>{};try{return o(dt);}finally{SK.play=sp;if(I.layer)legLayer(I);}})(m3Hero);
+ // ---- Arena rakibi bizim gibi vurur: kombo hareketleri + kesik/kıvılcım efektleri ----
+ const TC=["255,236,200","255,170,110","255,200,120","225,232,245","190,120,255","110,160,255","255,240,170"];
+ update=(o=>function(dt){o(dt);const e=typeof ARN!=="undefined"&&ARN.on?ARN.e:null;if(!e||e.state==="dead")return;const a=e.atk||0;
+  if(a>0&&!(e._pa>0))e._ci=(e._ci|0)+1;
+  if(a>=0.55&&(e._pa||0)<0.55&&!ARN.res){const s=e.rv&&e.rv.s||{},eq=s.eq||"sword",t=Math.max(0,Math.min(6,s.t|0)),c=TC[t],yaw=Math.atan2(P.x-e.x,P.z-e.z),near=Math.hypot(P.x-e.x,P.z-e.z)<3.5;
+   if(eq==="staff"||eq==="bow"){FX.push({k:"ring",x:P.x,y:0.1,z:P.z,t:0,life:0.4,r0:0.2,r1:1.6,col:c});}
+   else FX.push({k:"slash",x:e.x,y:0.95,z:e.z,yaw,t:0,life:0.22,col:c,R:1.6,sw:eq==="hammer"?3.0:2.4});
+   if(near){fxSparks(P.x,1.0,P.z,10,c,4);CAMA=Math.min(CAMA,0.96);}}
+  e._pa=a;})(update);
+ m3Hero=(o=>function(dt){const e=typeof ARN!=="undefined"&&ARN.on?ARN.e:null;
+  if(e&&e._ai&&M3.hero===e._ai&&P.atk>0){const L=CMB.list[EQ];if(L&&L.length&&M3.hero.m&&M3.hero.m.anims[L[0]])CMB.cur=L[(e._ci||0)%L.length];}
+  return o(dt);})(m3Hero);
  // ---- Arena sonucu: kazanınca ödülü reklamla 3 kat al ----
  aResult=(o=>function(r,dp,w){o(r,dp,w);try{if(!r.win||!w||!w.g||!adsOn())return;const ok=arEl.querySelector(".arok");if(!ok||arEl.querySelector(".ar3"))return;
   const b=document.createElement("div");b.className="big12 ar3";b.style.cssText="background:linear-gradient(#ffd75a,#e09a16);color:#3a1d00;margin-bottom:8px";b.innerHTML=VID+" "+L2("3 KAT AL","CLAIM x3");ok.parentNode.insertBefore(b,ok);
