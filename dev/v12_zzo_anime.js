@@ -20,8 +20,8 @@
  function dust(x,z,c){FX.push({k:"ring",x,y:0.08,z,t:0,life:0.35,r0:0.15,r1:1.1,col:c||"255,238,205"});fxSparks(x,0.3,z,8,c||"255,238,205",3);}
  function start(kind,clip,tx,tz,T,yaw,tg){const[ex,ez]=pathEnd(P.x,P.z,tx,tz);if(Math.hypot(ex-P.x,ez-P.z)<0.4)return false;
   Object.assign(DG,{t:T,T,kind,clip,x0:P.x,z0:P.z,x1:ex,z1:ez,yaw,tg,hit:false});P.atk=0;P.hold=0;dust(P.x,P.z);return true;}
- // kaçış: güçlü düşman vuruşa kalkınca vuruş alanının dışına yana sıçrar (kısa süre dokunulmaz)
- function tryDodge(){if(DG.t>0||DG.dcd>0||PL.dead>0||busy)return;
+ // kaçış (yalnız Arena): rakip vuruşa kalkınca vuruş alanının dışına yana sıçrar (kısa süre dokunulmaz)
+ function tryDodge(){if(DG.t>0||DG.dcd>0||PL.dead>0||busy)return;if(typeof ARN==="undefined"||!ARN.on)return;// açık dünyada kaçmak oyuncunun işi; yalnız Arena'da (otomatik savaş) kaçar
   for(const e of ENEMIES){if(e.state==="dead"||!(e.atk>0)){if(e)e._dgA=false;continue;}if(e._dgA)continue;e._dgA=true;
    if(!(e.boss||e.tg||e.elite||e._ai))continue;const T=ETYPE[e.t]||{range:1.5},d=Math.hypot(P.x-e.x,P.z-e.z),cx=e.aim?e.aim.x:e.x,cz=e.aim?e.aim.z:e.z,r=e.aim?e.aim.r+0.6:(T.range||1.5)+1.0;
    if(e.aim?Math.hypot(P.x-cx,P.z-cz)>r:d>r)continue;if(Math.random()>(e.boss||e.tg?0.85:0.6))continue;
