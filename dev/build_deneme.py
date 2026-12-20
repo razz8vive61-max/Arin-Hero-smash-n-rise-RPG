@@ -148,6 +148,9 @@ rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.m
 rep1('const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;', 'const d0=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz),d=d0<14.5?d0:Math.max(14.5,Math.min(d0,Math.hypot((ci+0.5)*CH-px-(P.vx||0)*1.5,(cj+0.5)*CH-pz-(P.vz||0)*1.5)+2));const key=ci+","+cj;')
 rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.getElementById("ov");let oc=ov.getContext("2d");')
 rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=sBud(need.length?need[0][0]:99);')
+# Arin modeline anime dövüş klipleri (x_*) eklendi: önbellek yenilensin
+assert out.count('{arin:2,')==2
+out = out.replace('{arin:2,', '{arin:3,')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
