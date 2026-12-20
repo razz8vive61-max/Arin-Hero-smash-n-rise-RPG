@@ -19,3 +19,11 @@
 
 // ---- asa: vuruş yerindeki patlama/duman yarı boyutta; saldırı hızı yüksekken iki vuruşta bir çıkar (büyük patlama/meteor aynı) ----
 {let n=0;fbBoom=(o=>function(x,z,c,R,m){if(m>1.6)return o(x,z,c,R,m);n++;if(ST_as()>=1.4&&n%2===0)return;return o(x,z,c,R*0.5,m);})(fbBoom);}
+
+// ---- yaratıklar vurulmadan saldırmaz; vurulanın kampındaki yakın yaratıklar %60 ihtimalle yardıma gelir ----
+// AUTO'da yaratık seçiliyse alan hasarı saldırmayan başka türlere dokunmaz
+damageEnemy=(o=>function(e,amt,crit,op){
+ if(e&&!e.boss&&!e.tg&&!e.rv&&window.AUTOK&&AUTO.on&&!AUTOK(e)&&(e.state==="idle"||e.state==="return"))return;
+ const was=e&&(e.state==="idle"||e.state==="return");const r=o(e,amt,crit,op||{});
+ if(was&&e.camp&&e.camp.id>=0&&!e.boss&&!e.tg&&e.state!=="dead")for(const q of ENEMIES){if(q===e||q.camp!==e.camp||q.state!=="idle"||q.rise>0)continue;if(Math.hypot(q.x-e.x,q.z-e.z)<6&&Math.random()<0.6)q.state="chase";}
+ return r;})(damageEnemy);

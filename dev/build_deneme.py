@@ -155,6 +155,10 @@ out = out.replace('{arin:2,', '{arin:4,')
 rep1('e.state="dead";e.respawn=10;fxDeath(e);', 'e.state="dead";e.respawn=18+Math.random()*6;fxDeath(e);')
 # kampın ortasında savaşan oyuncu yeniden doğmayı kilitlemesin: yer bulunamazsa daha geniş alanda aranır, yine olmazsa evine doğar
 rep1('if(!ok){e.respawn=1;continue;}}', 'if(!ok){for(let k=0;k<16&&!ok;k++){const a=Math.random()*6.283,rr=1.5+Math.random()*4.5,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=1.8&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}}}')
+# yaratıklar vurulmadan saldırmaz (boss, muhafız ve Arena rakibi hariç); vurulanın kampındakiler gelebilir (v12_zzq_duzelt3.js)
+rep1('if(e.state==="idle"){if(dP<4&&PL.dead===0){', 'if(e.state==="idle"){if(dP<4&&PL.dead===0&&(e.boss||e.tg||e.rv)){')
+# AUTO'da yaratık seçiliyse Arin başka türü hedef almaz (üstüne gelen hariç)
+rep1('if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;', 'if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
