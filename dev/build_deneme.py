@@ -150,7 +150,7 @@ rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.ge
 rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=sBud(need.length?need[0][0]:99);')
 # Arin modeline anime dövüş klipleri (x_*) eklendi: önbellek yenilensin
 assert out.count('{arin:2,')==2
-out = out.replace('{arin:2,', '{arin:3,')
+out = out.replace('{arin:2,', '{arin:4,')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
