@@ -16,3 +16,6 @@
  // ---- yakın dövüş daha çok vurur (yakına girme riski ödüllenir): hançer +%35, kılıç ve gürz +%20 ----
  WFACT.dagger=+(WFACT.dagger*1.35).toFixed(3);WFACT.sword=+(WFACT.sword*1.2).toFixed(3);WFACT.hammer=+(WFACT.hammer*1.2).toFixed(3);
 }
+
+// ---- asa: vuruş yerindeki patlama/duman yarı boyutta; saldırı hızı yüksekken iki vuruşta bir çıkar (büyük patlama/meteor aynı) ----
+{let n=0;fbBoom=(o=>function(x,z,c,R,m){if(m>1.6)return o(x,z,c,R,m);n++;if(ST_as()>=1.4&&n%2===0)return;return o(x,z,c,R*0.5,m);})(fbBoom);}
