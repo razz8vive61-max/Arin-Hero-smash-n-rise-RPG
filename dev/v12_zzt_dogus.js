@@ -74,5 +74,8 @@
    oc.restore();const y=s[1]-R*1.5;oc.save();oc.font="800 12px system-ui";oc.textAlign="center";oc.textBaseline="middle";oc.lineWidth=3;oc.strokeStyle="rgba(0,0,0,.75)";oc.strokeText(ETYPE[MIDS[r].t].name,s[0],y);oc.fillStyle=w>0?"#c9c5d6":"#ffd9b0";oc.fillText(ETYPE[MIDS[r].t].name,s[0],y);oc.restore();}})(drawGates);
  // görev oku kapıdaki işarete götürür
  chTarget=(o=>function(r){const t=o(r),s=chCur(r);if(s&&s.k==="mid"&&t&&LAIR[r]&&!there(r)&&Math.hypot(t.x-LAIR[r].x,t.z-LAIR[r].z)<LAIR[r].ri)return mk(r);return t;})(chTarget);
+ // ---- sahne boyunca oyun durur: oklar, büyüler, yaratıkların hareketleri donar; sahne bitince kaldığı yerden sürer ----
+ updArrows=(o=>function(dt){if(!CINE)o(dt);})(updArrows);updZones=(o=>function(dt){if(!CINE)o(dt);})(updZones);
+ m3Enemy=(o=>function(e,dt){return o(e,CINE&&!(e.rise>0)&&!(CINE.cut&&CINE.q.e===e)?0:dt);})(m3Enemy);
  window.__dogus=()=>({p:PEND.map(q=>q.gate!==undefined?"gecit":q.e.t),c:CINE&&CINE.cut?+CINE.t.toFixed(2):null,m:marks()});
 }
