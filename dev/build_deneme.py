@@ -182,6 +182,7 @@ rep1('if(PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())', 'if(!CINE&&PL.target&&PL.at
 rep1(' if(P.atk>0){P.atk+=dt*ST_as()', ' if(P.atk>0&&!CINE){P.atk+=dt*ST_as()')
 # v15: Uruşa'nın oyun tarzı zemini (mat, düz renk kum katmanları; keskin kenarlı yol)
 rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const YZG=(()=>{try{return __LS.getItem("arin_yz")!=="0";}catch(e){return true;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
+rep1('SK.submitStatic(m,p.M,null);}}','SK.submitStatic(m,p.M,p.tint||null);}}')
 rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<0.5)return noise(uv*0.18)*0.3;":""}')
 rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<0.5){hgt=0.0;vec2 w=uv+(vec2(noise(uv*0.34),noise(uv*0.34+17.3))-0.5)*3.4;float a1=noise(w*0.17+3.1)*0.68+noise(w*0.52)*0.32,a2=noise(w*0.21+41.7)*0.7+noise(w*0.6+9.0)*0.3;
   vec3 s=vec3(0.545,0.376,0.274);s=mix(s,vec3(0.452,0.292,0.232),smoothstep(0.585,0.600,a1));s=mix(s,vec3(0.350,0.218,0.200),smoothstep(0.700,0.715,a1));s=mix(s,vec3(0.610,0.436,0.314),smoothstep(0.585,0.600,a2)*step(a1,0.585));

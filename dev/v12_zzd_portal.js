@@ -19,18 +19,19 @@ const PTM=(()=>{const st=hex("#6b5a86"),sd=hex("#45375c"),dk=hex("#2c2240"),gd=h
  const lit=new MB();lit.smooth=true;lit.sph(0,cy+R+0.28,z0,0.16,0.26,0.16,hex("#4a4458"),4,6,0);
  const disc=new MB();disc.smooth=true;disc.xf(M4.chain(M4.T(0,cy,z0),M4.Rx(Math.PI/2)));disc.cyl(0,-0.03,0,R-0.1,R-0.1,0.06,32,hex("#5fc9e8"),true,1,hex("#8a6cf0"));disc.cyl(0,-0.035,0,R*0.55,R*0.55,0.07,24,hex("#c9f6ff"),true,1,hex("#e6dbff"));
  return{base:upload(base),arch:upload(arch),dead:upload(lit),disc:upload(disc)};})();
+const PTMR={};// haritaya özel kapı modelleri
 gateParts=(o=>function(){const r=o();if(!MAP||ARN.on||ZG.on)return r;const W1=[1,1,1],DK=[0.55,0.55,0.62];
- for(let q=0;q<ACTIVE_REGIONS;q++){const s=ptSpot(q);if(!s||Math.hypot(P.x-s.x,P.z-s.z)>40)continue;const on=ptOpen(q),M=M4.chain(M4.T(s.x,groundY(s.x,s.z),s.z),M4.S(PK,PK,PK));
-  r.push([PTM.base,M,on?W1:DK]);r.push([PTM.arch,M,on?W1:DK]);if(!on)r.push([PTM.dead,M,W1]);else{const k=0.85+0.15*Math.sin(performance.now()/300);r.push([PTM.disc,M,[k,k,k]]);}
+ for(let q=0;q<ACTIVE_REGIONS;q++){const s=ptSpot(q);if(!s||Math.hypot(P.x-s.x,P.z-s.z)>40)continue;const PTM_=PTMR[q]||PTM,on=ptOpen(q),M=M4.chain(M4.T(s.x,groundY(s.x,s.z),s.z),M4.S(PK,PK,PK));
+  r.push([PTM_.base,M,on?W1:DK]);r.push([PTM_.arch,M,on?W1:DK]);if(!on)r.push([PTM_.dead,M,W1]);else{const k=0.85+0.15*Math.sin(performance.now()/300);r.push([PTM_.disc,M,[k,k,k]]);}
   if(!on)for(const sx of[-1,1])r.push([CHAIN,M4.chain(M,M4.T(sx*0.5,0,-0.95),M4.Ry(Math.PI/2)),DK]);}
  return r;})(gateParts);
 // ---- efekt: kemerin içinde dönen girdap, zeminde parlayan halka ----
 function ptFx(dt){if(!MAP||ARN.on||ZG.on)return;const now=performance.now();if(now-PTL.lastFx<110)return;PTL.lastFx=now;
- for(let q=0;q<ACTIVE_REGIONS;q++){const s=ptSpot(q);if(!s||!ptOpen(q)||Math.hypot(P.x-s.x,P.z-s.z)>22)continue;const gy=groundY(s.x,s.z),y=gy+1.5*PK,z=s.z-0.95*PK,t=now/1000;
-  spr(KC.twirl,s.x,y,z+0.07,0.9*PK,1.15*PK,0.6,{col:Math.random()<0.5?"120,230,255":"190,130,255",rot:t*3,vr:-4,a:0.9,kp:1});
+ for(let q=0;q<ACTIVE_REGIONS;q++){const s=ptSpot(q);if(!s||!ptOpen(q)||Math.hypot(P.x-s.x,P.z-s.z)>22)continue;const gy=groundY(s.x,s.z),y=gy+1.5*PK,z=s.z-0.95*PK,t=now/1000,C=(PTMR[q]&&PTMR[q].col)||["120,230,255","190,130,255"];
+  spr(KC.twirl,s.x,y,z+0.07,0.9*PK,1.15*PK,0.6,{col:Math.random()<0.5?C[0]:C[1],rot:t*3,vr:-4,a:0.9,kp:1});
   spr(KC.core,s.x,y,z+0.08,0.35*PK,0.7*PK,0.35,{col:"230,250,255",a:0.7,kp:1});
   if(Math.random()<0.5){const a=Math.random()*6.283;spr(KC.tw,s.x+Math.cos(a)*1.1*PK,y+Math.sin(a)*1.1*PK,z,0.15,0.05,0.6,{col:"160,240,255",vy:0.4,kp:1});}
-  if(Math.random()<0.35)spr(KC.rune,s.x,gy+0.27*PK,s.z,2.3*PK,2.3*PK,1.1,{m:"gr",col:"130,200,255",vr:0.3,a:0.32,h:0.5});}}
+  if(Math.random()<0.35)spr(KC.rune,s.x,gy+0.27*PK,s.z,2.3*PK,2.3*PK,1.1,{m:"gr",col:PTMR[q]?C[0]:"130,200,255",vr:0.3,a:0.32,h:0.5});}}
 updCombat=(o=>function(dt){o(dt);ptFx(dt);ptStep();})(updCombat);
 // ---- kapıya basınca ----
 function ptStep(){if(!MAP||ARN.on||ZG.on||PL.dead>0||window.__freeze)return;let at=-1;

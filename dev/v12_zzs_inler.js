@@ -58,7 +58,7 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
  genWorld=(o=>function(){const m=o();if(!BIGM)return m;const old=MAP;MAP=m;for(let r=0;r<5;r++)try{for(const[o1,pk]of[[7.1,1],[7.1,0.75],[6.6,0.7],[6.6,0.5],[6.1,0.5],[6.1,0.3]]){LRO=o1;LRI=o1-1.45;if(lairBuild(m,r,pk))break;}if(LAIR[r])Object.assign(LAIR[r],{ri:LRI,ro:LRO});else console.warn("in yeri yok",r);}catch(e){console.warn("in",r,e);}LRO=7.1;LRI=5.65;for(let r=0;r<5;r++)try{carve(m,r);}catch(e){console.warn('genislet',r,e);}MAP=old;return m;})(genWorld);
 
  // ---- şekiller ----
- const IC=[["#b98552","#9a6b3e"],["#c89a5c","#a47a44"],["#f2f6f8","#cfdbe2"],["#66745a","#4d5a45"],["#8a929c","#6c747e"]].map(a=>a.map(hex)),SN=hex("#f6fafd"),ICE=["#a8e0ff","#6cc0f0","#d8f4ff"].map(hex);
+ const IC=[["#b98552","#9a6b3e"],["#c89a5c","#a47a44"],["#f2f6f8","#cfdbe2"],["#66745a","#4d5a45"],["#8a929c","#6c747e"]].map(a=>a.map(hex)),SN=hex("#f6fafd"),ICE=["#a8e0ff","#6cc0f0","#d8f4ff"].map(hex);window.__IC=IC;
  const spike=(mb,x,y,z,r,h,tx,tz,c)=>{mb.xf(M4.chain(M4.T(x,y,z),M4.Rx(tx),M4.Rz(tz)));mb.cyl(0,0,0,r,r*0.85,h*0.7,6,c);mb.cyl(0,h*0.7,0,r*0.85,0,h*0.45,6,mulc(c,1.12));mb.xf(null);};
  B12.inkaya=function(mb,o){const c=IC[o.i][o.v%2];rockMesh(mb,o.x,-0.15,o.z,0.78,o.h+0.15,0.72,c,o.v,o.i===4&&o.h>0.8?SN:null,5,8,false);
   if(o.i===2&&o.v%4===0)spike(mb,o.x+0.2,0,o.z+0.35,0.17,0.8+o.h*0.4,0.25,(o.s-0.5)*0.8,ICE[o.v%3]);
