@@ -4,16 +4,19 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
 {
  const secW=(r,x,z)=>r?secR(r,x,z):secAt(x,z),opW=r=>r?SR[r]:SECO;
  // ---- in yeri: 2. bölümde, görev yerlerinden ve kapılardan uzak; kayalığın içine oyulabilir ----
+ // Tuz Şehri: 2. bölümün ortası ine kalsın diye büyük mekân güneye kayar
+ if(BIGM){EXT[2].big.x=58;EXT[2].big.z=54;}
  // bölge içinde yürünebilen yerler (blk: kapalı sayılacak kareler)
  const owR=(m,r,blk)=>{const R=m.regions[r],W=m.W,I=(x,z)=>z*W+x;const seen=new Uint8Array(W*W),st=[[Math.floor(R.S.x),Math.floor(R.S.y)+(r?0:3)]];const okc=(x,z)=>x>=R.ox&&z>=R.oz&&x<R.ox+N&&z<R.oz+N&&!m.lm[I(x,z)]&&(!m.obj[I(x,z)]||m.obj[I(x,z)].gate)&&m.g[I(x,z)]!==GR&&m.g[I(x,z)]!==GW&&m.g[I(x,z)]!==GV&&!blk(x,z);
    for(let d=0;d<6;d++)for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(okc(st[0][0]+a,st[0][1]+b)){const s=[[st[0][0]+a,st[0][1]+b]];seen[I(s[0][0],s[0][1])]=1;for(let h=0;h<s.length;h++)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=s[h][0]+i,z=s[h][1]+j;if(!okc(x,z)||seen[I(x,z)])continue;seen[I(x,z)]=1;s.push([x,z]);}if(s.length>400)return seen;}return seen;};
- function lairSpot(m,r,pk){const R=m.regions[r],W=m.W,I=(x,z)=>(R.oz+z)*W+R.ox+x,P=[],add=(x,z,d)=>P.push([x,z,d]),L=R.L;
-  add(R.S.x-R.ox,R.S.y-R.oz,5);for(const p of m.passes)if(p.a===r||p.b===r)add(p.x-R.ox,p.z-R.oz,7);
-  if(!r){for(const k in PL12)add(PL12[k].x,PL12[k].z,{camp:4.6,seal:3.6,trez:2}[k]||3.4);for(const q of GOODS)add(q[0],q[1],0.6);for(const q of SGATE)add(q.x,q.z,2.4);}
-  else{const Q=RG[r];for(const k in Q.pl)add(Q.pl[k][0],Q.pl[k][1],{camp:4.6,find2:4,trez:2}[k]||3.4);for(const q of Q.goods)add(q[0],q[1],0.6);for(const q of Q.G)add(q.x-R.ox,q.z-R.oz,2.4);}
+ function lairSpot(m,r,pk){const R=m.regions[r],W=m.W,I=(x,z)=>(R.oz+z)*W+R.ox+x,P=[],add=(x,z,d,h=0)=>P.push([x,z,d,h]),L=R.L,HM={well:4.6,puz:4.6,seal:4,camp:3.4,find1:3.2,find2:3.6,nest:3,cart:2.6,grave:3.4,tg:2.4,trez:1.8,def:3};
+  add(R.S.x-R.ox,R.S.y-R.oz,5);for(const p of m.passes)if(p.a===r||p.b===r)add(p.x-R.ox,p.z-R.oz,7,6);
+  for(const p of m.passes)if(p.a===r){const d={E:[-1,0],W:[1,0],S:[0,-1],N:[0,1]}[p.dir];add(p.x+d[0]*4.5-R.ox,p.z+d[1]*4.5-R.oz,6.5,6.5);}// muhafızın dövüş yeri
+  if(!r){for(const k in PL12)add(PL12[k].x,PL12[k].z,{camp:4.6,seal:3.6,trez:2}[k]||3.4,HM[k]);for(const q of GOODS)add(q[0],q[1],0.6);for(const q of SGATE)add(q.x,q.z,2.4);}
+  else{const Q=RG[r];for(const k in Q.pl)add(Q.pl[k][0],Q.pl[k][1],{camp:4.6,find2:4,trez:2}[k]||3.4,HM[k]);for(const q of Q.goods)add(q[0],q[1],0.6);for(const q of Q.G)add(q.x-R.ox,q.z-R.oz,2.4);}
   for(const c of EXT[r].chest)add(c.x,c.z,1.4);add(EXT[r].big.x,EXT[r].big.z,3);
   const C=[],D=LRO+(pk<1?0.45:0.9);
-  for(let z=9;z<=N-9;z+=0.5)for(let x=9;x<=N-9;x+=0.5){let mn=99,ok=true;for(const[a,b,d]of P){const q=Math.hypot(a-x,b-z)-d*pk-LRO;if(q<0){ok=false;break;}mn=Math.min(mn,q);}if(!ok)continue;
+  for(let z=9;z<=N-9;z+=0.5)for(let x=9;x<=N-9;x+=0.5){let mn=99,ok=true;for(const[a,b,d,h]of P){const q=Math.hypot(a-x,b-z)-Math.max(d*pk,h)-LRO;if(q<0){ok=false;break;}mn=Math.min(mn,q);}if(!ok)continue;
    if(x>L.x-R.ox-D&&x<L.x-R.ox+L.F+D&&z>L.y-R.oz-D&&z<L.y-R.oz+L.F+D)continue;
    let gr=0,wt=0;for(let b=-8;b<=8&&ok;b++)for(let a=-8;a<=8;a++){if(Math.hypot(a,b)>D)continue;const X=Math.floor(x)+a,Z=Math.floor(z)+b;if(X<2||Z<2||X>=N-2||Z>=N-2||m.lm[I(X,Z)]||secW(r,R.ox+X+0.5,R.oz+Z+0.5)!==1){ok=false;break;}const o=m.obj[I(X,Z)],t=m.g[I(X,Z)];if(o&&(o.gate||o.k==="wall"||o.k==="wallR")){ok=false;break;}if(t===GR)gr++;if(t===GW)wt++;if(t===GV)ok=false;}
    if(!ok)continue;const s=Math.min(mn,4)*2+Math.min(gr,60)*0.12-wt*0.05;C.push([s,x,z]);}
@@ -44,7 +47,7 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
   const kn=[["bone","skull","bone"],["shard","column","bone"],["stones","bone","crys"],["log","bone","bush"],["bone","stones","skull"]][r];
   for(let k=0;k<16;k++){const a=Rn()*6.283,d=3.4+Rn()*1.7;DECO.push({x:cx+Math.cos(a)*d,z:cz+Math.sin(a)*d,k:D12[kn[k%3]]?kn[k%3]:"bone",s:Rn(),r});}
   for(const s of[-1,1])for(let k=0;k<3;k++)DECO.push({x:cx+ux*(LRO+1.2+k*0.9)+px*s*(1.5+Rn()*0.4),z:cz+uz*(LRO+1.2+k*0.9)+pz*s*(1.5+Rn()*0.4),k:k%2?"skull":"bone",s:Rn(),r});
-  LAIR[r]={x:cx,z:cz,a:ba,ux,uz};return true;}
+  LAIR[r]={x:cx,z:cz,a:ba,ux,uz,pk};return true;}
  genWorld=(o=>function(){const m=o();if(!BIGM)return m;const old=MAP;MAP=m;for(let r=0;r<5;r++)try{for(const[o1,pk]of[[7.1,1],[7.1,0.75],[6.6,0.7],[6.6,0.5],[6.1,0.5],[6.1,0.3]]){LRO=o1;LRI=o1-1.45;if(lairBuild(m,r,pk))break;}if(LAIR[r])Object.assign(LAIR[r],{ri:LRI,ro:LRO});else console.warn("in yeri yok",r);}catch(e){console.warn("in",r,e);}LRO=7.1;LRI=5.65;MAP=old;return m;})(genWorld);
 
  // ---- şekiller ----
