@@ -64,7 +64,7 @@ const KFX=(()=>{
   if(P.atk>0||VFX.tr[0].length)trail(VFX.tr[0],rgb(vfxCol(0)),now,keep,0.8+t*0.06);if(EQ==="dagger")trail(VFX.tr[1],rgb(vfxCol(1)),now,keep,0.8+t*0.06);
   for(const p of FX)if(!p.op&&p.k!=="smoke"&&p.k!=="chunk")one(p,now);
   if(HASW()&&PL.dead<=0){const c=rgb(vfxCol(0));if(EQ==="staff"&&VFX.orb)bb(VFX.orb[0],VFX.orb[1],VFX.orb[2],0.2+t*0.02,KC.glow,c,0.75,0,0,1,0.1);else if(t>=4&&EQ!=="bow")for(let i=0;i<(EQ==="dagger"?2:1);i++){const p=VFX.tip[i];if(p)bb(p[0],p[1],p[2],0.2+t*0.015,KC.glow,rgb(vfxCol(i)),0.4+0.1*Math.sin(now*4),0,0,1,0.1);}else if(t>=4&&P.bowW)bb(P.bowW[0],P.bowW[1],P.bowW[2],0.5,KC.glow,c,0.35,0,0,1,0.1);}
-  for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg)||e.state==="dead"||e.rise>0||Math.hypot(e.x-cam.x,e.z-cam.z)>18)continue;const sc=e.sc||1,r=e.boss?0.5*sc:e.tg?0.48*sc:0.7,c=e.boss?[1,0.28,0.16]:e.tg?[0.75,0.4,1]:[1,0.72,0.2];gr(e.x,0.06,e.z,r/0.6,KC.ring,c,0.55+0.15*Math.sin(now*3),0,0.4);}
+  for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg||e.mid)||e.state==="dead"||e.rise>0||Math.hypot(e.x-cam.x,e.z-cam.z)>18)continue;const sc=e.sc||1,r=e.boss?0.5*sc:e.mid?1.5:e.tg?0.48*sc:0.52*sc,c=e.boss||e.mid?[1,0.28,0.16]:e.tg?[0.75,0.4,1]:[1,0.72,0.2];gr(e.x,0.06,e.z,r/0.6,KC.ring,c,0.55+0.15*Math.sin(now*3),0,0.4);}
   // gökten inen ışık (asa bitirişi): renkli şimşek
   for(const b of VFX.bm){const c=rgb(vfxCol(0)),al=Math.max(0,1-Math.max(0,b.t-0.3)/0.45),f=Math.min(1,b.t/0.1),j=Math.floor(now*22);for(let k=0;k<3;k++){const h=3.1,y0=k*h+(1-f)*9;up(b.x+(k?Math.sin(j*3+k)*0.1:0),y0,b.z,(j+k)%2?0.95:-0.95,h,KC.bolt,c,al*1.3,0,0.4);}
    up(b.x,0,b.z,0.9,10,KC.streak,c,al*0.7);if(b.hit){gr(b.x,0.1,b.z,1.9,KC.el,c,al*1.3,j*0.7);gr(b.x,0.11,b.z,2.2,KC.wob,c,al*0.8,now*3);bb(b.x,0.6,b.z,1.5,KC.cross,WH,al);}}

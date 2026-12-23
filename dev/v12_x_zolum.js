@@ -1,9 +1,9 @@
 // ================= v12: yaratık ölümü, koruyucu saldırıları, seviye atlama =================
 // ---- ölüm: gövde kararır, kenarları parlayarak erir; gölge dumanı yükselir, ruhu Arin'e akar ----
 const SOULC=["70,214,255","150,130,255","90,200,255","120,255,170","150,196,255","206,120,255","255,120,80","255,226,150"];
-const soulC=e=>e.boss?"90,220,255":e.tg?"206,120,255":e.elite?"255,206,96":SOULC[Math.max(0,Math.min(7,e.r|0))];
-m3Enemy=(function(o){return function(e,dt){const M=o(e,dt),I=e._sk;if(I){if(e.state==="dead"){const big=e.boss||e.tg,t0=big?0.8:0.42,L=big?1.45:0.8;I.dis=Math.max(0,Math.min(1,(e.dead-t0)/L));if(e.dead>0.12&&I.dis<=0)I.dis=0.0001;I.dk=Math.min(0.85,e.dead/t0*0.85);I.ds=1/Math.max(1,(e.sc||1)*0.75);I.dy=groundY(e.x,e.z);I.dc=soulC(e).split(",").map(v=>v/255);}else I.dis=0;}return M;};})(m3Enemy);
-fxDeath=function(e){const c=FXC[e.t],col=soulC(e),sc=e.sc||1,big=e.boss||e.tg,x=e.x,z=e.z,low=SETS.q===0;window.V12HOLD=Math.max(window.V12HOLD||0,performance.now()+(big?2800:1100));
+const soulC=e=>e.boss?"90,220,255":e.mid?"255,140,60":e.tg?"206,120,255":e.elite?"255,206,96":SOULC[Math.max(0,Math.min(7,e.r|0))];
+m3Enemy=(function(o){return function(e,dt){const M=o(e,dt),I=e._sk;if(I){if(e.state==="dead"){const big=e.boss||e.tg||e.mid,t0=big?0.8:0.42,L=big?1.45:0.8;I.dis=Math.max(0,Math.min(1,(e.dead-t0)/L));if(e.dead>0.12&&I.dis<=0)I.dis=0.0001;I.dk=Math.min(0.85,e.dead/t0*0.85);I.ds=1/Math.max(1,(e.sc||1)*0.75);I.dy=groundY(e.x,e.z);I.dc=soulC(e).split(",").map(v=>v/255);}else I.dis=0;}return M;};})(m3Enemy);
+fxDeath=function(e){const c=FXC[e.t],col=soulC(e),sc=e.sc||1,big=e.boss||e.tg||e.mid,x=e.x,z=e.z,low=SETS.q===0;window.V12HOLD=Math.max(window.V12HOLD||0,performance.now()+(big?2800:1100));
  FX.push({k:"flash",x,y:0.9,z,t:0,life:0.25,crit:true,sz:0.9,col});fxChunks(x,0.9,z,low?5:8,c.chunk,4,1.1);fxSparks(x,0.9,z,low?6:10,col,5);SHAKE=Math.max(SHAKE,0.12);
  // gölge dumanı ve ruh tutamları erime anında çıkar
  const t0=big?0.8:0.42,n=big?12:low?2:4;for(let k=0;k<n;k++){const a=Math.random()*6.283,r=(0.15+Math.random()*0.35)*sc;spr(k%2?KC.smoke:KC.wisp,x+Math.cos(a)*r,0.4,z+Math.sin(a)*r,0.35*sc,0.95*sc,0.9+Math.random()*0.4,{col:k%2?"34,24,48":"58,40,84",op:1,a:0.6,vy:0.9+Math.random()*0.7,vx:Math.cos(a)*0.2,vz:Math.sin(a)*0.2,vr:1,dl:t0*0.6+k*(big?0.09:0.07),pl:0.2});}
@@ -19,7 +19,7 @@ window.BOSSA=function(e){e.an=(e.an||0)+1;const s=e.an%3===0;
  else{const dx=P.x-e.x,dz=P.z-e.z,l=Math.hypot(dx,dz)||1,m=Math.min(l,ETYPE[e.t].range+1);e.aw=1.6;e.aim={x:e.x+dx/l*m,z:e.z+dz/l*m,r:e.boss?1.55:1.35,k:1};}
  if(!BOSSA.said){try{BOSSA.said=localStorage.getItem("arin_bosstip");if(!BOSSA.said){localStorage.setItem("arin_bosstip","1");BOSSA.said=1;banner(L2("Kırmızı mühürden kaç!","Dodge the red seal!"),L2("Mühür dolunca darbe iner","The blow lands when it fills"));}}catch(x){BOSSA.said=1;}}};
 const ROCKB=["#8a6a44","#6e5233","#a98657"];
-fxEnemyStrike=(function(o){return function(e){if(!e.aim||!(e.boss||e.tg))return o(e);const A=e.aim,x=A.x,z=A.z,r=A.r,s=A.s,q=SETS.q===0?0.5:1,ring=(c,r1,l=0.5)=>FX.push({k:"ring",x,y:0.08,z,t:0,life:l,r0:0.3,r1,col:c});
+fxEnemyStrike=(function(o){return function(e){if(!e.aim||!(e.boss||e.tg||e.mid))return o(e);const A=e.aim,x=A.x,z=A.z,r=A.r,s=A.s,q=SETS.q===0?0.5:1,ring=(c,r1,l=0.5)=>FX.push({k:"ring",x,y:0.08,z,t:0,life:l,r0:0.3,r1,col:c});
  SHAKE=Math.max(SHAKE,s?0.42:0.26);vib(s?60:30);const R=e.tg?9:e.r|0,N=Math.round((s?9:5)*q);
  const around=(n,f)=>{for(let k=0;k<n;k++){const a=k/n*6.283+Math.random()*0.5,d=r*(s?0.55+Math.random()*0.4:Math.sqrt(Math.random())*0.8);f(x+Math.cos(a)*d,z+Math.sin(a)*d,k,a);}};
  dustK(x,z,r*(s?1:0.95));{const bc=["255,170,70","255,160,70","150,214,255","120,230,110","170,205,255","255,110,50","255,110,50","255,110,50","255,110,50","200,110,255"][R];spr(KC.burst,x,0.14,z,r*0.5,r*1.25,0.45,{m:"gr",col:bc,rot:Math.random()*6});spr(KC.hit2,x,0.8,z,r*0.4,r*0.9,0.3,{col:bc});}

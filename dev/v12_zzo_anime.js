@@ -23,8 +23,8 @@
  // kaçış (yalnız Arena): rakip vuruşa kalkınca vuruş alanının dışına yana sıçrar (kısa süre dokunulmaz)
  function tryDodge(){if(DG.t>0||DG.dcd>0||PL.dead>0||busy)return;return;// kapalı: açık dünyada kaçmak oyuncunun işi; Arena'da yerine birbirinin etrafında dönme var (v12_zzp_fight.js)
   for(const e of ENEMIES){if(e.state==="dead"||!(e.atk>0)){if(e)e._dgA=false;continue;}if(e._dgA)continue;e._dgA=true;
-   if(!(e.boss||e.tg||e.elite||e._ai))continue;const T=ETYPE[e.t]||{range:1.5},d=Math.hypot(P.x-e.x,P.z-e.z),cx=e.aim?e.aim.x:e.x,cz=e.aim?e.aim.z:e.z,r=e.aim?e.aim.r+0.6:(T.range||1.5)+1.0;
-   if(e.aim?Math.hypot(P.x-cx,P.z-cz)>r:d>r)continue;if(Math.random()>(e.boss||e.tg?0.85:0.6))continue;
+   if(!(e.boss||e.tg||e.mid||e.elite||e._ai))continue;const T=ETYPE[e.t]||{range:1.5},d=Math.hypot(P.x-e.x,P.z-e.z),cx=e.aim?e.aim.x:e.x,cz=e.aim?e.aim.z:e.z,r=e.aim?e.aim.r+0.6:(T.range||1.5)+1.0;
+   if(e.aim?Math.hypot(P.x-cx,P.z-cz)>r:d>r)continue;if(Math.random()>(e.boss||e.tg||e.mid?0.85:0.6))continue;
    const fy=Math.atan2(e.x-P.x,e.z-P.z),side=Math.random()<0.5?1:-1;let best=null;
    for(const s of[side,-side]){const a=fy+s*Math.PI/2,dist=e.aim?Math.max(2.0,r-Math.hypot(P.x-cx,P.z-cz)+0.4):2.1,tx=P.x+Math.sin(a)*dist,tz=P.z+Math.cos(a)*dist,[ex,ez]=pathEnd(P.x,P.z,tx,tz);if(Math.hypot(ex-P.x,ez-P.z)>1.2){best=[s,tx,tz];break;}}
    if(!best)continue;const big=e.boss&&has("x_air")&&Math.random()<0.35;

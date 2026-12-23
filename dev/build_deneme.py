@@ -159,6 +159,19 @@ rep1('if(!ok){e.respawn=1;continue;}}', 'if(!ok){for(let k=0;k<16&&!ok;k++){cons
 rep1('if(e.state==="idle"){if(dP<4&&PL.dead===0){', 'if(e.state==="idle"){if(dP<4&&PL.dead===0&&(e.boss||e.tg||e.rv)){')
 # AUTO'da yaratık seçiliyse Arin başka türü hedef almaz (üstüne gelen hariç)
 rep1('if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;', 'if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;')
+# ===== v14: orta boss'lar (dev/v12_a_yaratik.js, v12_zzs_inler.js) =====
+rep1('if((e.boss||e.tg)&&window.BOSSA)BOSSA(e);', 'if((e.boss||e.tg||e.mid)&&window.BOSSA)BOSSA(e);')
+rep1('else if(dP<=T.range+0.1){', 'else if(dP<=T.range+(e.rx||0)+0.1){')
+rep1('if(dP>T.range+0.5)e.state="chase";', 'if(dP>T.range+(e.rx||0)+0.5)e.state="chase";')
+rep1('if(e.boss){if(e.state!=="ret2"&&Math.hypot(e.x-e.hx,e.z-e.hz)>14)', 'if(e.boss||e.mid){if(e.state!=="ret2"&&(Math.hypot(e.x-e.hx,e.z-e.hz)>(e.mid?9:14)||(e.mid&&(e.state==="return"||(e.state!=="idle"&&Math.hypot(P.x-e.hx,P.z-e.hz)>13)))))')
+rep1('if(dP<0.55&&dP>0){const push=(0.55-dP);', 'const pR=e.mid?1.15:e.boss?1.2:0.55;if(dP<pR&&dP>0){const push=Math.min(0.12,pR-dP);')
+rep1('if(e.state==="dead"||e.boss)continue;const near=', 'if(e.state==="dead"||e.boss||e.mid)continue;const near=')
+rep1('if(!(e.elite||e.boss||e.tg)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);', 'if(!(e.elite||e.boss||e.tg||e.mid)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);')
+rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);', 'const R=ppm*(e.boss?0.67*e.sc:e.mid?1.7:e.tg?0.6*e.sc:0.55*e.sc);')
+rep1('if(e.tg||e.boss||e.elite){oc.fillStyle=e.tg?"#c77dff":e.boss?"#ff7a2e":"#ffd35a";', 'if(e.tg||e.boss||e.mid||e.elite){oc.fillStyle=e.tg?"#c77dff":e.boss?"#ff7a2e":e.mid?"#ff3d7f":"#ffd35a";')
+rep1('oc.arc(ex,ez,e.boss?4:3.2,0,7)', 'oc.arc(ex,ez,e.boss||e.mid?4.4:3.2,0,7)')
+rep1('showHp:0,boss:true,sc:2.7,', 'showHp:0,boss:true,sc:3.45,rx:1.4,')
+rep1('if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;', 'if(((window.AUTOK&&!AUTOK(e))||e.mid)&&AUTO.on&&e.state!=="chase"&&e.state!=="attack")continue;')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 

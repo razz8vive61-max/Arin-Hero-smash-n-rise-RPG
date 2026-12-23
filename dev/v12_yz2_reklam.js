@@ -34,7 +34,7 @@ adEl.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();i
 adAsk.addEventListener("pointerdown",e=>e.stopPropagation());
 setInterval(()=>{if(document.hidden||!MAP||adBusy||!adsOn())return;const ui=invOpen||modalOpen||mapOpen||UIP.k||CINE||PL.dead>0;
  if(AO.left>0){if(ui||AO.ask)return;AO.left-=0.25;const s=Math.ceil(AO.left),i=adEl.querySelector(".tmr i"),t=adEl.querySelector(".tmr span");if(i)i.style.width=AO.left/30*100+"%";if(t)t.textContent=s+"s";adEl.classList.toggle("hur",s<=10);if(AO.left<=0)adHide();return;}
- if(ui||ADS.off>=AD_OFF||!HASW())return;AO.t+=0.25;if(AO.t>=180&&!ENEMIES.some(e=>(e.boss||e.tg)&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<14))adOffer();},250);
+ if(ui||ADS.off>=AD_OFF||!HASW())return;AO.t+=0.25;if(AO.t>=180&&!ENEMIES.some(e=>(e.boss||e.tg||e.mid)&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<14))adOffer();},250);
 {const css=document.createElement("style");css.textContent=`
  #adof{position:fixed;left:8px;top:calc(50% - 8px);width:66px;z-index:9;display:none;text-align:center;cursor:pointer;touch-action:none}#adof.show{display:block;animation:adin .5s cubic-bezier(.3,1.6,.5,1)}
  body.inv #adof,body.uopen #adof,body.mapo #adof,body.inv #adask,body.uopen #adask{display:none!important}
