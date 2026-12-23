@@ -1,4 +1,5 @@
 // ================= v14: orta boss'lar, inleri ve iki kamp arasındaki elitler =================
+const MIDT=[0,0,0,0,0];// orta boss'un geri dönüş zamanı
 const LAIR=[];// [bölge] → {x,z,a}: inin ortası (dünya) ve girişin yönü
 let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küçülür; en büyüğü kontrol mesafesidir)
 {
@@ -94,7 +95,8 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
   if(r){for(const[k,d]of[["puz",5.2],["seal",5],["trez",4],["tg",7],["find1",4.4],["def",6]]){const p=ptR(r,k);add(p.x,p.z,d);}for(const g of RG[r].G)add(g.x,g.z,3.8);}
   else{for(const[k,d]of[["well",4.8],["seal",5],["trez",4],["cart",4]])add(PL12[k].x,PL12[k].z,d);for(const g of SGATE)add(g.x,g.z,3.8);add(SHR.x,SHR.z,13.5);}
   for(const c of EXT[r].chest)add(ox+c.x,oz+c.z,3.2);add(ox+EXT[r].big.x,oz+EXT[r].big.z,5.8);if(LAIR[r]){add(LAIR[r].x,LAIR[r].z,LRO+2.6);add(LAIR[r].x+LAIR[r].ux*(LRO+2),LAIR[r].z+LAIR[r].uz*(LRO+2),4.5);}
-  for(const p of MAP.passes)if(p.a===r||p.a===r-1){add(p.x,p.z,7);if(p.a===r){const d={E:[-1,0],W:[1,0],S:[0,-1],N:[0,1]}[p.dir];add(p.x+d[0]*4.5,p.z+d[1]*4.5,r?12:11.5);}else add(p.x,p.z,10);}
+  for(const p of MAP.passes)if(p.a===r||p.a===r-1){add(p.x,p.z,7);if(p.a===r){const d={E:[-1,0],W:[1,0],S:[0,-1],N:[0,1]}[p.dir];add(p.x+d[0]*4.5,p.z+d[1]*4.5,8);}else add(p.x,p.z,10);}
+  {const sp=regSpots(r);if(sp&&sp.boss)add(sp.boss.x,sp.boss.z,11);if(r&&sp&&sp.tg)add(sp.tg.x,sp.tg.z,8);}// muhafızın (tapınak önü) ve tablet bekçisinin doğduğu yer
   if(r===3)add(ox+39,oz+59,6);// inin arkasındaki köşe
   const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clr=(x,z)=>A.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2])&&!(x>L.x-2&&x<L.x+L.F+2&&z>L.y-2&&z<L.y+L.F+3);
   const out=[];
@@ -107,8 +109,7 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
    // kuytu ve köşe yok: çevresindeki 5 adımın çoğu açık alan olmalı, dört yandan en az üçü ferah
    const opn=(x,z)=>{let a=0,n=0;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(i*i+j*j>25)continue;n++;if(walk(Math.floor(x)+i,Math.floor(z)+j))a++;}let y=0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){let k=1;while(k<=6&&walk(Math.floor(x)+i*k,Math.floor(z)+j*k))k++;if(k>5)y++;}return y>=3?a/n:a/n-0.25;};
    for(const c of C)c.o=opn(c[0],c[1]);const all0=C;for(const lim of[0.8,0.74,0.68,0.6,0.5]){C=all0.filter(c=>c.o>=lim);if(C.length>=(T.length>1?230:200))break;}
-   // tapınak önü: bekçi kampı
-   if(s===2&&C.length){const c=C.slice().sort((a,b)=>D(a,[L.x+L.F/2,L.y+L.F+3])-D(b,[L.x+L.F/2,L.y+L.F+3]))[0];out.push({t:GRD[r],s,x:c[0],z:c[1],g:1,camps:[c]});C=C.filter(q=>D(q,c)>9.5);}
+   // (tapınak muhafızları aşağıda, en son yerleşir)
    const pA=s===1?(r?ptR(r,"camp"):PL12.camp):s===0?(r?ptR(r,"nest"):PL12.nest):(r?ptR(r,"find2"):PL12.grave);
    let main=near(pA.x,pA.z),dA=bfs(main);// ayrık cep başlangıç olduysa en geniş alana geç
    if(dA.size<W.size*0.4){let best=dA;for(let k=0;k<C.length;k+=17){const d=bfs([Math.floor(C[k][0]),Math.floor(C[k][1])]);if(d.size>best.size){best=d;main=[Math.floor(C[k][0]),Math.floor(C[k][1])];}}dA=best;}
@@ -117,7 +118,9 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
    if(done.length>1){const m=z=>Math.min(...z.camps.concat([[z.x,z.z]]).map(q=>D(q,[pA.x,pA.z])));if(m(done[1])<m(done[0]))done.reverse();}
    // Uruşa: balçık eliti geçidin ağzında değil, kendi kamplarının arasındaki açıklıkta
    if(!r&&s===1&&done[0]){const z=done[0],Y=done[1]?done[1].camps:[],m=z.camps.reduce((a,c)=>[a[0]+c[0]/z.camps.length,a[1]+c[1]/z.camps.length],[0,0]);let b=null,bd=1e9;for(const q of all0){if(q.o<0.45||q[0]>57.5||D(q,[61.5,34])<11.5||z.camps.some(c=>D(c,q)<3.4)||Y.some(c=>D(c,q)<7.5))continue;const d=D(q,m);if(d<bd){bd=d;b=q;}}if(b){z.x=b[0];z.z=b[1];}}
-   done.forEach((z,i)=>{if(z.camps.length)out.push(Object.assign({t:T[i],s},z));});}
+   done.forEach((z,i)=>{if(z.camps.length)out.push(Object.assign({t:T[i],s},z));});
+   // tapınak muhafızları en son: tapınağa yakın, öbür yaratıklardan uzak boş yere
+   if(s===2){const O=done.flatMap(z=>z.camps.concat([[z.x,z.z]])),tp=[L.x+L.F/2,L.y+L.F+2],K=all0.filter(q=>q.o>=0.5).sort((a,b)=>D(a,tp)-D(b,tp));for(const gp of[9.5,8,7]){const c=K.find(q=>O.every(w=>D(w,q)>=gp));if(c){out.push({t:GRD[r],s,x:c[0],z:c[1],g:1,camps:[c]});break;}}}}
   return out;
   // iki yaratık: birbirinden en uzak, kendi içinde en toplu iki küme aranır
   function duo(C,mx,gp,rng0){const st=Math.max(1,C.length/46),S=[];for(let k=0;k<C.length;k+=st)S.push(C[Math.floor(k)]);const O=S.map(e=>C.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<rng0).sort((a,b)=>a[0]-b[0]));
@@ -136,14 +139,14 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
  const EL_SZ=t=>{const h=M3.H["n/"+t]||1.7,w={cakal:1.05,akrep:1.1,kertenkele:1.4,timsah:1.7,kurt:1.15,balcik:1.05,yarasa:1.4,engerek:1.2,yengec:0.95,kurbaga:1.1,akbaba:1.25,baykus:1.15,sivrisinek:0.95}[t]||0;return Math.max(h,w);};
  function mkMid(r){const S=LAIR[r],M=MIDS[r],T0=ETYPE[REG0[r].slice().sort((a,b)=>ETYPE[b].hp-ETYPE[a].hp)[0]];const hp=r?Math.round(T0.hp*Math.pow(4,r)*100*[1,0.3,0.18,0.09,0.05][r]*0.5):1500,dmg=r?Math.round(T0.dmg*Math.pow(2.2,r)*3.8*0.55*RDM[r]*0.7):38;
   const x=S.x,z=S.z-0.8,left=(MIDT[r]-Date.now())/1000,dead=left>1;return{t:M.t,r,s12:1,mid:true,lv:r?RG[r].lv[1]+7:8,camp:{x,z,field:null,id:-1},hx:x,hz:z,x,z,yaw:Math.PI/2-S.a,tYaw:Math.PI/2-S.a,spd:0,phase:0,hpMax:hp,hp:dead?0:hp,dmg,state:dead?"dead":"idle",cd:1,atk:0,hitDone:false,dead:dead?99:0,respawn:dead?left:0,flash:0,wander:99,wx:x,wz:z,seed:2,showHp:0,sc:1,elite:false};}
- const MIDT=[0,0,0,0,0];try{const v=JSON.parse(localStorage.getItem("arin_mid")||"null");if(Array.isArray(v))v.forEach((q,i)=>{if(i<5&&q>Date.now()&&q<Date.now()+7e5)MIDT[i]=q;});}catch(e){}
+ window.mkMid12=r=>mkMid(r);try{const v=JSON.parse(localStorage.getItem("arin_mid")||"null");if(Array.isArray(v))v.forEach((q,i)=>{if(i<5&&q>Date.now()&&q<Date.now()+7e5)MIDT[i]=q;});}catch(e){}
  setupSpecials=(o=>function(){if(BIGM){CAMP12.length=0;for(const z of ZN[0]=zones(0))for(const c of z.camps)CAMP12.push([z.s,z.t,c[0],c[1],0,z.g?5:Math.max(5,Math.min(7,Math.ceil(20/z.camps.length)))]);}o();if(!BIGM)return;
   for(let r=0;r<5;r++){const all=ENEMIES.concat(r?LOCKR:LOCK12).filter(e=>e.r===r&&!e.boss&&!e.tg);for(const e of all)e.elite=false;
    const push=(e,s)=>{(s<opW(r)?ENEMIES:r?LOCKR:LOCK12).push(e);};
    // her yaratığın bir eliti: kendi bölgesinin ortasında
    for(const z of ZN[r]||[]){if(z.g||!z.camps.length)continue;const camp={x:z.x,z:z.z,field:null,s:z.s,id:-1},e=r?mkR(r,z.t,z.s,z.x,z.z,camp,true):mk12(z.t,z.s,z.x,z.z,camp,true);e.sc=Math.max(1.5,Math.min(2.4,3.0/EL_SZ(z.t)));
     e.nb=[...new Set(all.filter(q=>q.t===z.t&&q.s12===z.s).map(q=>q.camp))].sort((a,b)=>Math.hypot(a.x-z.x,a.z-z.z)-Math.hypot(b.x-z.x,b.z-z.z)).slice(0,2);push(e,z.s);}
-   if(LAIR[r])push(mkMid(r),1);}
+   }
   window.__inler=LAIR;window.__zones=ZN;})(setupSpecials);
  // dövüşe girmiş muhafız / bekçi / orta boss: Arin onu bırakıp küçük yaratıklara dönmez
  window.BIGF=()=>{let b=null,bd=15;for(const e of ENEMIES){if(!(e.boss||e.tg||e.mid)||(e.state!=="chase"&&e.state!=="attack")||e.rise>0)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e;}}return b;};

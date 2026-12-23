@@ -172,7 +172,7 @@ function gateOpen12(s){const ck=new Set();for(const g of SGATE)if(g.s===s){g.k=0
 function openSec(s){SECO=Math.max(SECO,s+1);gateOpen12(s);const add=LOCK12.filter(e=>e.s12<SECO);LOCK12=LOCK12.filter(e=>e.s12>=SECO);for(const e of add){e.state="idle";e.rise=0.7;ENEMIES.push(e);}
  buildMinimap();const g=SGATE.filter(q=>q.s===s&&q.a===secAt(P.x,P.z)||q.s===s).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],t=s===1?PL12.camp:PL12.grave;
  CINE={t:0,s,g,to:t,fx:cam.x,fz:cam.z,hit:false};joy.on=false;joy.ix=joy.iy=0;}
-update=(function(o){return function(dt){if(!CINE){o(dt);return;}const C=CINE,b0=busy;C.t+=dt;busy=true;PL.inv=Math.max(PL.inv,0.5);const fr=[cam.x,cam.z];o(dt);busy=b0;
+update=(function(o){return function(dt){if(!CINE||CINE.cut){o(dt);return;}const C=CINE,b0=busy;C.t+=dt;busy=true;PL.inv=Math.max(PL.inv,0.5);const fr=[cam.x,cam.z];o(dt);busy=b0;
  const es=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};let a=[C.fx,C.fz],x,z;// oyuncu → geçit → yeni yer → oyuncu
  if(C.t<0.8){const k=es(C.t/0.8);x=C.fx+(C.g.x-C.fx)*k;z=C.fz+(C.g.z-C.fz)*k;}else if(C.t<1.9){x=C.g.x;z=C.g.z;}else if(C.t<3.1){const k=es((C.t-1.9)/1.2);x=C.g.x+(C.to.x-C.g.x)*k;z=C.g.z+(C.to.z-C.g.z)*k;}else if(C.t<4.2){x=C.to.x;z=C.to.z;}else{const k=es((C.t-4.2)/0.9);x=C.to.x+(P.x-C.to.x)*k;z=C.to.z+(P.z-C.to.z)*k;}
  cam.x=x;cam.z=z;

@@ -14,7 +14,7 @@
   mk(god?L2("Ölümsüz + güçlü mod: AÇIK","Immortal + strong mode: ON"):L2("Ölümsüz + güçlü mod: KAPALI","Immortal + strong mode: OFF"),()=>{god=!god;pan.classList.remove("show");banner(god?L2("Ölümsüz + güçlü mod açık","Immortal mode on"):L2("Ölümsüz mod kapandı","Immortal mode off"),"");});
   mk(L2("Bu haritanın muhafızını çağır","Summon this map's guardian"),()=>{const r=CURR<0?0:CURR;pan.classList.remove("show");
    let e=ENEMIES.find(q=>q.boss&&q.r===r);if(e&&e.state==="dead"){ENEMIES.splice(ENEMIES.indexOf(e),1);e=null;}
-   if(!e){spawnGuardian(r);e=ENEMIES.find(q=>q.boss&&q.r===r);if(e)e.tst=true;}if(!e)return;
+   if(!e){spawnGuardian(r);e=ENEMIES.find(q=>q.boss&&q.r===r)||bornPend(r);if(e)e.tst=true;}if(!e)return;
    for(let d=6;d<14;d++)for(let k=0;k<16;k++){const a=Math.PI/2+k/16*6.283,X=e.x+Math.cos(a)*d,Z=e.z+Math.sin(a)*d;if(free(X,Z)&&regionOf(X,Z)===r){P.x=X;P.z=Z;P.spd=0;cam.x=X;cam.z=Z;return;}}});
   mk(all?L2("Harita kilitlerini geri getir","Bring map locks back"):L2("5 haritayı da tamamen aç","Open all 5 maps"),()=>{try{localStorage.setItem("arin_acik",all?"0":"1");}catch(e){}location.reload();});
  }).observe(pan,{childList:true});

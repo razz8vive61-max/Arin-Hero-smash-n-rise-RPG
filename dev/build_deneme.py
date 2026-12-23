@@ -172,6 +172,9 @@ rep1('if(e.tg||e.boss||e.elite){oc.fillStyle=e.tg?"#c77dff":e.boss?"#ff7a2e":"#f
 rep1('oc.arc(ex,ez,e.boss?4:3.2,0,7)', 'oc.arc(ex,ez,e.boss||e.mid?4.4:3.2,0,7)')
 rep1('showHp:0,boss:true,sc:2.7,', 'showHp:0,boss:true,sc:3.45,rx:1.4,')
 rep1('if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;', 'if(((window.AUTOK&&!AUTOK(e))||e.mid)&&AUTO.on&&e.state!=="chase"&&e.state!=="attack")continue;')
+# v14: boss'lar yerden kendi boyları kadar aşağıdan yavaşça çıkar; ini kapalı orta boss haritada işaretli
+rep1('rs=e.rise>0?Math.min(1,e.rise/0.7):0,sink=', 'rl=e.riseT>0&&e.rise>0?Math.min(1,e.rise/e.riseT):0,rs=!rl&&e.rise>0?Math.min(1,e.rise/0.7):0,sink=rl?rl*rl*(3-2*rl)*M3.H[name]*sc*1.08:')
+rep1('for(const e of ENEMIES){if(e.state==="dead"||COV[e.r]>0.5)continue;const ex=px(e.x),ez=pz(e.z);if(Math.hypot(ex-cx,ez-cy)>R)continue;', 'for(const e of window.MIDMK?ENEMIES.concat(MIDMK()):ENEMIES){if(e.state==="dead"||COV[e.r]>0.5)continue;const ex=px(e.x),ez=pz(e.z);if(Math.hypot(ex-cx,ez-cy)>R)continue;')
 # v14: dövüşe girmiş büyük düşman menzildeyse hedef odur; elle oynarken menzildeki muhafız küçüklerden önce gelir
 rep1('  if(!tg){let bs=1e9;for(const e of ENEMIES)', '  {const B=window.BIGF&&BIGF();if(B&&Math.hypot(B.x-P.x,B.z-P.z)<R0+ETYPE[B.t].r+0.4)tg=B;}\n  if(!tg){let bs=1e9;for(const e of ENEMIES)')
 rep1('const sc=(e.hp/e.hpMax)*10+d;', 'const sc=(e.hp/e.hpMax)*10+d-((e.boss||e.tg)&&!AUTO.on?50:0);')
