@@ -191,6 +191,8 @@ rep1('PX=prog(SVS,SFS.replace(','PX=prog(SVS,SFR.replace(')
 rep1('LIT.concat(["uB","uDis","uDc"])','LIT.concat(["uB","uDis","uDc","uRk"])')
 rep1('gl.useProgram(PS.p);setLit(PS,shOn);','gl.useProgram(PS.p);setLit(PS,shOn);const rk=!ov&&window.__rk?__rk():0;gl.uniform1f(PS.u.uRk,rk);')
 rep1('gl.useProgram(PX.p);setLit(PX,shOn);','gl.useProgram(PX.p);setLit(PX,shOn);gl.uniform1f(PX.u.uRk,rk);')
+rep1('SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP','SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:window.__rk&&__rk()?[1.17,1.12,1.07]:null);m3Weapon(Mh);chars=[];}GATEP')
+rep1('gl.uniform4fv(PS.u.uB,q.I.B);','gl.uniform4fv(PS.u.uB,q.I.B);gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);')
 rep1('SK.submitStatic(m,p.M,null);}}','SK.submitStatic(m,p.M,p.tint||null);}}')
 rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<0.5)return noise(uv*0.18)*0.3;":""}')
 rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<0.5){hgt=0.0;vec2 w=uv+(vec2(noise(uv*0.34),noise(uv*0.34+17.3))-0.5)*3.4;float a1=noise(w*0.17+3.1)*0.68+noise(w*0.52)*0.32,a2=noise(w*0.21+41.7)*0.7+noise(w*0.6+9.0)*0.3;

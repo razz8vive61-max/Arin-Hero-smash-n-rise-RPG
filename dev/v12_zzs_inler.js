@@ -89,6 +89,8 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
  const GRD=["guard","clay","salt","clay","guard"];
  const inLair=(r,x,z,d)=>LAIR[r]&&Math.hypot(LAIR[r].x-x,LAIR[r].z-z)<d;
  // ---- her yaratığın kendi bölgesi: bölüm yürüme mesafesine göre yaratık sayısı kadar parçaya ayrılır, arada boş şerit kalır ----
+ // Uruşa'nın güneybatısı: nehirle evler arasında sıkışan akbabalara yer açılır (üç ev ve ortadaki palmiyeler kalkar)
+ genWorld=(o=>function(){const m=o();if(!BIGM)return m;for(const[x,z]of[[13,46],[13,50],[13,54]]){const k=z*m.W+x,b=m.obj[k];if(b&&b.t==="m"&&b.f===3)for(let j=0;j<3;j++)for(let i=0;i<3;i++)m.obj[k+j*m.W+i]=null;}for(let z=49;z<=56;z++)for(let x=12;x<=20;x++){const b=m.obj[z*m.W+x];if(b&&b.t==="m"&&b.k==="palm")m.obj[z*m.W+x]=null;}return m;})(genWorld);
  const ZT=[[["cakal","akbaba"],["balcik","kup"],["engerek"]],[["akrep","solucan"],["haydut"],["kum_ruhu","mumya"]],[["kertenkele","yengec"],["yarasa","kirpi"],["tuz_kristali"]],[["timsah","kurbaga"],["cadi","sivrisinek"],["hayalet"]],[["kurt","keci"],["totem","baykus"],["kaya_devi"]]];
  const ZN=[];// [bölge] → [{t,s,x,z,camps:[[x,z]..]}]
  function zones(r){const R=MAP.regions[r],L=R.L,ox=R.ox,oz=R.oz,wk=(x,z,s)=>r?wkR(r,x,z,s):wk12(x,z,s),A=[],add=(x,z,d)=>A.push([x,z,d]);
@@ -127,6 +129,8 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
     for(let cut=0;cut<4&&!put;cut++){const O=out.filter(z=>z.s===2).flatMap(z=>z.camps.concat([[z.x,z.z]]));for(const gp of[8.5,7.5,6.8]){const c=K.find(q=>O.every(w=>D(w,q)>=gp));if(c){put=c;break;}}
      if(!put){const Z=out.filter(z=>z.s===2&&z.camps.length>3).sort((a,b)=>b.camps.length-a.camps.length)[0];if(!Z)break;Z.camps.sort((a,b)=>D(a,tp)-D(b,tp)).shift();}}
     if(put)out.push({t:GRD[r],s,x:put[0],z:put[1],g:1,camps:[put]});}}
+  // Uruşa'nın ilk iki sürüsü elle: akbabalar açılan meydanda, nehir kıyısına ve ev arkasına kaçmaz
+  if(!r)for(const[n,x,z,c]of[["akbaba",14.5,48.5,[[15.5,42.5],[19.5,45.5],[15.5,54.5],[14.5,35.5]]],["cakal",29.5,56.5,[[25.5,52.5],[35.5,55.5],[21.5,58.5],[41.5,57.5]]]]){const q=out.find(q=>q.t===n);if(q&&[[x,z],...c].every(p=>walk(Math.floor(p[0]),Math.floor(p[1])))){q.x=x;q.z=z;q.camps=c;}}
   return out;
   // iki yaratık: birbirinden en uzak, kendi içinde en toplu iki küme aranır
   function duo(C,mx,gp,rng0){const st=Math.max(1,C.length/46),S=[];for(let k=0;k<C.length;k+=st)S.push(C[Math.floor(k)]);const O=S.map(e=>C.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<rng0).sort((a,b)=>a[0]-b[0]));
