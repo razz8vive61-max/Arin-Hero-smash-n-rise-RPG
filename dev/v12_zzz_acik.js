@@ -16,7 +16,7 @@
    let e=ENEMIES.find(q=>q.boss&&q.r===r);if(e&&e.state==="dead"){ENEMIES.splice(ENEMIES.indexOf(e),1);e=null;}
    if(!e){spawnGuardian(r);e=ENEMIES.find(q=>q.boss&&q.r===r)||bornPend(r);if(e)e.tst=true;}if(!e)return;
    for(let d=6;d<14;d++)for(let k=0;k<16;k++){const a=Math.PI/2+k/16*6.283,X=e.x+Math.cos(a)*d,Z=e.z+Math.sin(a)*d;if(free(X,Z)&&regionOf(X,Z)===r){P.x=X;P.z=Z;P.spd=0;cam.x=X;cam.z=Z;return;}}});
-  mk(YZG?L2("Uruşa: eski görünüme dön","Urusha: old look"):L2("Uruşa: yeni görünüme geç","Urusha: new look"),()=>{try{localStorage.setItem("arin_yz",YZG?"0":"1");}catch(e){}location.reload();});
+  mk(YZG?L2("Haritalar: eski görünüme dön","Maps: old look"):L2("Haritalar: yeni görünüme geç","Maps: new look"),()=>{try{localStorage.setItem("arin_yz",YZG?"0":"1");}catch(e){}location.reload();});
   mk(all?L2("Harita kilitlerini geri getir","Bring map locks back"):L2("5 haritayı da tamamen aç","Open all 5 maps"),()=>{try{localStorage.setItem("arin_acik",all?"0":"1");}catch(e){}location.reload();});
  }).observe(pan,{childList:true});
  const css=document.createElement("style");css.textContent="#tppan .tpi{max-height:86vh;overflow-y:auto}#tppan .tpi u{flex:none}";document.head.appendChild(css);
