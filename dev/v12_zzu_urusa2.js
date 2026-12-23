@@ -12,7 +12,7 @@ if(YZG&&BIGM&&MSHAPE){
  // ---- kayalıklar: üst üste binen, düz tepeli kızıl katmanlar ----
  function mesa(mb,x,y,z,r,h,R,c,cap){const n=5+Math.floor(R()*4),a0=R()*6.283,rad=[];for(let k=0;k<n;k++)rad.push(0.72+R()*0.52);const T=h>1.5?3:h>0.75?2:1;let y0=y,rr=r,ox=0,oz=0;
   for(let t=0;t<T;t++){const hh=(h+0.0001)*(T===1?1:T===2?[0.58,0.42][t]:[0.42,0.33,0.25][t]),q=0.9,P=(k,s,yy)=>{const a=a0+(k%n)/n*6.283,d=rr*rad[k%n]*s;return[x+ox+Math.cos(a)*d,yy,z+oz+Math.sin(a)*d*0.92];},mid=[x+ox,y0+hh*0.5,z+oz],y1=y0+hh,yb=y0+hh*0.68;
-   for(let k=0;k<n;k++){const f=0.86+((k*3+t)%4)*0.05;mb.quad(P(k,1.04,y0),P(k+1,1.04,y0),P(k+1,0.97,yb),P(k,0.97,yb),mulc(c,f*(t%2?1.1:0.96)),mid);mb.quad(P(k,0.99,yb),P(k+1,0.99,yb),P(k+1,q,y1),P(k,q,y1),mulc(BAND,f*(t%2?0.86:0.94)),mid);mb.tri([x+ox,y1,z+oz],P(k,q,y1),P(k+1,q,y1),mulc(cap,0.96+((k*5)%3)*0.03),[x+ox,y0,z+oz]);}
+   for(let k=0;k<n;k++){const f=0.86+((k*3+t)%4)*0.05;{const am=a0+(k+0.5)/n*6.283;if(Math.sin(am)<-0.45){mb.tri([x+ox,y1,z+oz],P(k,q,y1),P(k+1,q,y1),mulc(cap,0.96+((k*5)%3)*0.03),[x+ox,y0,z+oz]);continue;}}mb.quad(P(k,1.04,y0),P(k+1,1.04,y0),P(k+1,0.97,yb),P(k,0.97,yb),mulc(c,f*(t%2?1.1:0.96)),mid);mb.quad(P(k,0.99,yb),P(k+1,0.99,yb),P(k+1,q,y1),P(k,q,y1),mulc(BAND,f*(t%2?0.86:0.94)),mid);mb.tri([x+ox,y1,z+oz],P(k,q,y1),P(k+1,q,y1),mulc(cap,0.96+((k*5)%3)*0.03),[x+ox,y0,z+oz]);}
    if(t===T-1&&h>0.9&&R()<0.3)rockMesh(mb,x+ox+(R()-0.5)*rr*0.8,y1-0.05,z+oz+(R()-0.5)*rr*0.8,0.2,0.2,0.18,mulc(c,1.12),Math.floor(R()*999),null,4,6,false);
    y0=y1-0.02;rr*=0.70+R()*0.1;ox+=(R()-0.5)*r*0.28;oz+=-R()*r*0.16;}}
  buildRidge=(o=>function(mb,i,j,th,rr){const q=shIn(i,j);if(!q||q[0]!==0||shPass(i,j))return o(mb,i,j,th,rr);
@@ -58,6 +58,7 @@ if(YZG&&BIGM&&MSHAPE){
   foot=(mb,d,w)=>{poly(mb,d.x,d.z+0.05,w*0.74,0.1,-0.02,mulc(SLAB[1],0.86),Math.floor(d.s*999),0.52,0.82);};
  // ---- dekor parçaları ----
  const poly=(mb,x,z,r,h,y,c,sd,a0,sq=0.85)=>{const R=rng(sd),n=6,P=[];for(let k=0;k<n;k++){const a=a0+k/n*6.283+(R()-0.5)*0.35,d=r*(0.86+R()*0.26);P.push([x+Math.cos(a)*d,z+Math.sin(a)*d*sq]);}for(let k=0;k<n;k++){const p=P[k],q=P[(k+1)%n];if(p[1]+q[1]>2*z-r*0.5)mb.quad([p[0],y,p[1]],[q[0],y,q[1]],[x+(q[0]-x)*0.93,y+h,z+(q[1]-z)*0.93],[x+(p[0]-x)*0.93,y+h,z+(p[1]-z)*0.93],mulc(c,0.72),[x,y,z]);const o=P[0];if(k&&k<n-1)mb.tri([x+(o[0]-x)*0.93,y+h,z+(o[1]-z)*0.93],[x+(p[0]-x)*0.93,y+h,z+(p[1]-z)*0.93],[x+(q[0]-x)*0.93,y+h,z+(q[1]-z)*0.93],c,[x,y-1,z]);}};
+ const OB=D12.bone,OS=D12.skull;
  Object.assign(D12,{
   yev1(mb,d){const w=d.f*0.445,{x,z}=d,s=Math.floor(d.s*999);foot(mb,d,w*2);body(mb,x-w,z-w*0.85,x+w,z+w*0.85,0.05,1.3,PL,s);
    body(mb,x-w*0.72,z-w*0.75,x+w*0.3,z+w*0.15,1.35,0.85,PL2,s+1);win(mb,x-w*0.21,z+w*0.15,1.7);door(mb,x-w*0.3,z+w*0.85,0.05,0.23,0.72);win(mb,x+w*0.5,z+w*0.85,0.5);awn(mb,x-w*0.72,x+w*0.12,z+w*0.86,1.12,0.55,CLO[s%3]);
@@ -73,16 +74,18 @@ if(YZG&&BIGM&&MSHAPE){
    awn(mb,x-w*0.02,x+w*0.74,z+w*0.61,1.08,0.62,CLO[s%3]);pot12(mb,x-w*0.86,z+w*0.82,1.2);pot12(mb,x-w*0.6,z+w*0.86,0.85);mb.bbox(x+w*0.5,1.25,z-w*0.4,x+w*0.75,1.5,z-w*0.1,0.03,K12.woodL,K12.wood,K12.woodD);},
   yfirin(mb,d){const w=d.f*0.42,{x,z}=d;foot(mb,d,w*2);mb.cyl(x,0.05,z,w*0.95,w*0.92,0.3,10,TRM[1],true,0,TRM[0]);mb.smooth=true;mb.sph(x,0.33,z,w*0.84,w*0.95,w*0.84,PL[0],7,12,0,true);mb.smooth=false;mb.cyl(x,0.3+w*0.22,z,w*0.86,w*0.84,0.12,12,TL,true,0,TLD);mb.cyl(x,0.28+w*0.82,z-0.02,w*0.26,w*0.2,0.42,8,PL2[1],true,0,K12.dark);
    mb.bbox(x-w*0.36,0.05,z+w*0.55,x+w*0.36,0.36+w*0.42,z+w*0.95,0.04,TRM[0],TRM[1],TRM[2]);mb.box(x-w*0.23,0.18,z+w*0.6,x+w*0.23,0.28+w*0.3,z+w*0.965,K12.dark,K12.dark);mb.box(x-w*0.2,0.18,z+w*0.6,x+w*0.2,0.34,z+w*0.975,K12.fire,K12.fire,null,1);pot12(mb,x+w*0.85,z+w*0.75,1.1);pot12(mb,x-w*0.8,z+w*0.8,0.9);},
+  bone(mb,d){if(!inU(d.x,d.z))return OB(mb,d);const b=(x,z,a,l)=>{mb.xf(M4.chain(M4.T(x,0.05,z),M4.Ry(a)));mb.box(-l/2,-0.03,-0.032,l/2,0.035,0.032,K12.bone,K12.boneD);for(const s of[-1,1])for(const q of[-1,1])mb.box(s*l/2-0.045,-0.04,q*0.035-0.035,s*l/2+0.045,0.05,q*0.035+0.035,K12.bone,K12.boneD);mb.xf(null);};b(d.x,d.z,d.s*6.283,0.42+d.s*0.2);if(d.s>0.5)b(d.x+0.2,d.z+0.14,d.s*9,0.32);},
+  skull(mb,d){if(!inU(d.x,d.z))return OS(mb,d);mb.xf(M4.chain(M4.T(d.x,0.13,d.z),M4.Ry(d.s*6.283)));mb.smooth=true;mb.sph(0,0.03,0,0.17,0.16,0.19,K12.bone,4,7);mb.smooth=false;mb.box(-0.08,-0.13,0.06,0.08,-0.02,0.18,K12.boneD,K12.boneD);for(const s of[-1,1])mb.box(s*0.065-0.035,0,0.13,s*0.065+0.035,0.075,0.185,K12.dark,K12.dark);mb.xf(null);},
   ypalm2(mb,d){D12.ypalm(mb,d);D12.yedge(mb,{x:d.x+0.3,z:d.z+0.22,s:d.s});D12.yedge(mb,{x:d.x-0.28,z:d.z+0.18,s:1-d.s});},
   yslab(mb,d){poly(mb,d.x,d.z,d.r,0.05,0,SLAB[Math.floor(d.s*2.99)],Math.floor(d.s*9999),d.s*6);
    if(d.g){mb.xf(M4.chain(M4.T(d.x,0.056,d.z),M4.Ry(d.s*1.2-0.6)));const g=d.r*0.5;for(const[a,b,c,e]of[[-0.7,-0.6,-0.5,0.7],[-0.15,-0.7,0.05,0.2],[0.4,-0.6,0.6,0.7],[-0.35,0.35,0.3,0.55]])mb.box(a*g,0,b*g,c*g,0.012,e*g,TQ,TQ,TQ,1);mb.xf(null);}},
   yedge(mb,d){rockMesh(mb,d.x,-0.02,d.z,0.15+d.s*0.09,0.15+d.s*0.1,0.14+d.s*0.07,mulc(ROCK[Math.floor(d.s*2.99)],1.12),Math.floor(d.s*999),null,3,5,false);},
   ycac(mb,d){const h=0.75+d.s*0.7,c=CAC[d.s>0.5?1:0],x=d.x,z=d.z,arm=(a,y,l)=>{const dx=Math.cos(a)*0.26,dz=Math.sin(a)*0.26;mb.xf(M4.chain(M4.T(x,y,z),M4.Ry(-a),M4.Rz(-Math.PI/2+0.15)));mb.cyl(0,0,0,0.075,0.075,0.3,7,c);mb.xf(null);mb.cyl(x+dx,y,z+dz,0.08,0.07,l,7,mulc(c,1.06),true,0,mulc(c,1.25));mb.sph(x+dx,y+l,z+dz,0.07,0.06,0.07,mulc(c,1.18),3,7);};
    mb.cyl(x,-0.03,z,0.14,0.13,h,8,c,true,0,mulc(c,1.2));mb.sph(x,h-0.03,z,0.13,0.11,0.13,mulc(c,1.18),4,8);arm(d.s*6.28,h*0.42,h*0.42);if(d.s>0.35)arm(d.s*6.28+2.6,h*0.58,h*0.3);if(d.s>0.6)mb.sph(x,h+0.09,z,0.06,0.06,0.06,H("#f0557a"),3,6);},
-  ypalm(mb,d){const x=d.x,z=d.z,h=1.5+d.s*0.9,b=(d.s-0.5)*0.7;let px=x,pz=z;for(let k=0;k<5;k++){const y=h*k/5,nx=x+b*Math.pow((k+1)/5,2);mb.xf(M4.chain(M4.T(px,y,pz),M4.Rz(-(nx-px)/(h/5)*0.9)));mb.cyl(0,-0.02,0,0.12-k*0.012,0.1-k*0.012,h/5+0.05,7,mulc(TRK,k%2?0.92:1.08));mb.xf(null);px=nx;}
+  ypalm(mb,d){const x=d.x,z=d.z,h=1.5+d.s*0.9,b=(d.s-0.5)*0.7;let px=x,pz=z;for(let k=0;k<4;k++){const y=h*k/4,nx=x+b*Math.pow((k+1)/4,2);mb.xf(M4.chain(M4.T(px,y,pz),M4.Rz(-(nx-px)/(h/4)*0.9)));mb.cyl(0,-0.02,0,0.12-k*0.014,0.1-k*0.014,h/4+0.05,5,mulc(TRK,k%2?0.92:1.08),false);mb.xf(null);px=nx;}
    for(let k=0;k<13;k++){const up=k>=8,a=(up?k/5+0.1:k/8)*6.283+d.s*3,c=mulc(PALM[k%2],up?1.18:1),L=(up?0.72:1.05)+((k*7)%3)*0.1,dx=Math.cos(a),dz=Math.sin(a),sx=-dz*0.2,sz=dx*0.2,p=(u,v)=>[px+dx*L*u,h+v,z+dz*L*u],S=(q,w)=>[[q[0]-sx*w,q[1]-0.09,q[2]-sz*w],[q[0]+sx*w,q[1]-0.09,q[2]+sz*w]],e=up?0.22:0;const A=p(0.03,0.05),B=p(0.38,0.24+e),C=p(0.78,0.04+e),E=p(1.05,-0.42+e*0.6),b=S(B,1),q=S(C,0.8),o=[px,-9,z],l=mulc(c,1.16);
     mb.tri(A,b[0],B,c,o);mb.tri(A,B,b[1],l,o);mb.quad(b[0],q[0],C,B,mulc(c,0.94),o);mb.quad(B,C,q[1],b[1],mulc(c,1.1),o);mb.tri(q[0],E,C,mulc(c,0.84),o);mb.tri(C,E,q[1],c,o);}
-   for(let k=0;k<3;k++)mb.sph(px+Math.cos(k*2.1)*0.1,h-0.04,z+Math.sin(k*2.1)*0.1,0.075,0.08,0.075,H("#a8542c"),4,6);},
+   for(let k=0;k<3;k++)mb.sph(px+Math.cos(k*2.1)*0.1,h-0.04,z+Math.sin(k*2.1)*0.1,0.075,0.08,0.075,H("#a8542c"),2,5);},
   ygrass(mb,d){const R=rng(Math.floor(d.s*9999)),n=9;for(let k=0;k<n;k++){const a=k/n*6.283+R()*0.4,h=0.2+R()*0.24,l=0.1+R()*0.14,w=0.04,dx=Math.cos(a),dz=Math.sin(a),c=k%3?H("#d8a24e"):H("#b9823a");mb.triN([d.x-dz*w,0,d.z+dx*w],[d.x+dz*w,0,d.z-dx*w],[d.x+dx*l,h,d.z+dz*l],[dx*0.4,1,dz*0.4],[dx*0.4,1,dz*0.4],[dx*0.4,1,dz*0.4],c,0);}},
   ytorch(mb,d){const{x,z}=d,c=K12.stone;poly(mb,x,z,0.32,0.16,0,SLAB[1],7,0.3,1);mb.bbox(x-0.12,0.14,z-0.12,x+0.12,1.0,z+0.12,0.03,SLAB[2],SLAB[1],SLAB[0]);mb.box(x-0.125,0.55,z-0.125,x+0.125,0.62,z+0.125,TQ,TQ,TQ,1);mb.cyl(x,1.0,z,0.12,0.24,0.16,8,SLD,true,0,K12.dark);mb.cyl(x,1.12,z,0.17,0,0.5,7,K12.fire,false,1);mb.cyl(x+0.05,1.12,z+0.06,0.1,0,0.32,6,K12.fire2,false,1);},
   yribs(mb,d){// yarı gömülü dev kaburga
@@ -124,7 +127,7 @@ if(YZG&&BIGM&&MSHAPE){
   const busy=[];for(const q of ZN12[0]||[])for(const c of q.camps)busy.push(c);const pr=(x,z)=>{let m=9;for(const p of ROAD)for(const q of p){const d=Math.hypot(q[0]-x,q[1]-z);if(d<m)m=d;}return m;};
   // yol taşları, kenar taşları, meşaleler. Yollar birleştiği yerde taşlar üst üste binmez
   const SL=new Map(),sk=(x,z)=>Math.floor(z)*W+Math.floor(x),hit=(x,z,d)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of SL.get(sk(x+a,z+b))||[])if(Math.hypot(q[0]-x,q[1]-z)<d)return true;return false;},
-   slab=(X,Z,r,g)=>{if(!ok(X,Z)&&!(X>1&&Z>1&&gz(Math.floor(X),Math.floor(Z)))||Math.hypot(X-S.x,Z-S.z)<2.4||PT.x&&Math.hypot(X-PT.x,Z-PT.z)<1.0||hit(X,Z,0.47))return;const k=sk(X,Z);if(!SL.has(k))SL.set(k,[]);SL.get(k).push([X,Z]);put("yslab",X,Z,{r,g});};
+   slab=(X,Z,r,g)=>{if(!ok(X,Z)&&!(X>1&&Z>1&&gz(Math.floor(X),Math.floor(Z)))||Math.hypot(X-S.x,Z-S.z+0.4)<2.45||Math.hypot(X-S.x,Z-S.z-1.95)<1.1||PT.x&&Math.hypot(X-PT.x,Z-PT.z)<1.0||hit(X,Z,0.47))return;const k=sk(X,Z);if(!SL.has(k))SL.set(k,[]);SL.get(k).push([X,Z]);put("yslab",X,Z,{r,g});};
   const TC=[],ED=[];
   ROAD.forEach((p,ri)=>{const w=p.w||1.1;let tc=3+ri%4,px=p[0][0],pz=p[0][1],n=0;for(let i=1;i<p.length;i++){const[x,z]=p[i],dx=x-px,dz=z-pz,l=Math.hypot(dx,dz)||1;tc+=l;px=x;pz=z;n++;const nx=-dz/l,nz=dx/l,wt=w*Math.min(1,0.45+(p.length-i)*0.12);
     for(let q=-3;q<=3;q++){const o=(q+(n%2?0.5:0))*0.555;if(Math.abs(o)>wt+0.02||R()<0.045)continue;slab(x+nx*o+(R()-0.5)*0.07,z+nz*o+(R()-0.5)*0.07,0.285+R()*0.05,R()<0.06);}
@@ -133,6 +136,9 @@ if(YZG&&BIGM&&MSHAPE){
   for(const[X,Z]of ED)if(hit(X,Z,0.95)&&!hit(X,Z,0.46))put("yedge",X,Z);
   // ışınlanma kapısının çevresi: taş halka
   if(PT.x)for(let q=0;q<2;q++){const n=q?17:12,d=q?1.75:1.2;for(let k=0;k<n;k++){const a=(k+q*0.5)/n*6.283;slab(PT.x+Math.cos(a)*d,PT.z+Math.sin(a)*d,0.29,k%4===0);}}
+  // muhafızın önündeki dövüş alanı ve bulmaca yerleri: iç içe taş halkalar
+  const disc=(x,z,r0,r1)=>{for(let r=r0,q=0;r<=r1;r+=0.56,q++){const n=Math.max(1,Math.round(r*6.283/0.6));for(let k=0;k<n;k++){const a=(k+(q%2)*0.5)/n*6.283;slab(x+Math.cos(a)*r,z+Math.sin(a)*r,0.285+R()*0.03,q%3===2&&k%3===0);}}};
+  {const b=regSpots(0);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
   // evler ve fırın: taş ocağından çıkmış gibi, haritanın renklerinde
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const o=MAP.obj[z*W+x];if(!o||o.t!=="m"||!HM[o.k])continue;put(HM[o.k],x+o.f/2,z+o.f/2,{f:o.f});}
   // kayalık dipleri: palmiye, kaktüs ve kuru ot kümeleri (kayanın içinde durur, yolu kapatmaz)
@@ -148,5 +154,6 @@ if(YZG&&BIGM&&MSHAPE){
  // ---- kenarlar hafif koyu: göz ortaya gider; rüzgârla uçan kum ----
  const vg=document.createElement("div");vg.id="yvig";vg.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse 78% 62% at 50% 50%,rgba(40,10,34,0) 55%,rgba(34,10,34,.5) 100%)";document.body.insertBefore(vg,document.getElementById("ov").nextSibling);
  let wt=0,von=-1;updCombat=(o=>function(dt){o(dt);const on=CURR===0&&!ZG.on&&!ARN.on?1:0;if(on!==von){von=on;vg.style.opacity=on;}if(!on||SETS.q===0)return;wt-=dt;if(wt<=0){wt=0.42;spr(KC.tw,cam.x-6+Math.random()*9,0.35+Math.random()*0.9,cam.z-7+Math.random()*13,0.09,0.05,2.4,{col:"255,205,150",vx:2.6,vy:0.05,kp:1,a:0.7});}})(updCombat);
+ window.__y15={H,TRM,PL,PL2,TL,TLD,TQ,GLW,RF,SLAB,SLD,poly,body,win,withPal};
  window.__yz={ROAD,JK,PT,n:()=>DECO.filter(d=>d.y15).length};
 }

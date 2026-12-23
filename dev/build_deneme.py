@@ -182,13 +182,22 @@ rep1('if(PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())', 'if(!CINE&&PL.target&&PL.at
 rep1(' if(P.atk>0){P.atk+=dt*ST_as()', ' if(P.atk>0&&!CINE){P.atk+=dt*ST_as()')
 # v15: Uruşa'nın oyun tarzı zemini (mat, düz renk kum katmanları; keskin kenarlı yol)
 rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const YZG=(()=>{try{return __LS.getItem("arin_yz")!=="0";}catch(e){return true;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
+rep1('SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:null);continue;}','BLB.push(e);SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:window.__crT?__crT(e):null);continue;}')
+rep1('GATEP=gateParts();propsSubmit();const ens=[];','GATEP=gateParts();propsSubmit();const ens=[];BLB.length=0;')
+rep1('function render(t){placeMenu();','const BLB=[];// bu karede çizilen yaratıklar (gölge için)\nfunction render(t){placeMenu();')
+rep1('draw(PT.shadow,M4.chain(M4.T(P.x,0.02,P.z),M4.S(1,1,0.85)),[0,0,0],0.16);','draw(PT.shadow,M4.chain(M4.T(P.x,0.02,P.z),M4.S(1,1,0.85)),[0,0,0],0.16);if(window.__blob)__blob(BLB);')
+rep1('try{PS=prog(SVS,SFS,["aP","aN","aU","aJ","aW"],LIT.concat(["uB"]))','const SFR=YZG?SFS.replace("uniform float uTorch;","uniform float uTorch;uniform float uRk;").replace("*fr*0.55;","*fr*0.55;{float rm=smoothstep(0.40,0.80,1.0-max(dot(n,v),0.0));c+=uRk*vec3(1.0,0.86,0.66)*rm*(0.26+0.30*clamp(n.y+0.35,0.0,1.0));}").replace("c=mix(vec3(lu),c,1.08);","c=mix(vec3(lu),c,1.08+0.12*uRk);"):SFS;try{PS=prog(SVS,SFR,["aP","aN","aU","aJ","aW"],LIT.concat(["uB","uRk"]))')
+rep1('PX=prog(SVS,SFS.replace(','PX=prog(SVS,SFR.replace(')
+rep1('LIT.concat(["uB","uDis","uDc"])','LIT.concat(["uB","uDis","uDc","uRk"])')
+rep1('gl.useProgram(PS.p);setLit(PS,shOn);','gl.useProgram(PS.p);setLit(PS,shOn);const rk=!ov&&window.__rk?__rk():0;gl.uniform1f(PS.u.uRk,rk);')
+rep1('gl.useProgram(PX.p);setLit(PX,shOn);','gl.useProgram(PX.p);setLit(PX,shOn);gl.uniform1f(PX.u.uRk,rk);')
 rep1('SK.submitStatic(m,p.M,null);}}','SK.submitStatic(m,p.M,p.tint||null);}}')
 rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<0.5)return noise(uv*0.18)*0.3;":""}')
 rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<0.5){hgt=0.0;vec2 w=uv+(vec2(noise(uv*0.34),noise(uv*0.34+17.3))-0.5)*3.4;float a1=noise(w*0.17+3.1)*0.68+noise(w*0.52)*0.32,a2=noise(w*0.21+41.7)*0.7+noise(w*0.6+9.0)*0.3;
   vec3 s=vec3(0.545,0.376,0.274);s=mix(s,vec3(0.452,0.292,0.232),smoothstep(0.585,0.600,a1));s=mix(s,vec3(0.350,0.218,0.200),smoothstep(0.700,0.715,a1));s=mix(s,vec3(0.610,0.436,0.314),smoothstep(0.585,0.600,a2)*step(a1,0.585));
   float rm=smoothstep(0.52,0.60,noise(uv*0.29+71.0))*(1.0-smoothstep(0.35,0.5,gd.r));float rl=sin(uv.y*7.5+noise(uv*0.55)*7.0+uv.x*0.5);s*=1.0+0.085*smoothstep(0.80,0.90,rl)*rm-0.075*smoothstep(0.80,0.90,-rl)*rm;
   float pq=gd.r+(noise(uv*2.1)-0.5)*0.10;s=mix(s,vec3(0.285,0.180,0.172),smoothstep(0.36,0.38,pq)*0.75);s=mix(s,vec3(0.455,0.345,0.280),smoothstep(0.47,0.49,pq));
-  s=mix(s,s*0.62,smoothstep(0.12,0.4,gd.g));s*=mix(vec3(1.0),vec3(0.56,0.46,0.62),smoothstep(0.08,0.75,ao)*0.62);s*=1.0-0.13*smoothstep(0.52,0.66,noise(uv*0.075+vec2(uTime*0.022,uTime*0.009)));return s;}`:""}
+  s=mix(s,s*0.62,smoothstep(0.12,0.4,gd.g));s*=mix(vec3(1.0),vec3(0.56,0.46,0.62),smoothstep(0.08,0.75,ao)*0.62);s*=1.0-0.13*smoothstep(0.52,0.66,noise(uv*0.075+vec2(uTime*0.022,uTime*0.009)));s=mix(vec3(dot(s,vec3(0.3,0.59,0.11))),s,0.80)*vec3(0.89,0.85,0.94);return s;}`:""}
  if(rg<0.5&&uURon>0.5){vec2 tu=""")
 # v14: dövüşe girmiş büyük düşman menzildeyse hedef odur; elle oynarken menzildeki muhafız küçüklerden önce gelir
 rep1('  if(!tg){let bs=1e9;for(const e of ENEMIES)', '  {const B=window.BIGF&&BIGF();if(B&&Math.hypot(B.x-P.x,B.z-P.z)<R0+ETYPE[B.t].r+0.4)tg=B;}\n  if(!tg){let bs=1e9;for(const e of ENEMIES)')
