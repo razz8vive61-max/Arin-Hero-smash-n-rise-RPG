@@ -138,7 +138,7 @@ if(YZG&&BIGM&&MSHAPE){
   if(PT.x)for(let q=0;q<2;q++){const n=q?17:12,d=q?1.75:1.2;for(let k=0;k<n;k++){const a=(k+q*0.5)/n*6.283;slab(PT.x+Math.cos(a)*d,PT.z+Math.sin(a)*d,0.29,k%4===0);}}
   // muhafızın önündeki dövüş alanı ve bulmaca yerleri: iç içe taş halkalar
   const disc=(x,z,r0,r1)=>{for(let r=r0,q=0;r<=r1;r+=0.56,q++){const n=Math.max(1,Math.round(r*6.283/0.6));for(let k=0;k<n;k++){const a=(k+(q%2)*0.5)/n*6.283;slab(x+Math.cos(a)*r,z+Math.sin(a)*r,0.285+R()*0.03,q%3===2&&k%3===0);}}};
-  {const b=regSpots(0);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
+  {const b=regSpots(0);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);disc(S.x,S.z-0.75,2.95,4.7);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
   // evler ve fırın: taş ocağından çıkmış gibi, haritanın renklerinde
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const o=MAP.obj[z*W+x];if(!o||o.t!=="m"||!HM[o.k])continue;put(HM[o.k],x+o.f/2,z+o.f/2,{f:o.f});}
   // kayalık dipleri: palmiye, kaktüs ve kuru ot kümeleri (kayanın içinde durur, yolu kapatmaz)

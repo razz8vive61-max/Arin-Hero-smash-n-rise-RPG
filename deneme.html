@@ -3169,11 +3169,11 @@ void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vU=aU;vL=uL
   if(WQ.length){gl.useProgram(PWD.p);gl.uniformMatrix4fv(PWD.u.uLVP,false,lvp||LVP);enable(1);for(const w of WQ){gl.uniformMatrix4fv(PWD.u.uM,false,w.M);for(const pr of w.m.prims){bindAttrs(pr,false,true);drawPrim(pr);}}}
   restore();gl.useProgram(DEPTH.p);}
  function drawMain(shOn,ov){OV=ov||null;if(!ok||(!QUEUE.length&&!WQ.length))return;
-  gl.useProgram(PS.p);setLit(PS,shOn);const rk=!ov&&window.__rk?__rk():0;gl.uniform1f(PS.u.uRk,rk);enable(5);let dq=null;
-  for(const q of QUEUE){if(PX&&q.I.dis>0){(dq=dq||[]).push(q);continue;}gl.uniform4fv(PS.u.uB,q.I.B);gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);gl.uniformMatrix4fv(PS.u.uM,false,q.M);gl.uniform3fv(PS.u.uTint,q.tint||[1,1,1]);gl.uniform1f(PS.u.uA,1);
+  gl.useProgram(PS.p);setLit(PS,shOn);const kn=ENV._k>0.01,kanL=(Q,a)=>{const E=ENV._e;for(const[u,k]of[["uSky","skyL"],["uGnd","gnd"],["uSun","sun"]])gl.uniform3fv(Q.u[u],ENV[k].map((v,i)=>v+(E[k][i]*(a>0.95?1.08:1)-v)*a));gl.uniform1f(Q.u.uAmb,ENV.amb+(E.amb-ENV.amb)*a);};const rk=!ov&&window.__rk?__rk():0;gl.uniform1f(PS.u.uRk,rk);enable(5);let dq=null;
+  for(const q of QUEUE){if(PX&&q.I.dis>0){(dq=dq||[]).push(q);continue;}gl.uniform4fv(PS.u.uB,q.I.B);gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);if(kn&&!ov)kanL(PS,q.I===M3.hero?1:0.62);gl.uniformMatrix4fv(PS.u.uM,false,q.M);gl.uniform3fv(PS.u.uTint,q.tint||[1,1,1]);gl.uniform1f(PS.u.uA,1);
    for(const pr of q.I.m.prims){if(!pr.skinned)continue;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pr.tex||white());bindAttrs(pr,true,false);drawPrim(pr);}}
-  if(dq){gl.useProgram(PX.p);setLit(PX,shOn);gl.uniform1f(PX.u.uRk,rk);for(const q of dq){if(q.I.dis>=1)continue;gl.uniform4fv(PX.u.uB,q.I.B);gl.uniformMatrix4fv(PX.u.uM,false,q.M);gl.uniform3fv(PX.u.uTint,q.tint||[1,1,1]);gl.uniform1f(PX.u.uA,1);gl.uniform4f(PX.u.uDis,q.I.dis,q.I.dy||0,q.I.ds||1,q.I.dk||0);gl.uniform3fv(PX.u.uDc,q.I.dc||[0.6,0.4,1]);for(const pr of q.I.m.prims){if(!pr.skinned)continue;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pr.tex||white());bindAttrs(pr,true,false);drawPrim(pr);}}}
-  if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);enable(3);
+  if(dq){gl.useProgram(PX.p);setLit(PX,shOn);gl.uniform1f(PX.u.uRk,rk);for(const q of dq){if(q.I.dis>=1)continue;gl.uniform4fv(PX.u.uB,q.I.B);if(kn&&!ov)kanL(PX,0.62);gl.uniformMatrix4fv(PX.u.uM,false,q.M);gl.uniform3fv(PX.u.uTint,q.tint||[1,1,1]);gl.uniform1f(PX.u.uA,1);gl.uniform4f(PX.u.uDis,q.I.dis,q.I.dy||0,q.I.ds||1,q.I.dk||0);gl.uniform3fv(PX.u.uDc,q.I.dc||[0.6,0.4,1]);for(const pr of q.I.m.prims){if(!pr.skinned)continue;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pr.tex||white());bindAttrs(pr,true,false);drawPrim(pr);}}}
+  if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);if(kn&&!ov)kanL(PW,0.9);enable(3);
    for(const w of WQ){gl.uniformMatrix4fv(PW.u.uM,false,w.M);gl.uniform3fv(PW.u.uTint,w.tint||[1,1,1]);gl.uniform1f(PW.u.uA,1);
     for(const pr of w.m.prims){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pr.tex||white());bindAttrs(pr,false,false);drawPrim(pr);}}}
   restore();OV=null;gl.useProgram(MAIN.p);}
@@ -6377,7 +6377,7 @@ damagePlayer=(o=>function(a){o(KAN.on&&!ZG.on?Math.round(a*1.2):a);})(damagePlay
 onKill=(o=>function(e){o(e);if(!KAN.on||e.zg)return;kanDay();const n=e.boss?25:e.tg?15:e.elite?5:1,a=KP.n;KP.n+=n;kanSave();if(n>1)addFloat(e.x,2.6,e.z,"+"+n+L2(" kan damlası"," blood drops"),"#ff6a7a",false);
  const q=KMS.findIndex(v=>a<v&&KP.n>=v);if(q>=0){banner(L2("Kan Ayı ödülün hazır!","Blood Moon reward ready!"),L2("Etkinlik sekmesinden al","Claim it in the Events tab"));vib([40,30,80]);evDot();}})(onKill);
 // gökyüzü yavaşça kızarır
-updRegion=(o=>function(dt){o(dt);KAN.k+=((KAN.on&&!ZG.on?1:0)-KAN.k)*Math.min(1,dt*1.2);const k=KAN.k;if(k<0.01)return;const m=(a,b)=>a.map((v,i)=>v*(1+(b[i]-1)*k)),E=ENV;ENV=Object.assign({},E,{sky:m(E.sky,[0.5,0.2,0.28]),skyL:m(E.skyL,[0.82,0.48,0.66]),gnd:m(E.gnd,[0.75,0.45,0.55]),sun:m(E.sun,[0.8,0.45,0.5])});})(updRegion);
+updRegion=(o=>function(dt){o(dt);KAN.k+=((KAN.on&&!ZG.on?1:0)-KAN.k)*Math.min(1,dt*1.2);const k=KAN.k;if(k<0.01)return;const m=(a,b)=>a.map((v,i)=>v*(1+(b[i]-1)*k)),E=ENV;ENV=Object.assign({},E,{_k:k,_e:E,sky:m(E.sky,[0.5,0.2,0.28]),skyL:m(E.skyL,[0.82,0.48,0.66]),gnd:m(E.gnd,[0.75,0.45,0.55]),sun:m(E.sun,[0.8,0.45,0.5])});})(updRegion);
 // ================= Etkinlik ekranı =================
 const evDot=()=>{const b=bbar.querySelector('b[data-k="etk"]');if(!b)return;b.classList.remove("soon");let d=b.querySelector(".gdot");if(!d){d=document.createElement("i");d.className="gdot";b.appendChild(d);}const on=pWait("lv")||pWait("sp")||(LV.l>=5&&zDayOk())||KMS.some((v,i)=>KP.n>=v&&!KP.got.includes(i));d.style.display=on?"block":"none";};
 const evCard=(id,art,nm,tx,bt,dot)=>`<div class="evc ${art}" data-ev="${id}">${dot?'<i class="edt"></i>':""}<div class="ea"></div><div class="ex"><b>${nm}</b><span>${tx}</span></div><div class="big12 ${bt[1]||"g"}">${bt[0]}</div></div>`;
@@ -8035,7 +8035,7 @@ if(YZG&&BIGM&&MSHAPE){
   if(PT.x)for(let q=0;q<2;q++){const n=q?17:12,d=q?1.75:1.2;for(let k=0;k<n;k++){const a=(k+q*0.5)/n*6.283;slab(PT.x+Math.cos(a)*d,PT.z+Math.sin(a)*d,0.29,k%4===0);}}
   // muhafızın önündeki dövüş alanı ve bulmaca yerleri: iç içe taş halkalar
   const disc=(x,z,r0,r1)=>{for(let r=r0,q=0;r<=r1;r+=0.56,q++){const n=Math.max(1,Math.round(r*6.283/0.6));for(let k=0;k<n;k++){const a=(k+(q%2)*0.5)/n*6.283;slab(x+Math.cos(a)*r,z+Math.sin(a)*r,0.285+R()*0.03,q%3===2&&k%3===0);}}};
-  {const b=regSpots(0);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
+  {const b=regSpots(0);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);disc(S.x,S.z-0.75,2.95,4.7);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
   // evler ve fırın: taş ocağından çıkmış gibi, haritanın renklerinde
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const o=MAP.obj[z*W+x];if(!o||o.t!=="m"||!HM[o.k])continue;put(HM[o.k],x+o.f/2,z+o.f/2,{f:o.f});}
   // kayalık dipleri: palmiye, kaktüs ve kuru ot kümeleri (kayanın içinde durur, yolu kapatmaz)
