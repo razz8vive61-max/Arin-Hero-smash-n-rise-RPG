@@ -4,23 +4,30 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
 {
  const secW=(r,x,z)=>r?secR(r,x,z):secAt(x,z),opW=r=>r?SR[r]:SECO;
  // ---- in yeri: 2. bölümde, görev yerlerinden ve kapılardan uzak; kayalığın içine oyulabilir ----
+ // bölge içinde yürünebilen yerler (blk: kapalı sayılacak kareler)
+ const owR=(m,r,blk)=>{const R=m.regions[r],W=m.W,I=(x,z)=>z*W+x;const seen=new Uint8Array(W*W),st=[[Math.floor(R.S.x),Math.floor(R.S.y)+(r?0:3)]];const okc=(x,z)=>x>=R.ox&&z>=R.oz&&x<R.ox+N&&z<R.oz+N&&!m.lm[I(x,z)]&&(!m.obj[I(x,z)]||m.obj[I(x,z)].gate)&&m.g[I(x,z)]!==GR&&m.g[I(x,z)]!==GW&&m.g[I(x,z)]!==GV&&!blk(x,z);
+   for(let d=0;d<6;d++)for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(okc(st[0][0]+a,st[0][1]+b)){const s=[[st[0][0]+a,st[0][1]+b]];seen[I(s[0][0],s[0][1])]=1;for(let h=0;h<s.length;h++)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=s[h][0]+i,z=s[h][1]+j;if(!okc(x,z)||seen[I(x,z)])continue;seen[I(x,z)]=1;s.push([x,z]);}if(s.length>400)return seen;}return seen;};
  function lairSpot(m,r,pk){const R=m.regions[r],W=m.W,I=(x,z)=>(R.oz+z)*W+R.ox+x,P=[],add=(x,z,d)=>P.push([x,z,d]),L=R.L;
   add(R.S.x-R.ox,R.S.y-R.oz,5);for(const p of m.passes)if(p.a===r||p.b===r)add(p.x-R.ox,p.z-R.oz,7);
   if(!r){for(const k in PL12)add(PL12[k].x,PL12[k].z,{camp:4.6,seal:3.6,trez:2}[k]||3.4);for(const q of GOODS)add(q[0],q[1],0.6);for(const q of SGATE)add(q.x,q.z,2.4);}
   else{const Q=RG[r];for(const k in Q.pl)add(Q.pl[k][0],Q.pl[k][1],{camp:4.6,find2:4,trez:2}[k]||3.4);for(const q of Q.goods)add(q[0],q[1],0.6);for(const q of Q.G)add(q.x-R.ox,q.z-R.oz,2.4);}
   for(const c of EXT[r].chest)add(c.x,c.z,1.4);add(EXT[r].big.x,EXT[r].big.z,3);
-  let best=null,bs=-1e9;const D=LRO+(pk<1?0.45:0.9);
+  const C=[],D=LRO+(pk<1?0.45:0.9);
   for(let z=9;z<=N-9;z+=0.5)for(let x=9;x<=N-9;x+=0.5){let mn=99,ok=true;for(const[a,b,d]of P){const q=Math.hypot(a-x,b-z)-d*pk-LRO;if(q<0){ok=false;break;}mn=Math.min(mn,q);}if(!ok)continue;
    if(x>L.x-R.ox-D&&x<L.x-R.ox+L.F+D&&z>L.y-R.oz-D&&z<L.y-R.oz+L.F+D)continue;
    let gr=0,wt=0;for(let b=-8;b<=8&&ok;b++)for(let a=-8;a<=8;a++){if(Math.hypot(a,b)>D)continue;const X=Math.floor(x)+a,Z=Math.floor(z)+b;if(X<2||Z<2||X>=N-2||Z>=N-2||m.lm[I(X,Z)]||secW(r,R.ox+X+0.5,R.oz+Z+0.5)!==1){ok=false;break;}const o=m.obj[I(X,Z)],t=m.g[I(X,Z)];if(o&&(o.gate||o.k==="wall"||o.k==="wallR")){ok=false;break;}if(t===GR)gr++;if(t===GW)wt++;if(t===GV)ok=false;}
-   if(!ok)continue;const s=Math.min(mn,4)*2+Math.min(gr,60)*0.12-wt*0.05;if(s>bs){bs=s;best=[x,z];}}
-  return best;}
+   if(!ok)continue;const s=Math.min(mn,4)*2+Math.min(gr,60)*0.12-wt*0.05;C.push([s,x,z]);}
+  // in hiçbir yolu kesmemeli: önceden ulaşılan her görev yeri ve geçit, in varken de ulaşılır kalmalı
+  C.sort((a,b)=>b[0]-a[0]);const hit=(S,[a,b])=>{const X=Math.floor(R.ox+a),Z=Math.floor(R.oz+b);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=X+i,z=Z+j;if(x>=R.ox&&z>=R.oz&&x<R.ox+N&&z<R.oz+N&&S[z*W+x])return true;}return false;};
+  const S0=owR(m,r,()=>false),Q0=P.filter(p=>hit(S0,p)),no=[];let n0=0;for(const v of S0)n0+=v;
+  for(const[,x,z]of C){if(no.some(q=>Math.hypot(q[0]-x,q[1]-z)<1))continue;const cx=R.ox+Math.floor(x)+0.5,cz=R.oz+Math.floor(z)+0.5,S=owR(m,r,(a,b)=>Math.hypot(a+0.5-cx,b+0.5-cz)<LRO+0.4);let n=0;for(const v of S)n+=v;
+   if(Q0.every(p=>hit(S,p))&&n0-n<Math.PI*LRO*LRO+70)return[x,z];no.push([x,z]);}
+  return null;}
  function lairBuild(m,r,pk){const q=lairSpot(m,r,pk);if(!q)return false;const R=m.regions[r],W=m.W,cx=R.ox+Math.floor(q[0])+0.5,cz=R.oz+Math.floor(q[1])+0.5,I=(x,z)=>z*W+x,Rn=rng(6100+r*17);
   const kill=(X,Z)=>{for(let b=0;b<4;b++)for(let a=0;a<4;a++){const x=X-a,z=Z-b;if(x<0||z<0)continue;const o=m.obj[I(x,z)];if(!o)continue;const f=o.t==="m"?o.f||1:o.t==="house2"?2:0;if(f&&a<f&&b<f){for(let j=0;j<f;j++)for(let i=0;i<f;i++)m.obj[I(x+i,z+j)]=null;return;}}m.obj[I(X,Z)]=null;};
   const open=(x,z)=>{const k=I(x,z);if(m.lm[k])return;kill(x,z);if(m.g[k]===GR||m.g[k]===GW||m.g[k]===GB)m.g[k]=G0;const D=SHPD[r];if(D)D[(z-R.oz)*N+x-R.ox]=0;};
   // giriş: açık alana giden en kısa yön (güney ve yanlar yeğlenir, kamera içeriyi görsün)
-  const ow=blk=>{const seen=new Uint8Array(W*W),st=[[Math.floor(R.S.x),Math.floor(R.S.y)+(r?0:3)]];const okc=(x,z)=>x>=R.ox&&z>=R.oz&&x<R.ox+N&&z<R.oz+N&&!m.lm[I(x,z)]&&(!m.obj[I(x,z)]||m.obj[I(x,z)].gate)&&m.g[I(x,z)]!==GR&&m.g[I(x,z)]!==GW&&m.g[I(x,z)]!==GV&&!blk(x,z);
-   for(let d=0;d<6;d++)for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(okc(st[0][0]+a,st[0][1]+b)){const s=[[st[0][0]+a,st[0][1]+b]];seen[I(s[0][0],s[0][1])]=1;for(let h=0;h<s.length;h++)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=s[h][0]+i,z=s[h][1]+j;if(!okc(x,z)||seen[I(x,z)])continue;seen[I(x,z)]=1;s.push([x,z]);}if(s.length>400)return seen;}return seen;};
+  const ow=blk=>owR(m,r,blk);
   const V=ow((x,z)=>Math.hypot(x+0.5-cx,z+0.5-cz)<LRO+0.4);let ba=Math.PI/2,bl=1e9;
   for(let k=0;k<32;k++){const a=k/32*6.283,s=Math.sin(a);if(s<-0.55)continue;for(let d=LRO;d<24;d+=0.5){const x=Math.floor(cx+Math.cos(a)*d),z=Math.floor(cz+Math.sin(a)*d);if(x<R.ox+2||z<R.oz+2||x>=R.ox+N-2||z>=R.oz+N-2||secW(r,x+0.5,z+0.5)!==1)break;if(V[I(x,z)]&&V[I(x+1,z)]&&V[I(x,z+1)]){const c=d-s*2.2;if(c<bl){bl=c;ba=a;}break;}}}
   // alan ve giriş yolu açılır

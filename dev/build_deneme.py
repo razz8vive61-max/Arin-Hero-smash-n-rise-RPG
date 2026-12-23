@@ -2,7 +2,7 @@
 """index.html'den deneme.html üretir: ayrı kayıt alanı (canlı oyunu etkilemez) + dev/v11_*.js yamaları."""
 import json, os, re, glob, sys
 LIVE = len(sys.argv) > 1 and sys.argv[1] == 'live'
-TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js', 'v12_zzz_perfhud.js'}
+TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js', 'v12_zzz_perfhud.js', 'v12_zzz_acik.js'}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dev', 'base.html'), encoding='utf-8').read()

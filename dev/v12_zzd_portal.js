@@ -1,7 +1,7 @@
 // ================= v13: Işınlanma kapıları — her haritanın merkezinde; harita tamamen bitince açılır =================
 // Kapıya basınca açık haritalar listelenir. Bitmemiş haritaya ışınlanma yok; yalnız şu an ilerlediğin haritaya, giriş kapısının yanına dönebilirsin.
 const PTL={spot:{},near:-1,arm:true,lastFx:0},PK=0.7;// PK: kapının boyu (1 = ilk sürüm)window.PTL=PTL;
-const ptOpen=r=>!!(PROG&&PROG.open&&PROG.open[r]);
+let ptOpen=r=>!!(PROG&&PROG.open&&PROG.open[r]);
 const ptFront=()=>{for(let r=0;r<ACTIVE_REGIONS;r++)if(!ptOpen(r))return r;return -1;};// şu an ilerlenen (bitmemiş) harita
 function ptSpot(r){if(PTL.spot[r]!==undefined)return PTL.spot[r];if(!MAP)return null;const g=MAP.regions.find(q=>q.r===r)||MAP.regions[r];if(!g){PTL.spot[r]=null;return null;}
  let sx=g.ox+N/2,sz=g.oz+N/2;if(r===0&&SHR){sx=SHR.x+4.5;sz=SHR.z+1.5;}
