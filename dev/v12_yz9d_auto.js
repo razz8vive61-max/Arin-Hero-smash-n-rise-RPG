@@ -20,7 +20,8 @@ autoSteer=(o=>function(dt,lock){
  const go=(tx,tz,rg)=>{const mv=Math.hypot(P.x-AUTO.lx,P.z-AUTO.lz);AUTO.lx=P.x;AUTO.lz=P.z;AY.stuck=mv<SPEED*dt*0.25?AY.stuck+dt:Math.max(0,AY.stuck-dt*2);AY.hits=Math.max(0,AY.hits-dt);if(AY.stuck>0.25&&AY.hits<=0){AY.hits=1.2;AY.path=null;}if(AY.stuck>1){AY.stuck=0;AY.hits=0;AY.path=null;return null;}return ayGo(tx,tz,rg,dt);};
  const home=()=>{if(Math.hypot(AUTO.ax-P.x,AUTO.az-P.z)<=1.5)return still();const a=go(AUTO.ax,AUTO.az,1.5);if(!a){AUTO.ax=P.x;AUTO.az=P.z;return still();}return a;};
  AUTO.rest=false;
- const ok=e=>e&&e.state!=="dead"&&e.state!=="ret2"&&!(e.rise>0)&&!e.boss&&!e.tg&&!e.mid&&Math.hypot(e.x-AUTO.ax,e.z-AUTO.az)<(window.AUTOR?AUTOR():10)&&(!window.AUTOK||AUTOK(e))&&!((AUTO.bl.get(e)||0)>now),rng=e=>curAtk().range+ETYPE[e.t].r-0.35;
+ const B=window.BIGF?BIGF():null;if(B&&AUTO.tg!==B){AUTO.tg=B;AY.path=null;AY.stuck=0;}
+ const ok=e=>e&&e===B||e&&e.state!=="dead"&&e.state!=="ret2"&&!(e.rise>0)&&!e.boss&&!e.tg&&!e.mid&&Math.hypot(e.x-AUTO.ax,e.z-AUTO.az)<(window.AUTOR?AUTOR():10)&&(!window.AUTOK||AUTOK(e))&&!((AUTO.bl.get(e)||0)>now),rng=e=>curAtk().range+ETYPE[e.t].r-0.35;
  if(!ok(AUTO.tg)){AUTO.tg=null;AY.path=null;AY.stuck=0;const C=ENEMIES.filter(ok);if(C.length){let bd=1e9;for(const e of C){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<=rng(e)&&d<bd){bd=d;AUTO.tg=e;}}
    if(!AUTO.tg&&now-AY.t>200){ayScan();for(const e of C){const c=ayCell(e.x,e.z,Math.min(1.5,rng(e)));if(c<0){AUTO.bl.set(e,now+4000);continue;}const d=AYD[c]+Math.hypot(e.x-P.x,e.z-P.z)*0.2;if(AYD[c]<=34&&d<bd){bd=d;AUTO.tg=e;}}}}}
  const tg=AUTO.tg;if(!tg)return now-AY.t<200&&ENEMIES.some(ok)?null:home();

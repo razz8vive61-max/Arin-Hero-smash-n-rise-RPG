@@ -143,8 +143,8 @@ function mk12(t,s,x,z,camp,el){const T=ETYPE[t],Q=TIER12[s],base=Math.min(190,T.
 function near12(x,z,ok){for(let r=0;r<8;r+=0.5)for(let k=0;k<16;k++){const a=k/16*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(ok(X,Z))return[X,Z];if(!r)break;}return[x,z];}
 const wk12=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z);return secAt(x,z)===s&&walk(i,j)&&walk(i+1,j)&&walk(i-1,j)&&walk(i,j+1)&&walk(i,j-1);};
 setupSpecials=(function(o){return function(){ENEMIES=ENEMIES.filter(e=>e.r!==0);const add=[];LOCK12=[];
- for(const[s,t,cx,cz,el]of CAMP12){const[x,z]=near12(cx,cz,(a,b)=>wk12(a,b,s)&&Math.hypot(a-SHR.x,b-SHR.z)>6),camp={x,z,field:null,s};
-  for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,r=k?1+Math.random()*0.6:0.2,[ex,ez]=near12(x+Math.cos(a)*r,z+Math.sin(a)*r,(p,q)=>free(p,q)&&secAt(p,q)===s);add.push(mk12(t,s,ex,ez,camp,el&&k===0));}}
+ for(const[s,t,cx,cz,el,cn=5]of CAMP12){const[x,z]=near12(cx,cz,(a,b)=>wk12(a,b,s)&&Math.hypot(a-SHR.x,b-SHR.z)>6),camp={x,z,field:null,s};
+  for(let k=0;k<cn;k++){const a=k/cn*6.283+Math.random()*0.5,r=k?(cn>5?1.5:1)+Math.random()*0.6:0.2,[ex,ez]=near12(x+Math.cos(a)*r,z+Math.sin(a)*r,(p,q)=>free(p,q)&&secAt(p,q)===s);add.push(mk12(t,s,ex,ez,camp,el&&k===0));}}
  ENEMIES=add.concat(ENEMIES);o();LOCK12=ENEMIES.filter(e=>e.r===0&&e.s12>=SECO);ENEMIES=ENEMIES.filter(e=>!(e.r===0&&e.s12>=SECO));};})(setupSpecials);
 m3Preload=(function(o){return function(){o();if(CURR<=0)for(const t of["cakal","akbaba","sirtlan"])if(M3.ET[t])SK.want(M3.ET[t]);};})(m3Preload);
 goldFor=(function(o){return function(e){const g=o(e);return e.s12!==undefined?Math.round(g*TIER12[e.s12].g):g;};})(goldFor);
