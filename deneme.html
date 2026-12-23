@@ -7718,7 +7718,13 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
    if(!r&&s===1&&done[0]){const z=done[0],Y=done[1]?done[1].camps:[],m=z.camps.reduce((a,c)=>[a[0]+c[0]/z.camps.length,a[1]+c[1]/z.camps.length],[0,0]);let b=null,bd=1e9;for(const q of all0){if(q.o<0.45||q[0]>57.5||D(q,[61.5,34])<11.5||z.camps.some(c=>D(c,q)<3.4)||Y.some(c=>D(c,q)<7.5))continue;const d=D(q,m);if(d<bd){bd=d;b=q;}}if(b){z.x=b[0];z.z=b[1];}}
    done.forEach((z,i)=>{if(z.camps.length)out.push(Object.assign({t:T[i],s},z));});
    // tapınak muhafızları en son: tapınağa yakın, öbür yaratıklardan uzak boş yere
-   if(s===2){const O=done.flatMap(z=>z.camps.concat([[z.x,z.z]])),tp=[L.x+L.F/2,L.y+L.F+2],K=all0.filter(q=>q.o>=0.5).sort((a,b)=>D(a,tp)-D(b,tp));for(const gp of[9.5,8,7]){const c=K.find(q=>O.every(w=>D(w,q)>=gp));if(c){out.push({t:GRD[r],s,x:c[0],z:c[1],g:1,camps:[c]});break;}}}}
+   if(s===2){const tp=[L.x+L.F/2,L.y+L.F/2],sp=regSpots(r),bs=sp&&sp.boss?[sp.boss.x,sp.boss.z]:null,A2=A.filter(q=>!(bs&&q[0]===bs[0]&&q[1]===bs[1])),K=[];
+    for(const k of W.keys()){const x=k%1000,z=(k-x)/1000,q=[x+0.5,z+0.5];if(!wk(q[0],q[1],s)||A2.some(a=>D(a,q)<=Math.min(a[2],7))||bs&&D(q,bs)<8.5||D(q,tp)>26||q[1]<L.y+L.F*0.4||opn(q[0],q[1])<0.55||g(dA,q)===undefined)continue;K.push(q);}
+    K.sort((a,b)=>D(a,tp)-D(b,tp));let put=null;
+    // yer yoksa bölgenin tapınağa en yakın kampı muhafızlara bırakılır (en az 3 kamp kalır)
+    for(let cut=0;cut<4&&!put;cut++){const O=out.filter(z=>z.s===2).flatMap(z=>z.camps.concat([[z.x,z.z]]));for(const gp of[8.5,7.5,6.8]){const c=K.find(q=>O.every(w=>D(w,q)>=gp));if(c){put=c;break;}}
+     if(!put){const Z=out.filter(z=>z.s===2&&z.camps.length>3).sort((a,b)=>b.camps.length-a.camps.length)[0];if(!Z)break;Z.camps.sort((a,b)=>D(a,tp)-D(b,tp)).shift();}}
+    if(put)out.push({t:GRD[r],s,x:put[0],z:put[1],g:1,camps:[put]});}}
   return out;
   // iki yaratık: birbirinden en uzak, kendi içinde en toplu iki küme aranır
   function duo(C,mx,gp,rng0){const st=Math.max(1,C.length/46),S=[];for(let k=0;k<C.length;k+=st)S.push(C[Math.floor(k)]);const O=S.map(e=>C.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<rng0).sort((a,b)=>a[0]-b[0]));
