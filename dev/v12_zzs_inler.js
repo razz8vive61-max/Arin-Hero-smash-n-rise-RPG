@@ -141,6 +141,7 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
   // elit parçanın ortasında, kamplar onun çevresinde
   function pick(c,n,sp){let e=null,bs=1e18;const S=c.length>160?c.filter((_,i)=>i%Math.ceil(c.length/160)===0):c;for(const q of S){let m=0;for(const w of S)m+=D(q,w);if(m<bs){bs=m;e=q;}}
    if(!e)return{x:0,z:0,camps:[]};const o=c.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<17).sort((a,b)=>a[0]-b[0]),camps=[];for(const[,q]of o){if(camps.length>=n)break;if(camps.every(w=>D(w,q)>=sp))camps.push(q);}return{x:e[0],z:e[1],camps};}}
+ window.zones12=zones;window.ZN12=ZN;
  campsR=(o=>function(r){if(!BIGM)return o(r);const out=[];for(const z of ZN[r]=zones(r))for(const c of z.camps)out.push({s:z.s,t:z.t,x:c[0],z:c[1],el:0,n:z.g?5:Math.max(5,Math.min(7,Math.ceil(20/z.camps.length)))});return out;})(campsR);
  const EL_SZ=t=>{const h=M3.H["n/"+t]||1.7,w={cakal:1.05,akrep:1.1,kertenkele:1.4,timsah:1.7,kurt:1.15,balcik:1.05,yarasa:1.4,engerek:1.2,yengec:0.95,kurbaga:1.1,akbaba:1.25,baykus:1.15,sivrisinek:0.95}[t]||0;return Math.max(h,w);};
  function mkMid(r){const S=LAIR[r],M=MIDS[r],T0=ETYPE[REG0[r].slice().sort((a,b)=>ETYPE[b].hp-ETYPE[a].hp)[0]];const hp=r?Math.round(T0.hp*Math.pow(4,r)*100*[1,0.3,0.18,0.09,0.05][r]*0.5):1500,dmg=r?Math.round(T0.dmg*Math.pow(2.2,r)*3.8*0.55*RDM[r]*0.7):38;

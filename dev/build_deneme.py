@@ -180,6 +180,15 @@ rep1('for(const e of ENEMIES){const T=ETYPE[e.t];e.flash=', 'for(const e of ENEM
 rep1(' if(PL.hp<PL.hpMax)PL.hp=Math.min(PL.hpMax,PL.hp+PL.regen*dt);', ' if(PL.hp<PL.hpMax&&!CINE)PL.hp=Math.min(PL.hpMax,PL.hp+PL.regen*dt);')
 rep1('if(PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())', 'if(!CINE&&PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())')
 rep1(' if(P.atk>0){P.atk+=dt*ST_as()', ' if(P.atk>0&&!CINE){P.atk+=dt*ST_as()')
+# v15: Uruşa'nın oyun tarzı zemini (mat, düz renk kum katmanları; keskin kenarlı yol)
+rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const YZG=(()=>{try{return __LS.getItem("arin_yz")!=="0";}catch(e){return true;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
+rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<0.5)return noise(uv*0.18)*0.3;":""}')
+rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<0.5){hgt=0.0;vec2 w=uv+(vec2(noise(uv*0.34),noise(uv*0.34+17.3))-0.5)*3.4;float a1=noise(w*0.17+3.1)*0.68+noise(w*0.52)*0.32,a2=noise(w*0.21+41.7)*0.7+noise(w*0.6+9.0)*0.3;
+  vec3 s=vec3(0.545,0.376,0.274);s=mix(s,vec3(0.452,0.292,0.232),smoothstep(0.585,0.600,a1));s=mix(s,vec3(0.350,0.218,0.200),smoothstep(0.700,0.715,a1));s=mix(s,vec3(0.610,0.436,0.314),smoothstep(0.585,0.600,a2)*step(a1,0.585));
+  float rm=smoothstep(0.52,0.60,noise(uv*0.29+71.0))*(1.0-smoothstep(0.35,0.5,gd.r));float rl=sin(uv.y*7.5+noise(uv*0.55)*7.0+uv.x*0.5);s*=1.0+0.085*smoothstep(0.80,0.90,rl)*rm-0.075*smoothstep(0.80,0.90,-rl)*rm;
+  float pq=gd.r+(noise(uv*2.1)-0.5)*0.10;s=mix(s,vec3(0.285,0.180,0.172),smoothstep(0.36,0.38,pq)*0.75);s=mix(s,vec3(0.455,0.345,0.280),smoothstep(0.47,0.49,pq));
+  s=mix(s,s*0.62,smoothstep(0.12,0.4,gd.g));s*=mix(vec3(1.0),vec3(0.56,0.46,0.62),smoothstep(0.08,0.75,ao)*0.62);s*=1.0-0.13*smoothstep(0.52,0.66,noise(uv*0.075+vec2(uTime*0.022,uTime*0.009)));return s;}`:""}
+ if(rg<0.5&&uURon>0.5){vec2 tu=""")
 # v14: dövüşe girmiş büyük düşman menzildeyse hedef odur; elle oynarken menzildeki muhafız küçüklerden önce gelir
 rep1('  if(!tg){let bs=1e9;for(const e of ENEMIES)', '  {const B=window.BIGF&&BIGF();if(B&&Math.hypot(B.x-P.x,B.z-P.z)<R0+ETYPE[B.t].r+0.4)tg=B;}\n  if(!tg){let bs=1e9;for(const e of ENEMIES)')
 rep1('const sc=(e.hp/e.hpMax)*10+d;', 'const sc=(e.hp/e.hpMax)*10+d-((e.boss||e.tg)&&!AUTO.on?50:0);')
