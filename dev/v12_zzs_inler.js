@@ -48,7 +48,13 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
   for(let k=0;k<16;k++){const a=Rn()*6.283,d=3.4+Rn()*1.7;DECO.push({x:cx+Math.cos(a)*d,z:cz+Math.sin(a)*d,k:D12[kn[k%3]]?kn[k%3]:"bone",s:Rn(),r});}
   for(const s of[-1,1])for(let k=0;k<3;k++)DECO.push({x:cx+ux*(LRO+1.2+k*0.9)+px*s*(1.5+Rn()*0.4),z:cz+uz*(LRO+1.2+k*0.9)+pz*s*(1.5+Rn()*0.4),k:k%2?"skull":"bone",s:Rn(),r});
   LAIR[r]={x:cx,z:cz,a:ba,ux,uz,pk};return true;}
- genWorld=(o=>function(){const m=o();if(!BIGM)return m;const old=MAP;MAP=m;for(let r=0;r<5;r++)try{for(const[o1,pk]of[[7.1,1],[7.1,0.75],[6.6,0.7],[6.6,0.5],[6.1,0.5],[6.1,0.3]]){LRO=o1;LRI=o1-1.45;if(lairBuild(m,r,pk))break;}if(LAIR[r])Object.assign(LAIR[r],{ri:LRI,ro:LRO});else console.warn("in yeri yok",r);}catch(e){console.warn("in",r,e);}LRO=7.1;LRI=5.65;MAP=old;return m;})(genWorld);
+ // ---- dar yerler genişletilir: kamplar rahat sığsın [x,z,yarıçap] (bölge içi) ----
+ const CARVE=[[[59,35,5.5],[58,41,5.5],[59,27,5],[52,36,5],[45,60,4],[58,19,5]],
+  [[44,8,6],[52,6,5],[36,5,4.5],[61,14,5],[61,23,4],[30,26,3]],
+  [[60,26,5.5],[60,32,5],[58,9,6],[50,6,4.5],[47,27,4],[49,50,5]],[[9,13,6],[16,11,6],[22,13,4.5],[40,22,5]],[]];
+ function carve(m,r){const R=m.regions[r],W=m.W,D=SHPD[r],L=LAIR[r];for(const[cx,cz,rr]of CARVE[r])for(let z=Math.floor(cz-rr);z<=cz+rr;z++)for(let x=Math.floor(cx-rr);x<=cx+rr;x++){if(Math.hypot(x+0.5-cx,z+0.5-cz)>rr+Math.sin(x*1.7+z*2.3)*0.5||x<3||z<3||x>=N-3||z>=N-3)continue;const X=R.ox+x,Z=R.oz+z,k=Z*W+X;
+   if(m.lm[k]||L&&Math.hypot(X+0.5-L.x,Z+0.5-L.z)<LRO+1.2)continue;const o=m.obj[k];if(o){if(o.t!=="m"||(o.f||1)>1)continue;m.obj[k]=null;}if(m.g[k]===GR||m.g[k]===GW)m.g[k]=G0;if(D)D[z*N+x]=0;}}
+ genWorld=(o=>function(){const m=o();if(!BIGM)return m;const old=MAP;MAP=m;for(let r=0;r<5;r++)try{for(const[o1,pk]of[[7.1,1],[7.1,0.75],[6.6,0.7],[6.6,0.5],[6.1,0.5],[6.1,0.3]]){LRO=o1;LRI=o1-1.45;if(lairBuild(m,r,pk))break;}if(LAIR[r])Object.assign(LAIR[r],{ri:LRI,ro:LRO});else console.warn("in yeri yok",r);}catch(e){console.warn("in",r,e);}LRO=7.1;LRI=5.65;for(let r=0;r<5;r++)try{carve(m,r);}catch(e){console.warn('genislet',r,e);}MAP=old;return m;})(genWorld);
 
  // ---- şekiller ----
  const IC=[["#b98552","#9a6b3e"],["#c89a5c","#a47a44"],["#f2f6f8","#cfdbe2"],["#66745a","#4d5a45"],["#8a929c","#6c747e"]].map(a=>a.map(hex)),SN=hex("#f6fafd"),ICE=["#a8e0ff","#6cc0f0","#d8f4ff"].map(hex);
@@ -81,21 +87,64 @@ let LRI=5.6,LRO=7.1;// iç ve dış yarıçap (dar haritada in kurulurken küç�
  // ---- kamplar: bölgenin kendi yaratıkları; tapınağa en yakın 3. bölüm kampı bekçi olur; elitler kampta değil ----
  const GRD=["guard","clay","salt","clay","guard"];
  const inLair=(r,x,z,d)=>LAIR[r]&&Math.hypot(LAIR[r].x-x,LAIR[r].z-z)<d;
- campsR=(o=>function(r){let a=o(r).filter(c=>!inLair(r,c.x,c.z,LRO+3));const L=MAP.regions[r].L;let b=null,bd=1e9;for(const c of a){c.el=0;if(c.s===2&&c.t!==RG[r].type[2]){const d=Math.hypot(c.x-L.x-L.F/2,c.z-L.y-L.F);if(d<bd){bd=d;b=c;}}}if(b)b.t=GRD[r];return a;})(campsR);
+ // ---- her yaratığın kendi bölgesi: bölüm yürüme mesafesine göre yaratık sayısı kadar parçaya ayrılır, arada boş şerit kalır ----
+ const ZT=[[["cakal","akbaba"],["balcik","kup"],["engerek"]],[["akrep","solucan"],["haydut"],["kum_ruhu","mumya"]],[["kertenkele","yengec"],["yarasa","kirpi"],["tuz_kristali"]],[["timsah","kurbaga"],["cadi","sivrisinek"],["hayalet"]],[["kurt","keci"],["totem","baykus"],["kaya_devi"]]];
+ const ZN=[];// [bölge] → [{t,s,x,z,camps:[[x,z]..]}]
+ function zones(r){const R=MAP.regions[r],L=R.L,ox=R.ox,oz=R.oz,wk=(x,z,s)=>r?wkR(r,x,z,s):wk12(x,z,s),A=[],add=(x,z,d)=>A.push([x,z,d]);
+  if(r){for(const[k,d]of[["puz",5.2],["seal",5],["trez",4],["tg",4.6],["find1",4.4],["def",6]]){const p=ptR(r,k);add(p.x,p.z,d);}for(const g of RG[r].G)add(g.x,g.z,3.8);}
+  else{for(const[k,d]of[["well",4.8],["seal",5],["trez",4],["cart",4]])add(PL12[k].x,PL12[k].z,d);for(const g of SGATE)add(g.x,g.z,3.8);add(SHR.x,SHR.z,8);}
+  for(const c of EXT[r].chest)add(ox+c.x,oz+c.z,3.2);add(ox+EXT[r].big.x,oz+EXT[r].big.z,5.8);if(LAIR[r]){add(LAIR[r].x,LAIR[r].z,LRO+2.6);add(LAIR[r].x+LAIR[r].ux*(LRO+2),LAIR[r].z+LAIR[r].uz*(LRO+2),4.5);}
+  for(const p of MAP.passes)if(p.a===r||p.a===r-1){add(p.x,p.z,7);if(p.a===r){const d={E:[-1,0],W:[1,0],S:[0,-1],N:[0,1]}[p.dir];add(p.x+d[0]*4.5,p.z+d[1]*4.5,7);}}
+  if(r===3)add(ox+39,oz+59,6);// inin arkasındaki köşe
+  const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clr=(x,z)=>A.every(q=>Math.hypot(q[0]-x,q[1]-z)>q[2])&&!(x>L.x-2&&x<L.x+L.F+2&&z>L.y-2&&z<L.y+L.F+3);
+  const out=[];
+  for(let s=0;s<3;s++){const T=ZT[r][s],W=new Map(),key=(x,z)=>z*1000+x;for(let z=oz+2;z<oz+N-2;z++)for(let x=ox+2;x<ox+N-2;x++)if(walk(x,z)&&(r?secR(r,x+0.5,z+0.5):secAt(x+0.5,z+0.5))===s)W.set(key(x,z),1);
+   const bfs=st=>{const d=new Map([[key(...st),0]]),q=[st];for(let i=0;i<q.length;i++){const[x,z]=q[i],v=d.get(key(x,z));for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=key(x+a,z+b);if(!W.has(k)||d.has(k))continue;d.set(k,v+1);q.push([x+a,z+b]);}}return d;};
+   const near=(x,z)=>{let b=null,bd=1e9;for(const k of W.keys()){const X=k%1000,Z=(k-X)/1000,d=Math.hypot(X-x,Z-z);if(d<bd){bd=d;b=[X,Z];}}return b;};
+   // komşu bölümün sınırına yapışmaz
+   const edge=(x,z)=>{for(let k=0;k<12;k++){const a=k/12*6.283,X=x+Math.cos(a)*3.6,Z=z+Math.sin(a)*3.6;if(X>ox+1&&Z>oz+1&&X<ox+N-1&&Z<oz+N-1&&(r?secR(r,X,Z):secAt(X,Z))!==s)return false;}return true;};
+   let C=[];for(const k of W.keys()){const x=k%1000,z=(k-x)/1000;if(wk(x+0.5,z+0.5,s)&&clr(x+0.5,z+0.5)&&edge(x+0.5,z+0.5))C.push([x+0.5,z+0.5]);}
+   // kuytu ve köşe yok: çevresindeki 5 adımın çoğu açık alan olmalı, dört yandan en az üçü ferah
+   const opn=(x,z)=>{let a=0,n=0;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(i*i+j*j>25)continue;n++;if(walk(Math.floor(x)+i,Math.floor(z)+j))a++;}let y=0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){let k=1;while(k<=6&&walk(Math.floor(x)+i*k,Math.floor(z)+j*k))k++;if(k>5)y++;}return y>=3?a/n:a/n-0.25;};
+   for(const c of C)c.o=opn(c[0],c[1]);const all0=C;for(const lim of[0.8,0.74,0.68,0.6,0.5]){C=all0.filter(c=>c.o>=lim);if(C.length>=(T.length>1?230:200))break;}
+   // tapınak önü: bekçi kampı
+   if(s===2&&C.length){const c=C.slice().sort((a,b)=>D(a,[L.x+L.F/2,L.y+L.F+3])-D(b,[L.x+L.F/2,L.y+L.F+3]))[0];out.push({t:GRD[r],s,x:c[0],z:c[1],g:1,camps:[c]});C=C.filter(q=>D(q,c)>9.5);}
+   const pA=s===1?(r?ptR(r,"camp"):PL12.camp):s===0?(r?ptR(r,"nest"):PL12.nest):(r?ptR(r,"find2"):PL12.grave);
+   let main=near(pA.x,pA.z),dA=bfs(main);// ayrık cep başlangıç olduysa en geniş alana geç
+   if(dA.size<W.size*0.4){let best=dA;for(let k=0;k<C.length;k+=17){const d=bfs([Math.floor(C[k][0]),Math.floor(C[k][1])]);if(d.size>best.size){best=d;main=[Math.floor(C[k][0]),Math.floor(C[k][1])];}}dA=best;}
+   const g=(d,c)=>d.get(key(Math.floor(c[0]),Math.floor(c[1])));C=C.filter(c=>g(dA,c)!==undefined);if(!C.length)continue;
+   const done=T.length>1?duo(C,r||s!==1?4:3,T.some(k=>k==='kum_ruhu'||ETYPE[k].hp>250)?10.5:8.5,r||s!==1?13:18):[7.4,6.8,6.2,5.6].map(sp=>pick(C,7,sp)).sort((a,b)=>b.camps.length-a.camps.length).slice(0,1);
+   if(done.length>1){const m=z=>Math.min(...z.camps.concat([[z.x,z.z]]).map(q=>D(q,[pA.x,pA.z])));if(m(done[1])<m(done[0]))done.reverse();}
+   // Uruşa: balçık eliti geçidin ağzında değil, kendi kamplarının arasındaki açıklıkta
+   if(!r&&s===1&&done[0]){const z=done[0],Y=done[1]?done[1].camps:[],m=z.camps.reduce((a,c)=>[a[0]+c[0]/z.camps.length,a[1]+c[1]/z.camps.length],[0,0]);let b=null,bd=1e9;for(const q of all0){if(q.o<0.45||q[0]>57.5||D(q,[61.5,34])<7.5||z.camps.some(c=>D(c,q)<3.4)||Y.some(c=>D(c,q)<7.5))continue;const d=D(q,m);if(d<bd){bd=d;b=q;}}if(b){z.x=b[0];z.z=b[1];}}
+   done.forEach((z,i)=>{if(z.camps.length)out.push(Object.assign({t:T[i],s},z));});}
+  return out;
+  // iki yaratık: birbirinden en uzak, kendi içinde en toplu iki küme aranır
+  function duo(C,mx,gp,rng0){const st=Math.max(1,C.length/46),S=[];for(let k=0;k<C.length;k+=st)S.push(C[Math.floor(k)]);const O=S.map(e=>C.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<rng0).sort((a,b)=>a[0]-b[0]));
+   const grab=(i,f,sp)=>{const o=[];for(const[d,q]of O[i]){if(o.length>=mx)break;if(D(q,f)<d+4)continue;if(o.every(w=>D(w,q)>=sp))o.push(q);}return o;};
+   let best=null,bs=-1e9;for(const sp of[7.2,6.2]){for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){if(D(S[i],S[j])<11)continue;const a=grab(i,S[j],sp),b=grab(j,S[i],sp);if(!a.length||!b.length)continue;
+     let m=99,w=0;const A1=a.concat([S[i]]),B1=b.concat([S[j]]);for(const p of A1)for(const q of B1)m=Math.min(m,D(p,q));for(const p of a)w+=D(p,S[i]);for(const p of b)w+=D(p,S[j]);
+     const s=(a.length+b.length)*70+Math.min(a.length,b.length)*90+Math.min(m,16)*8-Math.max(0,gp-m)*60-w*1.2;if(s>bs){bs=s;best=[{x:S[i][0],z:S[i][1],camps:a},{x:S[j][0],z:S[j][1],camps:b}];}}
+    if(best&&best.every(z=>z.camps.length>=mx))break;}
+   // eksik kalan yaratığa, öbüründen uzak boş yerlerden kamp eklenir
+   if(best)best.forEach((z,i)=>{const e=[z.x,z.z],y=best[1-i],Y=y.camps.concat([[y.x,y.z]]);for(const q of C.slice().sort((a,b)=>D(a,e)-D(b,e))){if(z.camps.length>=mx)break;if(D(q,e)>=5.6&&D(q,e)<rng0+1.5&&z.camps.every(w=>D(w,q)>=6.4)&&Y.every(w=>D(w,q)>=gp))z.camps.push(q);}});
+   return best||[pick(C,4,6)];}
+  // elit parçanın ortasında, kamplar onun çevresinde
+  function pick(c,n,sp){let e=null,bs=1e18;const S=c.length>160?c.filter((_,i)=>i%Math.ceil(c.length/160)===0):c;for(const q of S){let m=0;for(const w of S)m+=D(q,w);if(m<bs){bs=m;e=q;}}
+   if(!e)return{x:0,z:0,camps:[]};const o=c.map(q=>[D(q,e),q]).filter(q=>q[0]>=5.6&&q[0]<17).sort((a,b)=>a[0]-b[0]),camps=[];for(const[,q]of o){if(camps.length>=n)break;if(camps.every(w=>D(w,q)>=sp))camps.push(q);}return{x:e[0],z:e[1],camps};}}
+ campsR=(o=>function(r){if(!BIGM)return o(r);const out=[];for(const z of ZN[r]=zones(r))for(const c of z.camps)out.push({s:z.s,t:z.t,x:c[0],z:c[1],el:0});return out;})(campsR);
  const EL_SZ=t=>{const h=M3.H["n/"+t]||1.7,w={cakal:1.05,akrep:1.1,kertenkele:1.4,timsah:1.7,kurt:1.15,balcik:1.05,yarasa:1.4,engerek:1.2,yengec:0.95,kurbaga:1.1,akbaba:1.25,baykus:1.15,sivrisinek:0.95}[t]||0;return Math.max(h,w);};
  function mkMid(r){const S=LAIR[r],M=MIDS[r],T0=ETYPE[REG0[r].slice().sort((a,b)=>ETYPE[b].hp-ETYPE[a].hp)[0]];const hp=r?Math.round(T0.hp*Math.pow(4,r)*100*[1,0.3,0.18,0.09,0.05][r]*0.5):1500,dmg=r?Math.round(T0.dmg*Math.pow(2.2,r)*3.8*0.55*RDM[r]*0.7):38;
   const x=S.x,z=S.z-0.8,left=(MIDT[r]-Date.now())/1000,dead=left>1;return{t:M.t,r,s12:1,mid:true,lv:r?RG[r].lv[1]+7:8,camp:{x,z,field:null,id:-1},hx:x,hz:z,x,z,yaw:Math.PI/2-S.a,tYaw:Math.PI/2-S.a,spd:0,phase:0,hpMax:hp,hp:dead?0:hp,dmg,state:dead?"dead":"idle",cd:1,atk:0,hitDone:false,dead:dead?99:0,respawn:dead?left:0,flash:0,wander:99,wx:x,wz:z,seed:2,showHp:0,sc:1,elite:false};}
  const MIDT=[0,0,0,0,0];try{const v=JSON.parse(localStorage.getItem("arin_mid")||"null");if(Array.isArray(v))v.forEach((q,i)=>{if(i<5&&q>Date.now()&&q<Date.now()+7e5)MIDT[i]=q;});}catch(e){}
- setupSpecials=(o=>function(){o();if(!BIGM)return;
-  const L12=LOCK12.filter(e=>!inLair(0,e.camp.x,e.camp.z,LRO+2.5));LOCK12=L12;ENEMIES=ENEMIES.filter(e=>e.r!==0||e.boss||e.tg||!inLair(0,e.camp.x,e.camp.z,LRO+2.5));
-  for(let r=0;r<5;r++){const all=ENEMIES.concat(r?LOCKR:LOCK12).filter(e=>e.r===r&&!e.boss&&!e.tg&&e.camp.id>=0),C=[...new Set(all.map(e=>e.camp))].map(c=>({c,s:c.s,t:all.find(e=>e.camp===c).t}));for(const e of all)e.elite=false;
+ setupSpecials=(o=>function(){if(BIGM){CAMP12.length=0;for(const z of ZN[0]=zones(0))for(const c of z.camps)CAMP12.push([z.s,z.t,c[0],c[1]]);}o();if(!BIGM)return;
+  for(let r=0;r<5;r++){const all=ENEMIES.concat(r?LOCKR:LOCK12).filter(e=>e.r===r&&!e.boss&&!e.tg);for(const e of all)e.elite=false;
    const push=(e,s)=>{(s<opW(r)?ENEMIES:r?LOCKR:LOCK12).push(e);};
-   // iki kampın ortası: her bölümde en yakın uygun çift (birbirine uzak)
-   const used=[];for(const[s,n]of[[0,1],[1,2],[2,1]]){const pr=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const a=C[i],b=C[j];if(a.s!==s||b.s!==s||GRD[r]===a.t||GRD[r]===b.t)continue;const d=Math.hypot(a.c.x-b.c.x,a.c.z-b.c.z);if(d<6.5||d>17)continue;const x=(a.c.x+b.c.x)/2,z=(a.c.z+b.c.z)/2;pr.push([Math.abs(d-10),x,z,a,b]);}
-    pr.sort((a,b)=>a[0]-b[0]);let k=0;for(const[,mx,mz,a,b]of pr){if(k>=n)break;if(used.some(u=>Math.hypot(u[0]-mx,u[1]-mz)<9)||inLair(r,mx,mz,LRO+3))continue;const q=near12(mx,mz,(p,w)=>r?wkR(r,p,w,s):wk12(p,w,s));if(Math.hypot(q[0]-mx,q[1]-mz)>3||C.some(c=>Math.hypot(c.c.x-q[0],c.c.z-q[1])<2.6))continue;
-     const t=(k%2?b:a).t,camp={x:q[0],z:q[1],field:null,s,id:-1},e=r?mkR(r,t,s,q[0],q[1],camp,true):mk12(t,s,q[0],q[1],camp,true);e.sc=Math.max(1.5,Math.min(2.4,3.0/EL_SZ(t)));e.nb=[a.c,b.c];used.push(q);push(e,s);k++;}}
+   // her yaratığın bir eliti: kendi bölgesinin ortasında
+   for(const z of ZN[r]||[]){if(z.g||!z.camps.length)continue;const camp={x:z.x,z:z.z,field:null,s:z.s,id:-1},e=r?mkR(r,z.t,z.s,z.x,z.z,camp,true):mk12(z.t,z.s,z.x,z.z,camp,true);e.sc=Math.max(1.5,Math.min(2.4,3.0/EL_SZ(z.t)));
+    e.nb=[...new Set(all.filter(q=>q.t===z.t&&q.s12===z.s).map(q=>q.camp))].sort((a,b)=>Math.hypot(a.x-z.x,a.z-z.z)-Math.hypot(b.x-z.x,b.z-z.z)).slice(0,2);push(e,z.s);}
    if(LAIR[r])push(mkMid(r),1);}
-  window.__inler=LAIR;})(setupSpecials);
+  window.__inler=LAIR;window.__zones=ZN;})(setupSpecials);
  // elite vurulunca iki yanındaki kamptan birer yaratık yardıma gelir
  damageEnemy=(o=>function(e,amt,crit,op){const was=e&&(e.state==="idle"||e.state==="return");
   if(e&&e.t==="yengec"&&e.hp>e.hpMax*0.5)amt=Math.max(1,Math.round(amt*0.6));

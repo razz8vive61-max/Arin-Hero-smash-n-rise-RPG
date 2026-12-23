@@ -189,7 +189,7 @@ chainFor=(function(o){const f=function(r){if(r!==0)return o(r);if(f.c0)return f.
  {k:"stat",n:1,x:L2("Yetenekler'den bir özelliğini yükselt","Raise one of your stats in Skills")},
  {k:"type",t:"kup",n:20,x:L2("Kervandan düşen küpler lanetlenmiş! 20 Lanetli Küp kır","The caravan's urns are cursed! Smash 20 Cursed Urns")},
  {k:"puz",at:"well",x:L2("Kuru kuyunun sırrını çöz","Solve the secret of the dry well")},
- {k:"elite",n:1,tp:3,x:L2("İki kampın arasındaki iri yarı yaratığı yen","Defeat the hulking creature between two camps")},
+ {k:"elite",n:1,tp:3,x:L2("Sürüsünün ortasındaki iri yarı yaratığı yen","Defeat the hulking creature amid its pack")},
  {k:"mid",n:1,tp:6,x:L2("İnindeki Sırtlan Reisi'ni yere ser","Take down the Hyena Chief in his den")},
  {k:"def",n:45,x:L2("Sürü intikama geliyor! Sunağı 45 saniye savun","The pack wants revenge! Defend the altar for 45 seconds")},
  {k:"find",at:"grave",x:L2("Sislerin ardındaki eski mezarlığı keşfet","Discover the old graveyard beyond the mist")},
