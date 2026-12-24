@@ -68,7 +68,7 @@ const KAN={on:false,left:0,k:0,force:0};window.KAN=KAN;let KP={day:"",n:0,got:[]
 const kanSave=()=>{try{localStorage.setItem("arin_kan",JSON.stringify(KP));}catch(e){}},KMS=[50,150,300,600,1000];
 const kanRew=i=>{const r=hiR();return[{g:evRd(evAvg(r)*60)},{k:5,t:5*TP_MUL[r]},{d:25,g:evRd(evAvg(r)*120)},rOn()?{run:2,d:15}:{jew:1,d:15},{s:1,d:30}][i];};
 function kanDay(){if(KP.day!==evDay()){KP={day:evDay(),n:0,got:[]};kanSave();}}
-function kanClock(){const now=Date.now(),d=new Date(now),m=(d.getHours()%2)*3600+d.getMinutes()*60+d.getSeconds();if(KAN.force>now)return{on:true,left:(KAN.force-now)/1000};return m<1200?{on:true,left:1200-m}:{on:false,left:7200-m};}
+function kanClock(){const now=Date.now(),d=new Date(now),m=(d.getHours()%2)*3600+d.getMinutes()*60+d.getSeconds();if(KAN.force>now)return{on:true,left:(KAN.force-now)/1000};if(window.__kanOff&&__kanOff())return{on:false,left:7200-m};return m<1200?{on:true,left:1200-m}:{on:false,left:7200-m};}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),q=s%60,p=v=>String(v).padStart(2,"0");return(h?h+":"+p(m):m)+":"+p(q);};
 const kEl=document.createElement("div");kEl.id="khud";kEl.innerHTML=`<i></i><div><b></b><span></span></div>`;document.body.appendChild(kEl);kEl.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();EVN="kan";setTab("etk");});
 setInterval(()=>{if(!MAP)return;kanDay();const c=kanClock(),was=KAN.on;KAN.on=c.on&&HASW();KAN.left=c.left;if(KAN.on&&!was&&!ZG.on){banner(L2("Kan Ayı yükseldi!","The Blood Moon rises!"),L2("Altın ve ganimet iki kat, yaratıklar öfkeli","Double gold and loot, creatures are enraged"));vib([60,40,120]);}
