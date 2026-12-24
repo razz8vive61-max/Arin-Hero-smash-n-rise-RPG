@@ -272,22 +272,44 @@ anchor='"Hançer": "Dagger",'
 assert anchor in out
 out=out.replace(anchor,anchor+''.join(' %s: %s,'%(json.dumps(k,ensure_ascii=False),json.dumps(v,ensure_ascii=False)) for k,v in tr.items()),1)
 
-# v18: yükleme ekranı — yeni harita ve yeni Arin (tex/acilis.jpg), taş çerçeveli çubuk
+# v18: giriş ekranı — kullanıcının Arin videosu (tex/intro.mp4, kesintisiz döner), çarparak inen logo, taş çubuk. Hareketler CSS ile: oyun yüklenirken takılmaz
+_i0=out.index('<div class="stg s2">');_i1=out.index('<div class="skip">',_i0)
+_sp=''.join('<i style="left:%d%%;--d:%.2fs;--t:%.2fs;--x:%dpx;--s:%.1fpx"></i>'%((k*37+7)%100,-(k*0.83)%5,3.2+(k*0.61)%2.6,(k*53)%90-45,3+(k*1.7)%4) for k in range(22))
+out=out[:_i0]+'<div class="stg s2"><div class="cam"><video muted playsinline loop preload="auto" poster="tex/intro.jpg" src="tex/intro.mp4" disablepictureinpicture></video><div class="alv"></div></div><div class="spk">'+_sp+'</div><div class="lg"><div class="hl"></div><img src="tex/logo.webp" alt="Arin Hero"><div class="sh"></div></div><div class="fl"></div><div class="ld"><div class="ldb"><i></i></div><div class="ldt">Yükleniyor…</div></div></div>\n '+out[_i1:]
 rep1('<div id="intro">', '''<style>
-#intro{background:#1a1416 url(tex/acilis.jpg) 50% 62%/cover no-repeat!important}
-#intro .s1{background:radial-gradient(ellipse at 50% 45%,#3a2c2a,#171114 75%)}
-#intro .s2{justify-content:flex-start;gap:0;background:linear-gradient(rgba(16,30,36,.35),transparent 34%,transparent 72%,rgba(18,10,12,.75))}
-#intro .s2 svg{width:min(80vw,46vh,400px);margin-top:calc(env(safe-area-inset-top,0px) + 2.5vh);filter:drop-shadow(0 6px 10px rgba(20,8,6,.45))}
-#intro .s2 .glow{display:none}
-#intro .ld{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);width:min(76vw,330px);margin-left:calc(min(76vw,330px)/-2)}
-#intro .ldb{height:24px;box-sizing:border-box;padding:3px;border-radius:9px;background:#1a1416;border:3px solid #c9a273;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px #1a1416,0 5px 0 #1a1416,0 10px 18px rgba(0,0,0,.45)}
-#intro .ldb i{border-radius:4px;background:linear-gradient(#ffe08a,#f0a02c 55%,#b86414);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 14px rgba(255,170,60,.7)}
-#intro .ldt{margin-top:11px;color:#ffeccb;font-size:14px;text-shadow:0 2px 0 #1a1416,0 0 6px #1a1416}
-#intro .skip{color:rgba(255,236,203,.75);text-shadow:0 1px 3px #000}
-@media (orientation:landscape){#intro{background-size:auto 100%,cover!important}#intro .s2 svg{width:min(44vh,360px)}}
+#intro{background:#171114!important}
+#intro .s1{background:radial-gradient(ellipse at 50% 45%,#3a2c2a,#171114 75%);z-index:2}
+#intro .s2{display:block;background:#2a1a16 url(tex/intro.jpg) 50% 50%/cover;transition:opacity .45s}
+#intro .cam{--w:max(100vw,56.25vh);--w:max(100vw,56.25dvh);position:absolute;top:50%;left:calc((100vw - var(--w))*.38);width:var(--w);height:calc(var(--w)*1.7778);margin-top:calc(var(--w)*-.8889);transform-origin:44% 48%}
+#intro .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#intro .s2.on .cam{animation:inCam 7s cubic-bezier(.2,.6,.3,1) both,inHit .38s linear 1.72s}
+@keyframes inCam{from{transform:scale(1.13)}to{transform:scale(1)}}@keyframes inHit{0%,100%{translate:0 0}20%{translate:-5px 7px}45%{translate:5px -5px}70%{translate:-3px 3px}}
+#intro .alv{position:absolute;left:-14%;top:22%;width:72%;height:42%;background:radial-gradient(ellipse at 50% 50%,rgba(255,150,50,.75),rgba(255,90,20,.25) 42%,transparent 68%);mix-blend-mode:screen;opacity:0}
+#intro .s2.on .alv{animation:inAlv 3.58s ease-in-out infinite}@keyframes inAlv{0%,38%{opacity:.18}46%{opacity:.4}58%{opacity:.95}72%{opacity:.55}100%{opacity:.18}}
+#intro .spk{position:absolute;inset:0;overflow:hidden;pointer-events:none}#intro .spk i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd98a;box-shadow:0 0 8px 2px #ff7a22;opacity:0;animation:inSpk var(--t) linear var(--d) infinite}
+@keyframes inSpk{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}60%{opacity:.7}100%{transform:translate(var(--x),-78vh) scale(.3);opacity:0}}
+#intro .lg{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 3.6vh);width:min(88vw,58vh,560px);transform:translateX(-50%)}#intro .lg img{display:block;width:100%;opacity:0}
+#intro .s2.on .lg img{animation:inSlam .36s cubic-bezier(.55,0,.9,.5) 1.38s forwards,inPuls 2.4s ease-in-out 2.3s infinite}
+@keyframes inSlam{0%{opacity:0;transform:scale(3.4) rotate(-5deg)}35%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes inPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.022)}}
+#intro .lg .hl{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:2.2;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(ellipse,rgba(255,236,170,.95),rgba(255,170,60,.45) 35%,transparent 68%);opacity:0}
+#intro .s2.on .hl{animation:inHl .8s ease-out 1.72s forwards}@keyframes inHl{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+#intro .lg .sh{position:absolute;inset:0;-webkit-mask:url(tex/logo.webp) 0 0/100% 100%;mask:url(tex/logo.webp) 0 0/100% 100%;overflow:hidden}#intro .lg .sh:before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-14deg)}
+#intro .s2.on .sh:before{animation:inSh 3.2s ease-in-out 2.3s infinite}@keyframes inSh{0%{transform:translateX(-160%) skewX(-14deg)}38%,100%{transform:translateX(520%) skewX(-14deg)}}
+#intro .fl{position:absolute;inset:0;background:#fff3d0;opacity:0;pointer-events:none}#intro .s2.on .fl{animation:inFl .45s ease-out 1.72s}@keyframes inFl{0%{opacity:.6}100%{opacity:0}}
+#intro .ld{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 42px);width:min(78vw,340px);margin-left:calc(min(78vw,340px)/-2)}
+#intro .ldb{height:24px;box-sizing:border-box;padding:3px;border-radius:9px;background:#1a1416;border:3px solid #d9ae66;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px #1a1416,0 5px 0 #1a1416,0 10px 18px rgba(0,0,0,.45);overflow:hidden}
+#intro .ldb i{width:100%!important;transform:scaleX(0);transform-origin:0 50%;border-radius:4px;background:linear-gradient(#ffe08a,#f0a02c 55%,#b86414);box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+#intro .s2.on .ldb i{animation:inLd 4.3s ease-in-out .4s forwards}@keyframes inLd{0%{transform:scaleX(0)}45%{transform:scaleX(.52)}70%{transform:scaleX(.74)}100%{transform:scaleX(1)}}
+#intro .ldt{margin-top:-20px;position:relative;line-height:16px;color:#fff6e2;font-size:12.5px;text-shadow:0 2px 0 #1a1416,0 0 6px #1a1416}
+#intro .skip{z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);color:rgba(255,240,214,.8);text-shadow:0 1px 3px #000,0 0 6px #1a1416}
+#intro.out{transition:opacity .55s ease-in,transform .55s ease-in;transform:scale(1.25)}
+@media (min-aspect-ratio:3/4){#intro .s2{background-size:cover}#intro .s2:before{content:"";position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.6);-webkit-backdrop-filter:blur(18px) brightness(.6)}#intro .cam{--w:56.25vh;left:calc(50vw - 28.125vh)}}
 </style>
 <div id="intro">''')
-rep1('<meta charset="utf-8">', '<meta charset="utf-8"><link rel="preload" as="image" href="tex/acilis.jpg">')
+rep1('<meta charset="utf-8">', '<meta charset="utf-8"><link rel="preload" as="image" href="tex/intro.jpg"><link rel="preload" as="image" href="tex/logo.webp">')
+rep1('T.push(setTimeout(()=>{s1.classList.add("off");},2100));', 'T.push(setTimeout(()=>{s1.classList.add("off");},1650));const vd=el.querySelector("video");')
+rep1('T.push(setTimeout(()=>s2.classList.add("on"),2450));', 'T.push(setTimeout(()=>{s2.classList.add("on");try{vd.currentTime=0;const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.style.display="none";});}catch(e){}},1800));')
+rep1('t.textContent=__T("Hazır!");},5300));T.push(setTimeout(end,5700));', 't.textContent=__T("Hazır!");},6550));T.push(setTimeout(end,6950));')
 
 if LIVE:
     # canlı: gerçek kayıt alanı (önek yok), DENEME etiketi yok
