@@ -39,6 +39,8 @@ const at = html.lastIndexOf('</body>');
 const VC = parseInt(process.env.ARIN_VERSION_CODE || '0', 10);
 const upd = GAME === 'index.html' && VC > 0
   ? 'window.__ARIN_VC=' + VC + ';\n' + fs.readFileSync(path.join(__dirname, 'update-check.js'), 'utf8') + '\n' : '';
-html = html.slice(0, at) + '<script>\nwindow.__ARIN_ADS=' + JSON.stringify(ADS) + ';\n' + bridge + '\n' + upd + '</script>\n' + html.slice(at);
+// Real purchases: only in the Play Store build; the test game keeps its fake shop.
+const pay = GAME === 'index.html' ? fs.readFileSync(path.join(__dirname, 'pay-bridge.js'), 'utf8') + '\n' : '';
+html = html.slice(0, at) + '<script>\nwindow.__ARIN_ADS=' + JSON.stringify(ADS) + ';\n' + bridge + '\n' + pay + upd + '</script>\n' + html.slice(at);
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
-console.log('www ready:', GAME, LIVE ? 'REAL ADS' : 'test ads', upd ? 'update check vc=' + VC : 'no update check');
+console.log('www ready:', GAME, LIVE ? 'REAL ADS' : 'test ads', upd ? 'update check vc=' + VC : 'no update check', pay ? 'Play purchases' : 'no purchases');
