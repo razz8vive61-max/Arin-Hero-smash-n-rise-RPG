@@ -272,6 +272,23 @@ anchor='"Hançer": "Dagger",'
 assert anchor in out
 out=out.replace(anchor,anchor+''.join(' %s: %s,'%(json.dumps(k,ensure_ascii=False),json.dumps(v,ensure_ascii=False)) for k,v in tr.items()),1)
 
+# v18: yükleme ekranı — yeni harita ve yeni Arin (tex/acilis.jpg), taş çerçeveli çubuk
+rep1('<div id="intro">', '''<style>
+#intro{background:#1a1416 url(tex/acilis.jpg) 50% 62%/cover no-repeat!important}
+#intro .s1{background:radial-gradient(ellipse at 50% 45%,#3a2c2a,#171114 75%)}
+#intro .s2{justify-content:flex-start;gap:0;background:linear-gradient(rgba(16,30,36,.35),transparent 34%,transparent 72%,rgba(18,10,12,.75))}
+#intro .s2 svg{width:min(80vw,46vh,400px);margin-top:calc(env(safe-area-inset-top,0px) + 2.5vh);filter:drop-shadow(0 6px 10px rgba(20,8,6,.45))}
+#intro .s2 .glow{display:none}
+#intro .ld{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);width:min(76vw,330px);margin-left:calc(min(76vw,330px)/-2)}
+#intro .ldb{height:24px;box-sizing:border-box;padding:3px;border-radius:9px;background:#1a1416;border:3px solid #c9a273;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px #1a1416,0 5px 0 #1a1416,0 10px 18px rgba(0,0,0,.45)}
+#intro .ldb i{border-radius:4px;background:linear-gradient(#ffe08a,#f0a02c 55%,#b86414);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 14px rgba(255,170,60,.7)}
+#intro .ldt{margin-top:11px;color:#ffeccb;font-size:14px;text-shadow:0 2px 0 #1a1416,0 0 6px #1a1416}
+#intro .skip{color:rgba(255,236,203,.75);text-shadow:0 1px 3px #000}
+@media (orientation:landscape){#intro{background-size:auto 100%,cover!important}#intro .s2 svg{width:min(44vh,360px)}}
+</style>
+<div id="intro">''')
+rep1('<meta charset="utf-8">', '<meta charset="utf-8"><link rel="preload" as="image" href="tex/acilis.jpg">')
+
 if LIVE:
     # canlı: gerçek kayıt alanı (önek yok), DENEME etiketi yok
     out = out.replace('__LS.getItem', 'localStorage.getItem').replace('__LS.setItem', 'localStorage.setItem').replace('__LS.removeItem', 'localStorage.removeItem')
