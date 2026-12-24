@@ -31,8 +31,9 @@ body.inv #abg,body.uopen #abg,body.arn #abg{display:none}
   pn.querySelectorAll(".ty i").forEach(t=>t.onclick=()=>{AT.type=t.dataset.t||null;saveAT();AUTO.tg=null;draw();});
   pn.querySelector(".x").onclick=()=>pn.classList.remove("show");}
  const stop=e=>{e.stopPropagation();};
- g.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();draw();pn.classList.add("show");});
- pn.addEventListener("pointerdown",stop);pn.addEventListener("click",e=>{if(e.target===pn)pn.classList.remove("show");});
+ g.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();dn=false;draw();pn.classList.add("show");});
+ let dn=false;// yalnız dokunuş da dışarıda başladıysa kapanır: ⚙ düğmesinden kalkan parmak pencereyi kapatmasın
+ pn.addEventListener("pointerdown",e=>{e.stopPropagation();dn=e.target===pn;});pn.addEventListener("click",e=>{if(e.target===pn&&dn)pn.classList.remove("show");dn=false;});
  // seçilen yaratık başka bölgede kaldıysa filtre boşa düşmesin
  setInterval(()=>{if(AT.type&&!types().includes(AT.type)){AT.type=null;saveAT();}},3000);
 }
