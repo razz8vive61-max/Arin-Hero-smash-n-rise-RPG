@@ -1,6 +1,6 @@
 """Ayri kurulan TEST uygulamasi: test_apk.py ESKI_TEST.apk YENI.aab CIKTI_ham.apk (imzasiz, hizali)"""
 import zipfile,os,re,struct,sys
-sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'simge'));from yap import simgeler
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'simge'));from yap import simgeler,acilis
 z=zipfile.ZipFile(sys.argv[1]);b=zipfile.ZipFile(sys.argv[2]);SM=simgeler();P='assets/public/';ST={'png','jpg','webp','mp3','ogg','mp4','m4a','wav','arsc','so'};used=set()
 out=open(sys.argv[3],'wb');zo=zipfile.ZipFile(out,'w')
 def put(n,d,ct):
