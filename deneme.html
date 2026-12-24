@@ -5421,7 +5421,7 @@ void main(){vec2 p=vU.xy;float s=vU.z,r=length(p),a=0.0,w=0.0,op=0.0;
  function draw(ov,tint){const H=M3.hero;if(!H.m||!H.G||PL.dead>0)return;const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-last));last=now;
   if(inv!==!!ov){inv=!!ov;ps=[];tr=[];}
   const E=ov?ov.eye:eye,TG=ov?ov.tgt:tgt,vp=ov?ov.VP:VP,Mh=m3HeroM(),gy=MAP?groundY(P.x,P.z):0,hi=SETS.q>0,F=fullSet();
-  if(F!==full0){if(F>=0&&full0!==-2)boom(F);full0=F;}
+  if(window.__nb){full0=F;ps=[];burst=0;}if(F!==full0){if(F>=0&&full0!==-2)boom(F);full0=F;}
   if(ZEQ.h<1&&ZEQ.c<1&&ZEQ.b<1&&!ps.length)return;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   // 1) yüzey parıltısı (takılı parçalar)
@@ -8648,13 +8648,13 @@ if(YZG&&KFX){
   try{vRender(t);if(cv){cv.width=Math.round(w*1.6);cv.height=Math.round(h*1.6);const k=glc.height/H,x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(glc,0,0,w*k,h*k,0,0,cv.width,cv.height);return x.getImageData(0,0,cv.width,cv.height);}}
   finally{VTR.o=o;VTR.view=v;window.HBG=hb;draw=dr;}}
  function portTick(t){if(!PQ.length||document.hidden||VTR.on||invOpen||(ARN.on&&!ARN.wait))return;const k=PQ[0],p=PTR[k],w=Math.min(W,340),h=Math.min(H,640),dl=dtLast;
-  try{dtLast=0.05;miss=0;shoot(p.s,0,null,w,h,t);p.n++;if(miss&&p.n<600)return;p.r=(p.r|0)+1;if(p.r<4)return;dtLast=0;
+  try{window.__nb=1;dtLast=0.05;miss=0;shoot(p.s,0,null,w,h,t);p.n++;if(miss&&p.n<600)return;p.r=(p.r|0)+1;if(p.r<4)return;dtLast=0;
    const a=shoot(p.s,1,c1,w,h,t),b=shoot(p.s,0,c2,w,h,t),A=a.data,B=b.data,cw=a.width,ch=a.height;let x0=cw,x1=0,y0=ch,y1=0;
    for(let i=0,n=cw*ch;i<n;i++){const j=i*4,d=(A[j]-B[j]+A[j+1]-B[j+1]+A[j+2]-B[j+2])/3,al=Math.max(0,Math.min(255,255-d));B[j+3]=al;if(al>4){const q=255/al;B[j]*=q;B[j+1]*=q;B[j+2]*=q;}if(al>90){const x=i%cw,y=(i/cw)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
    if(x1>x0&&y1>y0){c2.getContext("2d").putImageData(b,0,0);x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(cw,x1+4);y1=Math.min(ch,y1+4);c1.width=x1-x0;c1.height=y1-y0;c1.getContext("2d").drawImage(c2,-x0,-y0);p.u=c1.toDataURL("image/webp",0.9);
     document.querySelectorAll("img[data-pk]").forEach(e=>{if(e.dataset.pk===k){e.src=p.u;e.style.opacity=1;}});}
-   PQ.shift();}catch(e){console.warn("arena resmi",e);PQ.shift();}finally{dtLast=dl;}}
- render=(o=>function(t){portTick(t);o(t);})(render);window.__a3=()=>({dE:damageEnemy,dP:damagePlayer,PL,ALS,rev:goRev,res:revenge});window.aBadgeT=s=>`<div>${aBadge(s,96)}<br>${aBadge(s,24)} ${aLgName(s)}</div>`;window.__port=()=>[PQ.length,Object.values(PTR).map(p=>p.u.length)];
+   PQ.shift();}catch(e){console.warn("arena resmi",e);PQ.shift();}finally{dtLast=dl;window.__nb=0;}}
+ render=(o=>function(t){portTick(t);o(t);})(render);window.__a3=()=>({dE:damageEnemy,dP:damagePlayer,PL,ALS,rev:goRev,res:revenge});window.aBadgeT=s=>`<div>${aBadge(s,96)}<br>${aBadge(s,24)} ${aLgName(s)}</div>`;window.__a3img=img;window.__a3giy=(e,t,s,z)=>{CHEST.own[e]=1;EQ=e;WEAP=Object.assign({},WEAP,{tier:t});WEAP.__s=s;ZEQ={h:z[0],c:z[1],b:z[2]};return[EQ,WEAP.tier];};window.__port=()=>[PQ.length,Object.values(PTR).map(p=>p.u.length)];
  // ---- ligde nerede olduğun ----
  function prog(me){const L=ARN.rk,n=L?L.length:0,i=L?L.findIndex(x=>x.id===CLD.uid):-1,p=me?me.cp|0:0;if(!L)return{w:0,h:L2("Sıran hesaplanıyor…","Checking your rank…")};
   if(me.clg>=ATOP)return{w:i<0?0:n<2?100:(1-i/(n-1))*100,h:i<0?L2("Bu döngüde henüz dövüşmedin","No fights this cycle yet"):L2(`Göksel sıran <b>${i+1}.</b>`,`Celestial rank <b>${i+1}</b>`)};
@@ -8731,7 +8731,7 @@ if(YZG&&KFX){
 .big12.r{background:linear-gradient(#ff7d63,#cf382b)!important;color:#fff!important;box-shadow:0 4px 0 #7f1c17}
 .atabs b i svg,.apki svg{width:25px;height:25px;display:block}.apk{background:linear-gradient(#5a4c50,#2c2428)!important;border-color:var(--gd)!important}#ahud{background:linear-gradient(rgba(84,71,75,.95),rgba(38,31,34,.95))!important}.atabs{background:linear-gradient(#3b3035,#1f171b)!important;box-shadow:0 60px 0 40px #1f171b,0 -6px 18px rgba(0,0,0,.5)!important;gap:6px!important}.atabs b{background:linear-gradient(#4b3f45,#2e262a);border:1.5px solid #6d5b52;color:#e9dac5!important}.atabs b.on{background:linear-gradient(var(--q1),var(--q2))!important;border-color:#fff0c4;box-shadow:none!important;color:#fff!important}.atabs b i{height:25px;filter:none!important}
 #avs.a3{display:block;background:#140b10}#avs.a3:not(.show){display:none}.a3s{position:absolute;left:0;right:0;top:0;bottom:calc(222px + env(safe-area-inset-bottom,0px));overflow:hidden}.hf{position:absolute;inset:0;overflow:hidden}.hf.a{background:linear-gradient(150deg,#3f86ff,#173a8f 55%,#0c1c4d);clip-path:polygon(0 0,100% 0,100% 40%,0 60%);animation:a3a .4s ease-out}.hf.b{background:linear-gradient(330deg,#ff5a45,#9c1f24 55%,#4d0d16);clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%);animation:a3z .4s ease-out}@keyframes a3a{from{transform:translateX(-100%)}}@keyframes a3z{from{transform:translateX(100%)}}
-.hf>i{position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 6deg,transparent 6deg 12deg)}.hf.a>i{transform:translate(-22%,-20%)}.hf.b>i{transform:translate(22%,22%)}.hf>img{position:absolute;height:62%;max-width:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));transition:opacity .25s}.hf.a>img{left:27%;top:calc(env(safe-area-inset-top,0px) + 2%);transform:translateX(-50%)}.hf.b>img{left:74%;top:45%;transform:translateX(-50%) scaleX(-1)}
+.hf>i{position:absolute;inset:-20%;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 6deg,transparent 6deg 12deg)}.hf.a>i{transform:translate(-22%,-20%)}.hf.b>i{transform:translate(22%,22%)}.hf>img{position:absolute;height:62%;max-width:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));transition:opacity .25s}.hf.a>img{left:31%;top:calc(env(safe-area-inset-top,0px) + 2%);transform:translateX(-50%)}.hf.b>img{left:71%;top:43%;transform:translateX(-50%)}
 .a3s .ln{position:absolute;left:0;right:0;top:40%;height:20%;background:linear-gradient(#ffe48a,#ffb52e);clip-path:polygon(0 98%,100% -2%,100% 3%,0 103%);clip-path:polygon(0 97%,100% -3%,100% 3%,0 103%);overflow:visible}.a3s .vs{position:absolute;left:50%;top:50%;font:900 74px/1 var(--fT);letter-spacing:-3px;color:#ffd35a;-webkit-text-stroke:3px #4a1608;text-shadow:0 5px 0 #7a2b0c,0 0 34px rgba(255,170,50,.9);transform:translate(-50%,-50%) rotate(-7deg);animation:a3v .5s .25s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes a3v{from{transform:translate(-50%,-50%) scale(3);opacity:0}}
 .a3m{position:absolute;max-width:50%;color:#fff}.a3m.m{right:14px;top:calc(env(safe-area-inset-top,0px) + 7%);text-align:right}.a3m.r{left:14px;bottom:5%}.a3m h3{margin:0;font:900 22px/1.15 var(--fT);text-shadow:0 3px 0 rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a3m p{margin:3px 0;font:800 12.5px var(--fN);color:#ffe9c2}.a3m p svg{vertical-align:-7px}.a3m>span{display:inline-block;margin-top:3px;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,.45);font:900 13.5px var(--fN)}.a3m .oc{display:flex;width:max-content;align-items:center;gap:6px;border:1.5px solid var(--c)}.a3m .oc svg{width:22px;height:22px}
 .a3c{position:absolute;left:0;right:0;bottom:0;height:calc(222px + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding:9px 11px;background:linear-gradient(#35292f,#1a1216);border-top:3px solid #c79f6c}.a3c h4{margin:0;text-align:center;font:900 16px var(--fT);color:#ffdf9f}.a3c h4 span{font:800 13px var(--fN);color:#7df0c9;margin-left:8px}.a3c>div{display:flex;gap:8px;margin-top:14px}.a3c .cd{flex:1 1 0;min-width:0;height:156px;box-sizing:border-box;border-radius:14px;border:2px solid var(--c);background:radial-gradient(circle at 50% 30%,var(--g),#20151b 74%);text-align:center;padding:10px 6px;color:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}.a3c .cd svg{width:54px;height:54px}.a3c .cd b{display:block;font:900 14.5px var(--fT);color:#ffeccb;margin-top:2px}.a3c .cd p{margin:3px 0 0;font:700 11.8px/1.3 var(--fN);color:#eddcc6}.a3c .cd.on{transform:translateY(-7px);box-shadow:0 0 0 3px #fff3c4,0 0 26px var(--c)}
@@ -8750,6 +8750,33 @@ if(YZG&&KFX){
   if(now-t0>=1000){const fps=n*1000/(now-t0);let mem="";try{if(performance.memory)mem=" "+Math.round(performance.memory.usedJSHeapSize/1048576)+"MB";}catch(e){}
    h.textContent=`${Math.round(fps)} FPS  en kötü ${Math.round(worst)}ms\nkalite ${["düşük","orta","yüksek"][SETS.q]}${mem}\nfx ${FX.length}  flip ${window.FLIP?FLIP.L.length:0}`;
    n=0;t0=now;worst=0;}f();});})();}
+// ================= Vitrin Arin'i: her silah için ayrı duruş (yalnız Kahraman sayfası, Arena resimleri ve oyuncu vitrini; haritadaki Arin değişmez) =================
+// models/v/<duruş>.glb parçaları: 0 beden 1 saç 2 miğfer altı saç 3 tunik 4 kemer+maske 5 zırh altı tunik 6 zırh altı kemer 7 bacak 8 bot altı bacak
+// A: zırhların bağlı olduğu kemiklerin bu duruştaki yeri (3x4), g: silahın tutulduğu nokta, a: sapın yönü
+if(SK.ok!==false){
+ const DR={sword:Object.assign({f:"v/kilic"},{"A":{"Hips":[1.3651,0.0125,-0.0211,-0.0383,0.0005,1.0865,-0.001,-0.0361,0.0906,-0.0238,1.2917,-0.1008],"Spine":[1.2052,0.0739,-0.1831,-0.0377,-0.0016,1.1057,0.0017,-0.056,0.1935,0.0755,1.1817,-0.1548],"Spine1":[1.1452,0.0233,-0.2418,-0.0272,-0.0003,1.1039,0.0126,-0.0429,0.2058,0.0354,1.1497,-0.1074],"Spine2":[1.14,0.0255,-0.2036,-0.0205,-0.0017,1.1305,0.0057,-0.0623,0.2145,0.1154,1.0043,-0.1545],"LeftShoulder":[1.3765,0.0585,-0.1119,-0.076,-0.002,1.1111,-0.003,-0.0328,0.0802,0.0808,1.2004,-0.0654],"RightShoulder":[1.375,0.0443,-0.1123,-0.0315,0.0024,1.1108,-0.0029,-0.0327,0.1041,0.0708,1.194,-0.1007],"LeftUpLeg":[1.4651,-0.3959,-0.0092,0.1423,-0.0055,1.0489,-0.0008,-0.0192,0.0047,-0.2315,1.3935,-0.0018],"RightUpLeg":[1.507,0.3781,-0.0079,-0.1798,0.01,1.0496,0.0013,-0.0189,0.1402,-0.2637,1.4089,0.0264],"LeftLeg":[1.3125,-0.2707,0.0,0.0982,0.0,1.2,0.0,0.013,0.0,0.1353,1.0932,-0.029],"LeftFoot":[1.0083,0.0,0.3052,0.1301,0.0,1.3529,0.0,-0.002,-0.2702,0.0,1.139,0.0009],"LeftToeBase":[1.0083,0.0,0.3052,0.1301,0.0,1.3529,0.0,-0.002,-0.2702,0.0,1.139,0.0009],"RightLeg":[1.0868,0.0505,0.0,-0.1117,0.0,1.2,0.0,0.013,0.0,0.0434,1.0983,0.001],"RightFoot":[0.9086,0.0,-0.3237,-0.1322,0.0,1.1382,0.0,0.0163,0.2434,0.0,1.2081,0.0327],"RightToeBase":[0.9086,0.0,-0.3237,-0.1322,0.0,1.1382,0.0,0.0163,0.2434,0.0,1.2081,0.0327],"Head":[1.0509,-0.0249,0.0193,0.0005,0.0274,1.0404,-0.149,-0.0134,-0.0156,0.1494,1.0406,-0.1427]},"g":[-0.2797,0.5656,0.0098],"a":[-0.2788,0.9473,0.158]})};
+ let VI=null,cur=null;const BY=0.91;const ID=new Float32Array(SK.MAXJ*12);for(let i=0;i<SK.MAXJ;i++){ID[i*12]=ID[i*12+5]=ID[i*12+10]=1;}
+ const NEAR=n=>/Leg|Foot|Toe/.test(n)?(/Left/.test(n)?"LeftFoot":"RightFoot"):/Neck|Head/.test(n)?"Head":"Spine2";
+ function inv(m){// afin 4x4 tersi (sütun sıralı)
+  const a=m[0],b=m[4],c=m[8],d=m[1],e=m[5],f=m[9],g=m[2],h=m[6],i=m[10],D=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)||1,o=new Float32Array(16);
+  o[0]=(e*i-f*h)/D;o[4]=(c*h-b*i)/D;o[8]=(b*f-c*e)/D;o[1]=(f*g-d*i)/D;o[5]=(a*i-c*g)/D;o[9]=(c*d-a*f)/D;o[2]=(d*h-e*g)/D;o[6]=(b*g-a*h)/D;o[10]=(a*e-b*d)/D;
+  o[12]=-(o[0]*m[12]+o[4]*m[13]+o[8]*m[14]);o[13]=-(o[1]*m[12]+o[5]*m[13]+o[9]*m[14]);o[14]=-(o[2]*m[12]+o[6]*m[13]+o[10]*m[14]);o[15]=1;return o;}
+ function gOf(d,m){if(d.G)return d.G;const G=m.nodes.map(()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
+  m.joints.forEach((ni,k)=>{const n=m.nodes[ni].name.replace("mixamorig:",""),A=d.A[n]||d.A[NEAR(n)],M=new Float32Array([A[0],A[4],A[8],0,A[1],A[5],A[9],0,A[2],A[6],A[10],0,A[3],A[7],A[11],1]);SK.mul(M,inv(m.ibm.subarray(k*16,k*16+16)),G[ni]);});return d.G=G;}
+ const is=()=>cur&&M3.hero===VI;
+ renderPreview=(o=>function(t){const d=HASW()&&DR[EQ],m=d&&PL.dead<=0&&SK.want("arin"),b=m&&SK.want(d.f);if(!b)return o(t);
+  if(!VI)VI=SK.inst("arin");const h=M3.hero;VI.m=m;VI.G=gOf(d,m);cur=d;d.b=b;M3.hero=VI;try{o(t);}finally{M3.hero=h;cur=null;}})(renderPreview);
+ m3Hero=(o=>function(dt){return is()?true:o(dt);})(m3Hero);
+ // nefes alma: çok hafif
+ m3HeroM=(o=>function(){const M=o();if(!is())return M;const t=performance.now()/1000,b=Math.sin(t*1.9);return M4.mul(M,M4.chain(M4.Ry(Math.sin(t*0.8)*0.012),M4.S(BY*(1+b*0.002),BY*(1+b*0.006),BY*(1+b*0.004))));})(m3HeroM);
+ SK.submit=(o=>function(I,M,t){if(!is()||I!==VI)return o(I,M,t);const q=cur.b.prims,on={},add=[];
+  for(const s of["h","c","b"]){const z=ZEQ[s];if(z<0)continue;const key="z/"+ZN[z]+"_"+s,m=SK.want(key);if(!m)continue;on[s]=1;add.push([m,zPose(m,key)]);}
+  o({m:{prims:[q[0],q[on.h?2:1],q[on.c?6:4],q[on.b?8:7]]},B:ID},M,t);
+  const c=on.c?ZCL[ZEQ.c]:null,k=t||[1,1,1];o({m:{prims:[q[on.c?5:3]]},B:ID},M,c?[c[0]*k[0],c[1]*k[1],c[2]*k[2]]:t);
+  for(const[m,B]of add)o({m,B},M,t);})(SK.submit);
+ m3WeapL=(o=>function(I,cfg,w){if(!is()||I!==VI)return o(I,cfg,w);const Y=cur.a,g=cur.g,s=cfg.s*(cur.s||1);let X=[1-Y[0]*Y[0],-Y[0]*Y[1],-Y[0]*Y[2]];const l=Math.hypot(X[0],X[1],X[2]);X=X.map(v=>v/l);const Z=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]],y=cur.gy===undefined?cfg.gy:cur.gy;
+  return[X[0]*s,X[1]*s,X[2]*s,0,Y[0]*s,Y[1]*s,Y[2]*s,0,Z[0]*s,Z[1]*s,Z[2]*s,0,g[0]-Y[0]*y*s,g[1]-Y[1]*y*s,g[2]-Y[2]*y*s,1];})(m3WeapL);
+}
 
 }
 </script>

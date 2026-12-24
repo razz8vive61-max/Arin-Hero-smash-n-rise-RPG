@@ -66,7 +66,7 @@ void main(){vec2 p=vU.xy;float s=vU.z,r=length(p),a=0.0,w=0.0,op=0.0;
  function draw(ov,tint){const H=M3.hero;if(!H.m||!H.G||PL.dead>0)return;const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-last));last=now;
   if(inv!==!!ov){inv=!!ov;ps=[];tr=[];}
   const E=ov?ov.eye:eye,TG=ov?ov.tgt:tgt,vp=ov?ov.VP:VP,Mh=m3HeroM(),gy=MAP?groundY(P.x,P.z):0,hi=SETS.q>0,F=fullSet();
-  if(F!==full0){if(F>=0&&full0!==-2)boom(F);full0=F;}
+  if(window.__nb){full0=F;ps=[];burst=0;}if(F!==full0){if(F>=0&&full0!==-2)boom(F);full0=F;}
   if(ZEQ.h<1&&ZEQ.c<1&&ZEQ.b<1&&!ps.length)return;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   // 1) yüzey parıltısı (takılı parçalar)
