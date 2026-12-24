@@ -204,6 +204,10 @@ if(YZG&&BIGM&&MSHAPE){
   const SL=new Map(),sk=(x,z)=>Math.floor(z)*W+Math.floor(x),hit=(x,z,d)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(const q of SL.get(sk(x+a,z+b))||[])if(Math.hypot(q[0]-x,q[1]-z)<d)return true;return false;},
    slab=(X,Z,r,g)=>{if(!ok(X,Z)&&!(X>1&&Z>1&&gz(Math.floor(X),Math.floor(Z)))||Math.hypot(X-S.x,Z-S.z+0.4)<2.45||Math.hypot(X-S.x,Z-S.z-1.95)<1.1||PT.x&&Math.hypot(X-PT.x,Z-PT.z)<1.0||hit(X,Z,0.47))return;const k=sk(X,Z);if(!SL.has(k))SL.set(k,[]);SL.get(k).push([X,Z]);put("yslab",X,Z,{r,g});};
   const TC=[],ED=[],NO=rg?["puz","seal","def"].map(k=>ptR(rg,k)):[PL12.well,PL12.seal];{const b=regSpots(rg);if(b&&b.boss)NO.push({x:b.boss.x,z:b.boss.z+1});}
+  // muhafızın önündeki dövüş alanı ve bulmaca yerleri: ortak petek düzeninde boşluksuz taş döşeme (yollardan önce)
+  const disc=(x,z,r0,r1)=>{const dz=0.505,dx=0.583;for(let q=Math.floor((z-r1)/dz);q*dz<=z+r1;q++)for(let p=Math.floor((x-r1)/dx)-1;p*dx<=x+r1;p++){const X=(p+(q&1)*0.5)*dx,Z=q*dz,d=Math.hypot(X-x,Z-z);if(d<r0||d>r1-(R()<0.5?0.3:0))continue;slab(X,Z,0.30+R()*0.02,R()<0.07);}};
+  {const b=regSpots(rg);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,4.3);if(!rg){disc(S.x,S.z-0.75,2.95,4.7);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.62,4.5);}
+   else{const p=ptR(rg,"puz"),s=ptR(rg,"seal"),d=ptR(rg,"def");disc(p.x,p.z,1.3,4.1);disc(s.x,s.z,1.62,4.5);disc(d.x+0.5,d.z+0.5,1.3,3.6);}}
   ROAD.forEach((p,ri)=>{const w=p.w||1.1;let tc=3+ri%4,px=p[0][0],pz=p[0][1],n=0;for(let i=1;i<p.length;i++){const[x,z]=p[i],dx=x-px,dz=z-pz,l=Math.hypot(dx,dz)||1;tc+=l;px=x;pz=z;n++;const nx=-dz/l,nz=dx/l,wt=w*Math.min(1,0.45+(p.length-i)*0.12);
     for(let q=-3;q<=3;q++){const o=(q+(n%2?0.5:0))*0.555;if(Math.abs(o)>wt+0.02||R()<0.045)continue;slab(x+nx*o+(R()-0.5)*0.07,z+nz*o+(R()-0.5)*0.07,0.285+R()*0.05,R()<0.06);}
     for(const s of[-1,1])if(R()<0.4){const o=w+0.34+R()*0.2,X=x+nx*o*s,Z=z+nz*o*s;if(ok(X,Z)&&pr(X,Z)>w+0.2&&Math.hypot(X-S.x,Z-S.z)>2.8&&(!PT.x||Math.hypot(X-PT.x,Z-PT.z)>1.9))ED.push([X,Z]);}
@@ -211,10 +215,6 @@ if(YZG&&BIGM&&MSHAPE){
   for(const[X,Z]of ED)if(hit(X,Z,0.95)&&!hit(X,Z,0.46))put("yedge",X,Z);
   // ışınlanma kapısının çevresi: taş halka
   if(PT.x)for(let q=0;q<2;q++){const n=q?17:12,d=q?1.75:1.2;for(let k=0;k<n;k++){const a=(k+q*0.5)/n*6.283;slab(PT.x+Math.cos(a)*d,PT.z+Math.sin(a)*d,0.29,k%4===0);}}
-  // muhafızın önündeki dövüş alanı ve bulmaca yerleri: iç içe taş halkalar
-  const disc=(x,z,r0,r1)=>{for(let r=r0,q=0;r<=r1;r+=0.56,q++){const n=Math.max(1,Math.round(r*6.283/0.6));for(let k=0;k<n;k++){const a=(k+(q%2)*0.5)/n*6.283;slab(x+Math.cos(a)*r,z+Math.sin(a)*r,0.285+R()*0.03,q%3===2&&k%3===0);}}};
-  {const b=regSpots(rg);if(b&&b.boss)disc(b.boss.x+0.5,b.boss.z+1.6,0,3.95);if(!rg){disc(S.x,S.z-0.75,2.95,4.7);disc(PL12.well.x,PL12.well.z,1.5,4.1);disc(PL12.seal.x,PL12.seal.z,1.7,3.6);}
-   else{const p=ptR(rg,"puz"),s=ptR(rg,"seal"),d=ptR(rg,"def");disc(p.x,p.z,1.3,4.1);disc(s.x,s.z,1.7,3.6);disc(d.x+0.5,d.z+0.5,1.3,3.6);}}
   // yol kıyısına ek evler: çevresinde en az bir kare boşluk kalır, kampları ve görev yerlerini kapatmaz
   {const HN=[0,8,3,5,4][rg],HK=[[],["yev1","yev3","yev2"],["yev2","yev1"],["yhut"],["ykon","ykon","yocak"]][rg],HS=[],lr=window.__inler&&__inler[rg];for(let k=0;k<4000&&HS.length<HN;k++){const x=ox+4+Math.floor(R()*(N-11)),z=oz+4+Math.floor(R()*(N-11)),cx=x+1.5,cz=z+1.5,d=pr(cx,cz);if(d<3.3||d>5.2)continue;let f=1;for(let b=-1;b<=3&&f;b++)for(let a=-1;a<=3;a++)if(!ok(x+a,z+b)){f=0;break;}
     if(!f||busy.some(c=>Math.hypot(c[0]-cx,c[1]-cz)<4.4)||(ZN12[rg]||[]).some(q=>Math.hypot(q.x-cx,q.z-cz)<5)||NO.some(c=>Math.hypot(c.x-cx,c.z-cz)<6.5)||PT.x&&Math.hypot(PT.x-cx,PT.z-cz)<5||HS.some(c=>Math.hypot(c[0]-cx,c[1]-cz)<(HS.length%2?4.2:7))||lr&&Math.hypot(lr.x-cx,lr.z-cz)<10||RG[rg].gw.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<3)||["trez","camp","find1","find2","nest","tg"].some(q=>{const p=ptR(rg,q);return Math.hypot(p.x-cx,p.z-cz)<5;})||EXT[rg].chest.some(q=>Math.hypot(ox+q.x-cx,oz+q.z-cz)<3.5)||Math.hypot(ox+EXT[rg].big.x-cx,oz+EXT[rg].big.z-cz)<6||MAP.passes.some(p=>Math.hypot(p.x-cx,p.z-cz)<8))continue;
