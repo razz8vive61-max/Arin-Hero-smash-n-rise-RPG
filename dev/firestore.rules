@@ -6,8 +6,9 @@ service cloud.firestore {
 
     // bulut kayıt: herkes yalnız kendi kaydını okur ve yazar
     match /{col}/{uid} {
-      allow read, write: if (col == 'users' || col == 'test_users') && me(uid)
-        && (request.resource == null || (request.resource.data.d is string && request.resource.data.d.size() < 900000));
+      allow read, delete: if (col == 'users' || col == 'test_users') && me(uid);
+      allow create, update: if (col == 'users' || col == 'test_users') && me(uid)
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000;
     }
 
     // arena: herkes okur (rakip bulmak ve sıralama için), yalnız sahibi yazar
