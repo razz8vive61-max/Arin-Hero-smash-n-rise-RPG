@@ -10,7 +10,7 @@ let ALS={day:-1,used:0,buy:0,cl:[]};try{const v=JSON.parse(localStorage.getItem(
 const alsSave=()=>{try{localStorage.setItem("arin_arena",JSON.stringify(ALS));}catch(e){}};
 const alsDay=()=>{if(ALS.day!==aDay()){ALS.day=aDay();ALS.used=0;ALS.buy=0;alsSave();}};
 const aLeft=()=>{alsDay();return AFREE+ALS.buy-ALS.used;};
-const aOpen=()=>!!(PROG&&PROG.open&&PROG.open[0]);
+const aOpen=()=>!!(window.__evA||PROG&&PROG.open&&PROG.open[0]);
 const ARN={on:false,t:0,o:null,e:null,res:null,back:null,me:null,opps:null,st:"",err:"",rk:null,rkT:0,log:null,view:"",rfT:0,busy:false};window.ARN=ARN;
 // ---- kendi Arin'inin kopyası (rakiplerin karşısına bu çıkar) ----
 // gerçek saniyelik hasar: savaşta verdiğin hasar ölçülür (kombolar, özel vuruşlar dahil); veri yoksa formülden tahmin
@@ -151,7 +151,7 @@ renderPanel=(o=>function(k){if(k!=="etk"||EV!=="arn")return o.apply(this,argumen
  if(top>=0)bd.scrollTop=top;})(renderPanel);
 setInterval(()=>{if(UIP.k==="etk"&&EV==="arn"){const t=PAN.etk.querySelector("[data-at]");if(t)t.textContent=mmss(aCycLeft());}},1000);
 // açılış duyurusu: Uruşa bitince bir kez
-{let was=aOpen();setInterval(()=>{const n=aOpen();if(n&&!was){setTimeout(()=>banner(L2("Arena açıldı!","Arena unlocked!"),L2("Etkinlik sekmesinde başka oyuncularla dövüş","Fight other players in the Events tab")),3200);}was=n;},2000);}
+{let was=aOpen();setInterval(()=>{const n=aOpen();if(n&&!was&&!window.__evA){setTimeout(()=>banner(L2("Arena açıldı!","Arena unlocked!"),L2("Etkinlik sekmesinde başka oyuncularla dövüş","Fight other players in the Events tab")),3200);}was=n;},2000);}
 {const css=document.createElement("style");css.textContent=`
  .evc.ar{background:linear-gradient(100deg,#8a1d2c,#2a0d18);border-color:#ffb070}.ar .ea{background:radial-gradient(circle at 50% 50%,rgba(255,120,80,.5),transparent 66%)}.ar .ea:after{content:"⚔";position:absolute;left:0;right:0;top:50%;margin-top:-30px;text-align:center;font:900 52px/60px system-ui;color:#ffe0b0;text-shadow:0 0 18px rgba(255,140,80,.9),0 3px 0 #5a1a0c}
  .albg{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;font-weight:900;font-family:var(--fN);color:#1b1029;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000));border:2px solid rgba(255,255,255,.85);box-shadow:0 0 12px var(--c),0 3px 0 rgba(0,0,0,.45)}

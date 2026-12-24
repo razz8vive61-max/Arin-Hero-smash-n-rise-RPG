@@ -200,6 +200,13 @@ rep1('gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);','gl.uniform1f(PS.u.uRk,q.
 rep1('gl.uniform4fv(PX.u.uB,q.I.B);','gl.uniform4fv(PX.u.uB,q.I.B);if(kn&&!ov)kanL(PX,0.62);')
 rep1('if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);','if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);if(kn&&!ov)kanL(PW,0.9);')
 rep1('gl.useProgram(PS.p);setLit(PS,shOn);const rk=','gl.useProgram(PS.p);setLit(PS,shOn);const kn=ENV._k>0.01,kanL=(Q,a)=>{const E=ENV._e;for(const[u,k]of[["uSky","skyL"],["uGnd","gnd"],["uSun","sun"]])gl.uniform3fv(Q.u[u],ENV[k].map((v,i)=>v+(E[k][i]*(a>0.95?1.08:1)-v)*a));gl.uniform1f(Q.u.uAmb,ENV.amb+(E.amb-ENV.amb)*a);};const rk=')
+# küçük harita: taş menüyle aynı çerçeve ve yeni harita renkleri
+rep1('const pal=THEMES.map(th=>{','const pal=THEMES.map((th,ri)=>{')
+rep1('o:mulc(g,0.55),l:hex(th.lm.c[1])};});','...(window.__mmP&&__mmP(ri)||{}),o:mulc(g,0.55),l:hex(th.lm.c[1]),...(window.__mmP&&__mmP(ri)||{})};});')
+rep1('else if(t===GR)col=mulc(q.g,0.6);','else if(t===GR)col=q.r||mulc(q.g,0.6);')
+rep1('oc.lineWidth=6;oc.strokeStyle="#2c1a42";','const mF=window.__mmF?__mmF():null;oc.lineWidth=mF?10:6;oc.strokeStyle=mF?mF.a:"#2c1a42";')
+rep1('gr.addColorStop(0,"#ffe38a");gr.addColorStop(1,"#b9801f");oc.lineWidth=3.5;','gr.addColorStop(0,mF?mF.b:"#ffe38a");gr.addColorStop(1,mF?mF.c:"#b9801f");oc.lineWidth=mF?5:3.5;')
+rep1('oc.fillStyle="#432a5c";oc.strokeStyle="#e5b843";oc.lineWidth=2;','if(mF){for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;if(k===2)continue;const X=cx+Math.cos(a)*(R+2),Z=cy+Math.sin(a)*(R+2);oc.save();oc.translate(X,Z);oc.rotate(Math.PI/4);oc.fillStyle=mF.a;oc.fillRect(-5.5,-5.5,11,11);oc.fillStyle=mF.q;oc.fillRect(-3.5,-3.5,7,7);oc.restore();}}oc.fillStyle=mF?mF.p:"#432a5c";oc.strokeStyle=mF?mF.b:"#e5b843";oc.lineWidth=2;')
 rep1('SK.submitStatic(m,p.M,null);}}','SK.submitStatic(m,p.M,p.tint||null);}}')
 rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<4.5)return noise(uv*0.18)*0.3;":""}')
 rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<4.5){hgt=0.0;vec3 cA=vec3(0.545,0.376,0.274),cB=vec3(0.452,0.292,0.232),cC=vec3(0.350,0.218,0.200),cD=vec3(0.610,0.436,0.314),cE=vec3(0.285,0.180,0.172),cP=vec3(0.455,0.345,0.280),cS=vec3(0.56,0.46,0.62);float rs=1.0;

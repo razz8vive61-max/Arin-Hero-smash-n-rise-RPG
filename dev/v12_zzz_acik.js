@@ -4,6 +4,10 @@
  let all=true,god=false;try{all=localStorage.getItem("arin_acik")!=="0";}catch(e){}
  if(all){secOpenN=()=>3;secNR=()=>3;gateBlocks=()=>false;ptOpen=()=>true;
   gateState=(o=>r=>r+1<ACTIVE_REGIONS?"open":o(r))(gateState);}
+ // bütün etkinlikler görev ve seviye beklemeden açık (Kule, Arena, biletler, teklifler, rünler)
+ let eva=true;try{eva=localStorage.getItem("arin_evall")!=="0";}catch(e){}window.__evA=eva;
+ if(eva){const it=setInterval(()=>{if(!MAP)return;clearInterval(it);if(!HASW()){CHEST.own.staff=true;saveChest();equip("staff");}
+  if(!RUN.on){RUN.on=true;for(const id of["atk0","hp0","critd0","as0","ms0","crit0"])runAdd(id);runSync();}evDot();},500);}
  // Kan Ayı denemede kendiliğinden başlamaz (menüden açılır; "şimdi başlat" düğmesi yine çalışır)
  let kan=false;try{kan=localStorage.getItem("arin_kanoto")==="1";}catch(e){}
  window.__kanOff=()=>!kan;
@@ -20,6 +24,7 @@
    if(!e){spawnGuardian(r);e=ENEMIES.find(q=>q.boss&&q.r===r)||bornPend(r);if(e)e.tst=true;}if(!e)return;
    for(let d=6;d<14;d++)for(let k=0;k<16;k++){const a=Math.PI/2+k/16*6.283,X=e.x+Math.cos(a)*d,Z=e.z+Math.sin(a)*d;if(free(X,Z)&&regionOf(X,Z)===r){P.x=X;P.z=Z;P.spd=0;cam.x=X;cam.z=Z;return;}}});
   mk(kan?L2("Kan Ayı: saatinde başlıyor (kapat)","Blood Moon: on schedule (turn off)"):L2("Kan Ayı: KAPALI (aç)","Blood Moon: OFF (turn on)"),()=>{kan=!kan;KAN.force=0;try{localStorage.setItem("arin_kanoto",kan?"1":"0");}catch(e){}pan.classList.remove("show");banner(kan?L2("Kan Ayı saatinde başlayacak","Blood Moon on schedule"):L2("Kan Ayı kapandı","Blood Moon off"),"");});
+  mk(eva?L2("Etkinlikler: hepsi açık (görevlerle açılsın)","Events: all open (lock behind quests)"):L2("Etkinlikler: görevle açılıyor (hepsini aç)","Events: quest locked (open all)"),()=>{try{localStorage.setItem("arin_evall",eva?"0":"1");}catch(e){}location.reload();});
   mk(YZG?L2("Haritalar: eski görünüme dön","Maps: old look"):L2("Haritalar: yeni görünüme geç","Maps: new look"),()=>{try{localStorage.setItem("arin_yz",YZG?"0":"1");}catch(e){}location.reload();});
   mk(all?L2("Harita kilitlerini geri getir","Bring map locks back"):L2("5 haritayı da tamamen aç","Open all 5 maps"),()=>{try{localStorage.setItem("arin_acik",all?"0":"1");}catch(e){}location.reload();});
  }).observe(pan,{childList:true});
