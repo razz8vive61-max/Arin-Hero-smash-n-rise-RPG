@@ -3,6 +3,11 @@
 paket.py ONCEKI.aab CANLI_KLASOR CIKTI.aab SURUM KOD [ADMOB_UYGULAMA BIRIM_SANDIK BIRIM_KENAR]
 Reklam kimlikleri verilmezse Google'in TEST reklamlari kalir."""
 import sys,re,os,json,zipfile
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'simge'));from yap import simgeler,acilis
+SM={'base/'+k:v for k,v in simgeler().items()};used=set()
+def sm(n,d):
+    if n in SM:used.add(n);return SM[n]
+    return acilis(d) if n.startswith('base/res/') and n.endswith('/splash.png') else d
 old,live,out,ver,code=sys.argv[1:6];ads=sys.argv[6:9];code=int(code)
 P='base/assets/public/';zi=zipfile.ZipFile(old);oh=zi.read(P+'index.html').decode()
 h=open(live+'/index.html',encoding='utf8').read()
@@ -45,6 +50,7 @@ for d,_,fs in os.walk(live):
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as zo:
     for e in zi.infolist():
         if e.filename.startswith('META-INF/') or (e.filename.startswith(P) and e.filename not in(P+'cordova.js',P+'cordova_plugins.js')):continue
-        zo.writestr(e,m if e.filename.endswith('base/manifest/AndroidManifest.xml') else zi.read(e),compress_type=e.compress_type)
-    for k in sorted(new):zo.writestr(zipfile.ZipInfo(k,(2026,1,1,0,0,0)),new[k],compress_type=zipfile.ZIP_DEFLATED)
+        zo.writestr(e,m if e.filename.endswith('base/manifest/AndroidManifest.xml') else sm(e.filename,zi.read(e)),compress_type=e.compress_type)
+    for k in sorted(new):zo.writestr(zipfile.ZipInfo(k,(2026,1,1,0,0,0)),sm(k,new[k]),compress_type=zipfile.ZIP_DEFLATED)
+assert used==set(SM),set(SM)-used
 print(out,round(os.path.getsize(out)/1e6),'MB',ver,code,'reklam:','GERCEK' if ads else 'TEST')

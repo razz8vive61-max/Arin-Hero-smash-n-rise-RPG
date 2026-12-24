@@ -204,6 +204,11 @@ rep1('gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);','gl.uniform1f(PS.u.uRk,q.
 rep1('gl.uniform4fv(PX.u.uB,q.I.B);','gl.uniform4fv(PX.u.uB,q.I.B);if(kn&&!ov)kanL(PX,0.62);')
 rep1('if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);','if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);if(kn&&!ov)kanL(PW,0.9);')
 rep1('gl.useProgram(PS.p);setLit(PS,shOn);const rk=','gl.useProgram(PS.p);setLit(PS,shOn);const kn=ENV._k>0.01,kanL=(Q,a)=>{const E=ENV._e;for(const[u,k]of[["uSky","skyL"],["uGnd","gnd"],["uSun","sun"]])gl.uniform3fv(Q.u[u],ENV[k].map((v,i)=>v+(E[k][i]*(a>0.95?1.08:1)-v)*a));gl.uniform1f(Q.u.uAmb,ENV.amb+(E.amb-ENV.amb)*a);};const rk=')
+# zemin gürültüsü: telefon ekran kartlarında komşu kareler aynı köşeye farklı değer veriyor, çizgiler basamak gibi kırılıyordu.
+# Yalnız tam sayılarla çalışan (24 bite sığan) karma her kartta aynı sonucu verir.
+rep1('float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
+ 'vec4 m289(vec4 x){return x-floor(x/289.0)*289.0;}vec4 perm(vec4 x){return m289((x*34.0+1.0)*x);}\nfloat hash(vec2 p){vec4 i=m289(vec4(floor(p+0.5),0.0,0.0));return fract((perm(vec4(perm(i.xxxx).x+i.y)).x+0.5)/289.0);}\nfloat noise(vec2 p){vec2 b=floor(p),f=p-b;f=f*f*(3.0-2.0*f);vec4 i=m289(vec4(b,b+1.0));vec4 h=perm(vec4(perm(i.xzxz).xy,perm(i.xzxz).xy)+i.yyww);h=fract((h+0.5)/289.0);vec2 m=mix(h.xz,h.yw,f.x);return mix(m.x,m.y,f.y);}')
+rep1('if(rw.xp)gainXP(rw.xp);else if(rw.g){','if(window.__qrw&&__qrw(r,i,rw));else if(rw.xp)gainXP(rw.xp);else if(rw.g){')
 # küçük harita: taş menüyle aynı çerçeve ve yeni harita renkleri
 rep1('const pal=THEMES.map(th=>{','const pal=THEMES.map((th,ri)=>{')
 rep1('o:mulc(g,0.55),l:hex(th.lm.c[1])};});','...(window.__mmP&&__mmP(ri)||{}),o:mulc(g,0.55),l:hex(th.lm.c[1]),...(window.__mmP&&__mmP(ri)||{})};});')
