@@ -52,6 +52,8 @@ i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z
 out = out[:i0] + '}}' + out[i1+3:]
 # silah yükseltme görevleri yerine yetenek görevleri
 rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
+# hasar yazıları: yeni görünümde kendi çizimi
+rep1('f.sd=Math.random()<0.5?-1:1;}if(f.num){', 'f.sd=Math.random()<0.5?-1:1;}if(window.YFLT&&window.YFLT(f))continue;if(f.num){')
 # kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
 rep1(',smoothstep(0.32,0.5,bw)*0.5);a=cov*', ',smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*')
 rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));')
