@@ -1,7 +1,7 @@
 // ================= v16: beş harita — yeni sunak ve ziggurat tapınak, belirgin görev yerleri, yaratık gölgeleri ve kenar ışığı =================
 // Yeni görünüm açıkken çalışır; renkler ve biçimler haritanın stilinden (STY) gelir.
 if(YZG&&BIGM&&MSHAPE&&window.__y15){
- const{H,poly,body,win,withPal,rgA,STY,NR,mesa,crysB,mush}=window.__y15,W1=[1,1,1],GD=[H("#e0a93c"),H("#b67c28"),H("#8a5a1e")];
+ const{H,poly,body,win,withPal,rgA,STY,NR,mesa,crysB,mush,roofP}=window.__y15,W1=[1,1,1],GD=[H("#e0a93c"),H("#b67c28"),H("#8a5a1e")];
  let TRM,PLA,PL2,TL,TLD,TQ,GLW,RF,SLAB,SLD,TOP,ROCK,BAND;const sync=()=>{({TRM,PL:PLA,PL2,TL,TLD,TQ,GLW,RF,SLAB,SLD,TOP,ROCK,BAND}=window.__y15.C);};
  const mk=(fn,r=0)=>{const mb=new MB();mb.smooth=false;withPal(r,()=>{sync();fn(mb);});return upload(mb);};sync();
  const flame=(mb,x,y,z,s=1)=>{mb.cyl(x,y,z,0.17*s,0.3*s,0.17*s,8,GD[1],true,0,K12.dark);mb.cyl(x,y+0.13*s,z,0.23*s,0,0.62*s,7,K12.fire,false,1);mb.cyl(x+0.06*s,y+0.13*s,z+0.07*s,0.13*s,0,0.42*s,6,K12.fire2,false,1);};
@@ -51,26 +51,40 @@ if(YZG&&BIGM&&MSHAPE&&window.__y15){
   mb.bbox(-0.42,3.45,-w,0.42,4.05,w,0.06,TRM[0],PLA[0],PLA[1]);mb.box(-0.45,3.6,-w,0.45,3.8,w,TL,TL,TLD);for(let k=0;k<5;k++)mb.box(-0.42,4.05,-w+w*2*(k+0.28)/5,0.42,4.3,-w+w*2*(k+0.72)/5,TRM[0],TRM[1],TRM[2]);if(r===4)mb.box(-0.4,4.3,-w*0.95,0.4,4.35,w*0.95,TOP,TOP);
   mb.box(-0.9,-0.06,-w,0.9,0.04,w,TRM[1],TRM[2]);},r),GFS=[];
  // ---- görev taşları: iri sekizgen kaide, dolu çerçeve; sönükken kehribar, yanınca turkuaz ----
- const ped=(rim,em)=>mk(mb=>{const t=H(rim);const k1=H("#3a2230"),k2=H("#553240");mb.cyl(0,0,0,1.02,0.98,0.08,8,k1,true,0,k2);mb.cyl(0,0.08,0,0.82,0.78,0.1,8,k1,true,0,k1);mb.cyl(0,0.18,0,0.74,0.74,0.045,8,t,true,em,t);mb.cyl(0,0.2,0,0.54,0.54,0.05,8,TRM[2],true,0,H("#f0d8b4"));for(let k=0;k<4;k++){const a=k*1.571+0.785;mb.box(Math.cos(a)*0.84-0.06,0.08,Math.sin(a)*0.84-0.06,Math.cos(a)*0.84+0.06,0.26,Math.sin(a)*0.84+0.06,t,t,t,em);}}),
-  gem=(c,d)=>mk(mb=>{const a=H(c),b=H(d);mb.cyl(0,0,0,0.27,0,0.46,4,a,false,1);mb.cyl(0,-0.34,0,0,0.27,0.34,4,b,false,1);});
- const PO=ped("#ff8a1e",1),PN=ped("#35e0cf",1),GO=gem("#ffa02e","#d2561a"),GN=gem("#9ff7ea","#22b3a6");
+ // kaide haritanın kendi taşından; sönükken altın oluk, yanınca haritanın parlak rengi
+ const ped=(r,lit)=>mk(mb=>{const g=lit?TQ:mulc(GD[0],0.92),e=lit?1:0.35,G=(q,y,h,c,t)=>mb.cyl(0,y,0,q,q*0.96,h,6,c,true,0,t);G(1.04,0,0.1,ROCK[0],ROCK[2]);G(0.9,0.09,0.13,PLA[1],TRM[1]);for(let k=0;k<6;k++){const a=(k+0.5)*1.0472,x=Math.cos(a)*0.8,z=Math.sin(a)*0.8;mb.xf(M4.chain(M4.T(x,0.2,z),M4.Ry(-a)));mb.bbox(-0.07,0,-0.16,0.07,0.1,0.16,0.03,TRM[0],TRM[1],TRM[2]);mb.xf(null);}
+   mb.cyl(0,0.215,0,0.68,0.68,0.02,6,g,true,e,g);mb.cyl(0,0.23,0,0.57,0.57,0.025,6,SLAB[0],true,0,lit?mulc(SLAB[0],1.12):mulc(SLAB[0],0.96));},r),
+  gem=(r,lit)=>mk(mb=>{const a=lit?TQ:GD[0],b=lit?mulc(TQ,0.68):GD[1],e=lit?1:0.55;mb.cyl(0,0,0,0.25,0,0.46,4,a,false,e);mb.cyl(0,-0.34,0,0,0.25,0.34,4,b,false,e);},r),
+  LZ=f=>{const m={};return(r,l)=>m[r*2+l]||(m[r*2+l]=f(r,l));},PD=LZ(ped),GM=LZ(gem);
  // mühür: tapınağın önünde yere gömülü büyük disk
  const SEALF=r=>mk(mb=>{const D=(r,y,c,e=0)=>mb.cyl(0,y,0,r,r,0.012,24,c,true,e,c);mb.cyl(0,0,0,1.42,1.36,0.07,16,PL2[1],true,0,TRM[1]);D(1.22,0.07,TQ,1);D(1.13,0.076,mulc(TRM[0],0.95));D(0.72,0.082,TQ,1);D(0.64,0.088,PLA[0]);for(let k=0;k<8;k++){mb.xf(M4.chain(M4.T(0,0.09,0),M4.Ry(k/8*6.283)));mb.box(-0.045,0,0.78,0.045,0.012,1.06,GD[0],GD[0],null,0.6);}mb.xf(null);D(0.3,0.095,GD[0],0.7);},r),SEALS=[];
- B12.well=(o=>function(mb,ob,i,j){o(mb,ob,i,j);if(rgA(i,j)<0)return;sync();const{x,z}=ob;mb.xf(null);mb.cyl(x,0.3,z,0.6,0.6,0.02,14,H("#1fa69e"),true,1,H("#2bc4b8"));mb.cyl(x,0.31,z,0.34,0.34,0.02,12,H("#8ff3e6"),true,1,H("#8ff3e6"));
+ B12.well=(o=>function(mb,ob,i,j){if(rgA(i,j)<0)return o(mb,ob,i,j);sync();const{x,z}=ob;mb.smooth=false;
+  for(let y=0;y<2;y++)for(let k=0;k<10;k++){const a=(k+y*0.5)/10*6.283;mb.xf(M4.chain(M4.T(x+Math.cos(a)*0.8,y*0.23,z+Math.sin(a)*0.8),M4.Ry(-a+Math.PI/2)));mb.bbox(-0.25,0,-0.15,0.25,0.225,0.15,0.04,y?TRM[0]:PLA[0],(k+y)%2?PLA[0]:PL2[0],PLA[1]);}mb.xf(null);
+  // çatı kuyunun arkasında durur: su önden görünür
+  const zc=z-0.62;for(const s of[-1,1]){mb.bbox(x+s*0.86-0.13,0,zc-0.13,x+s*0.86+0.13,0.35,zc+0.13,0.03,TRM[0],TRM[1],TRM[2]);mb.cyl(x+s*0.86,0.3,zc,0.085,0.075,1.6,6,K12.wood);}
+  mb.xf(M4.chain(M4.T(x-0.88,1.5,zc),M4.Rz(-Math.PI/2)));mb.cyl(0,0,0,0.055,0.055,1.76,6,K12.woodL);mb.cyl(0,0.66,0,0.11,0.11,0.44,8,K12.rope);mb.xf(null);
+  const RW=4,HX=1.08;for(const s of[1,-1])for(let k=0;k<RW;k++){const t0=k/RW,t1=(k+1)/RW,z0=zc+s*0.74*(1-t0),z1=zc+s*0.74*(1-t1),y0=1.78+0.5*t0,y1=1.78+0.5*t1+0.05;for(let q=0;q<7;q++){const u0=x-HX+2*HX*q/7,u1=x-HX+2*HX*(q+1)/7-0.03;mb.quad([u0,y0+0.05,z0+s*0.05],[u1,y0+0.05,z0+s*0.05],[u1,y1,z1],[u0,y1,z1],mulc((q+k)%2?TL:TLD,s>0?1.06:0.9),[x,0,zc]);if(s>0)mb.quad([u0,y0-0.03,z0+0.05],[u1,y0-0.03,z0+0.05],[u1,y0+0.05,z0+0.05],[u0,y0+0.05,z0+0.05],mulc(TLD,0.75),[x,1,zc-3]);}}
+  mb.bbox(x-HX-0.06,2.27,zc-0.09,x+HX+0.06,2.42,zc+0.09,0.03,TRM[0],TRM[1],TRM[2]);for(const s of[-1,1])mb.tri([x+s*(HX-0.05),1.8,zc-0.7],[x+s*(HX-0.05),1.8,zc+0.7],[x+s*(HX-0.05),2.27,zc],K12.wood,[x,1.9,zc]);
+  mb.cyl(x+1.05,0,z+0.62,0.17,0.22,0.3,8,K12.wood,true,0,K12.dark);mb.cyl(x,0.3,z,0.6,0.6,0.02,14,H("#1fa69e"),true,1,H("#2bc4b8"));mb.cyl(x,0.31,z,0.34,0.34,0.02,12,H("#8ff3e6"),true,1,H("#8ff3e6"));
   for(let k=0;k<12;k++){const a=k/12*6.283;mb.box(x+Math.cos(a)*0.86-0.05,0.36,z+Math.sin(a)*0.86-0.05,x+Math.cos(a)*0.86+0.05,0.5,z+Math.sin(a)*0.86+0.05,TQ,TQ,TQ,1);}})(B12.well);
+ // orta boss inleri ve büyük mekânlar: sivri kaya yerine haritanın basamaklı kayası
+ {const RM=rockMesh,sw=fn=>{rockMesh=function(mb,x,y,z,rx,ry,rz,c,sd,snow,...a){sync();if(ry<0.62)return RM(mb,x,y,z,rx,ry,rz,snow?TOP:mulc(ROCK[sd%3],1.05),sd,null,...a);mb.smooth=false;mesa(mb,x,y,z,Math.max(rx,rz)*0.95,ry*0.9,rng(sd*7+3),ROCK[sd%3],TOP);};try{fn();}finally{rockMesh=RM;}};
+  for(const k of["inkaya","inark","selale","magara"])if(B12[k])B12[k]=(o=>function(mb,ob,i,j){if(rgA(ob.x,ob.z)<0)return o(mb,ob,i,j);sw(()=>o(mb,ob,i,j));})(B12[k]);}
+ // büyük iskelet ve donmuş şelale: yuvarlak yerine köşeli yüzeyler
+ for(const k of["iskelet","selale"])if(B12[k])B12[k]=(o=>function(mb,ob,i,j){if(rgA(ob.x,ob.z)<0)return o(mb,ob,i,j);const sp=mb.sph;Object.defineProperty(mb,"smooth",{get:()=>false,set(){},configurable:true});mb.sph=function(x,y,z,a,b,c,col,ls,lo,...q){return sp.call(this,x,y,z,a,b,c,col,Math.min(ls||4,5),Math.min(lo||7,8),...q);};try{o(mb,ob,i,j);}finally{delete mb.smooth;delete mb.sph;mb.smooth=false;}})(B12[k]);
  const near=(x,z,d)=>Math.hypot(x-cam.x,z-(cam.z-3))<d;
  // her haritanın bulmaca yerleri: [ad, bulmaca, bölüm, konum işlevi]
  const pzL=r=>r?[["puz",PZR[r].puz,1],["seal",PZR[r].seal,2]]:[["well",PUZ.well,1],["seal",PUZ.seal,2]],secO=r=>r?SR[r]:SECO,posQ=(r,q,i)=>r?pPos(q,i):pzPos(q,i),hint=(r,id,q)=>r?pHint(id,q):pzHint(id,q);
  const qAct=(r,id)=>{const s=chCur(r);return!!(s&&s.k==="puz"&&s.at===id);},qFin=(r,id)=>!qAct(r,id)&&CHN.i[r]>(r?(id==="puz"?7:16):(id==="well"?5:13));
  gateParts=(o=>function(){const p=o();if(!MAP||ARN.on||ZG.on)return p;const tt=performance.now()/1000;
   if(SHR&&near(SHR.x,SHR.z,24))p.push([ALT,M4.T(SHR.x,0,SHR.z),W1]);
-  for(const q of p){const s=GFR.indexOf(q[0]);if(s>=0&&s<NR)q[0]=GFS[s]||(GFS[s]=GFN(s));}
+  for(const q of p){const s=GFR.indexOf(q[0]);if(s>=0&&s<NR)q[0]=GFS[s]||(GFS[s]=GFN(s));else if(GLF.indexOf(q[0])===2)q[2]=[0.62,0.52,0.52];}
   for(let i=p.length-1;i>=0;i--)if(p[i][0]===PED12||p[i][0]===PEL12){const m=p[i][1];if(rgA(m[12],m[14])>=0)p.splice(i,1);}
   for(let r=0;r<NR;r++){const g=MAP.regions[r],L=g.L,tx=L.x+L.F/2,tz=L.y+L.F/2;if(Math.abs(cam.x-g.ox-N/2)>N/2+28||Math.abs(cam.z-g.oz-N/2)>N/2+28)continue;
    if(near(tx,tz,30)){const k=L.F/8;p.push([TMPS[r]||(TMPS[r]=TMPF(r)),k===1?M4.T(tx,0,tz):M4.chain(M4.T(tx,0,tz),M4.S(k,k,k)),W1]);}
    for(const[id,q,sc]of pzL(r)){if(sc>=secO(r)||!near(q.p.x,q.p.z,24))continue;const act=qAct(r,id),fin=qFin(r,id),hi=act?hint(r,id,q):-1;if(id==="seal")p.push([SEALS[r]||(SEALS[r]=SEALF(r)),M4.T(q.p.x,0.01,q.p.z),W1]);
-    for(let i=0;i<q.n;i++){const[x,z]=posQ(r,q,i),on=fin||q.on[i]&&(act||q.won),u=0.5+0.5*Math.sin(tt*6),k=i===hi?1.3+u*0.7:act?1+0.18*Math.sin(tt*3+i):0.92;p.push([on?PN:PO,M4.T(x,0,z),[k,k,k]]);
-     if(!fin)p.push([on?GN:GO,M4.chain(M4.T(x,1.45+Math.sin(tt*2+i*1.6)*0.1,z),M4.Ry(tt*1.4+i)),[k,k,k]]);}}}
+    for(let i=0;i<q.n;i++){const[x,z]=posQ(r,q,i),on=fin||q.on[i]&&(act||q.won),u=0.5+0.5*Math.sin(tt*6),k=i===hi?1.3+u*0.7:act?1+0.18*Math.sin(tt*3+i):0.92;p.push([PD(r,on?1:0),M4.T(x,0,z),[k,k,k]]);
+     if(!fin)p.push([GM(r,on?1:0),M4.chain(M4.T(x,1.45+Math.sin(tt*2+i*1.6)*0.1,z),M4.Ry(tt*1.4+i)),[k,k,k]]);}}}
   return p;})(gateParts);
  // görev yerinde ışık huzmesi ve parıltı (gizli sandık görevinde yer söylenmez)
  let bm=null,qt=0;

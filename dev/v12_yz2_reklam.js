@@ -1,6 +1,6 @@
 // ================= v12: ödüllü reklamlar — yalnız oyuncu isterse. Gerçek reklam window.ArinAds ile bağlanacak (Capacitor/AdMob) =================
 // window.ArinAds.rewarded() → Promise<boolean> (izlendi mi). Yoksa test sürümünde sahte reklam; canlıda reklam düğmeleri hiç görünmez.
-const AD_LIM=[5,5,5,5,5,5,2],AD_OFF=50;
+const AD_LIM=[5,5,5,5,5,5,2],AD_OFF=Infinity;// kenar teklifinde günlük sınır yok
 let ADS={day:"",c:[0,0,0,0,0,0,0],off:0};try{const v=JSON.parse(localStorage.getItem("arin_ads")||"null");if(v&&v.c)Object.assign(ADS,v);}catch(e){}
 const saveAds=()=>{try{localStorage.setItem("arin_ads",JSON.stringify(ADS));}catch(e){}};
 const adDay=()=>{const t=SHAPI.today();if(ADS.day!==t){ADS.day=t;ADS.c=[0,0,0,0,0,0,0];ADS.off=0;saveAds();}};

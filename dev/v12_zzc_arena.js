@@ -121,7 +121,7 @@ const aBad=/amk|aq\b|orospu|piç|pic\b|sik|yarra|göt|got\b|ibne|fuck|shit|bitch
 evHome=(o=>function(){const h=o();if(!aOpen())return h;const me=ARN.me,t=me?`${aLgName(me.lg)} · ${me.cp|0} ${L2("puan","pts")}`:L2("Başka oyuncuların Arin'leriyle dövüş","Fight other players' Arins");
  return evCard("arn","ar",L2("Arena","Arena"),t+` · <em>${aLeft()}/${AFREE+ALS.buy}</em>`,[L2("GİR","ENTER")],aLeft()>0)+h;})(evHome);
 function aHTML(){const me=ARN.me,c=aCycLeft(),hd=`<div class="evb"><u class="b back">‹</u><div><b>Arena</b><small>${L2("Döngü bitimine","Cycle ends in")} <u data-at>${mmss(c)}</u></small></div></div>`;
- if(PROF.nick.charAt(0)==="#")return hd+`<div class="anm"><b>${L2("Arenada görünecek adını seç","Choose your arena name")}</b><div class="nkrow"><input id="anin" maxlength="16" placeholder="${L2("Adın","Your name")}"><b class="save asv">${L2("Kaydet","Save")}</b></div><small class="aer"></small></div>`;
+ if(PROF.nick.charAt(0)==="#")return hd+`<div class="anm">${window.ANMH?ANMH():""}<b>${L2("Arenada görünecek adını seç","Choose your arena name")}</b><div class="nkrow"><input id="anin" maxlength="16" placeholder="${L2("Adın","Your name")}"><b class="save asv">${L2("Kaydet","Save")}</b></div><small class="aer"></small></div>`;
  if(!me)return hd+`<div class="anl">${ARN.st==="err"?L2("Sunucuya bağlanılamadı. İnternetini kontrol et.","Couldn't reach the server. Check your connection.")+`<div class="big12 g arty" style="margin-top:12px">${L2("TEKRAR DENE","RETRY")}</div>`:L2("Arena yükleniyor…","Loading arena…")}</div>`;
  const left=aLeft(),cb=ABUY,can=ALS.buy<ABUYMAX;
  const rk=ARN.rk,ri=rk?rk.findIndex(x=>x.id===CLD.uid):-1;

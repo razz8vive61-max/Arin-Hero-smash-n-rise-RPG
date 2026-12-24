@@ -1,21 +1,21 @@
 // ================= v13: güncelleme tablosu — yeni sürümden sonra oyuna ilk girişte bir kez gösterilir =================
-const WN={v:"2.1.1",
- tr:["Level Pass ve S Pass ekranlarındaki görüntü hatası düzeltildi",
-  "Rün sistemi yenilendi: 3 aynı seviye rün bas, sonuç şansa bağlı. Oranlar rün ekranındaki <b>!</b> düğmesinde",
-  "Asaya yeni ateş topu, meteor ve büyü efektleri",
-  "Performans iyileştirmeleri: grafik kalitesi telefona göre otomatik ayarlanıyor, donmalar azaldı",
-  "Oyun açıkken ekran artık kapanmıyor",
-  "Ekran sarsıntısı kaldırıldı",
-  "Arena'ya yeni menü: sıralama, ödül tablosu, paketler ve oyuncu vitrini",
-  "Küçük hata düzeltmeleri"],
- en:["Fixed the Level Pass and S Pass screens",
-  "New rune system: press 3 runes of the same tier for a chance-based result. Odds are behind the <b>!</b> button on the rune screen",
-  "New fireball, meteor and spell effects for the staff",
-  "Performance improvements: graphics adjust to your phone, fewer freezes",
-  "The screen no longer turns off while the game is open",
-  "Screen shake removed",
-  "New Arena menu: rankings, rewards, packs and player showcases",
-  "Minor bug fixes"]};
+const WN={v:"2.2.0",
+ tr:["5 harita baştan yapıldı: yeni zemin, taş yollar, evler, tapınaklar ve kayalıklar",
+  "11 yeni yaratık ve inlerinde bekleyen 5 orta boy boss",
+  "Hareketli yeni giriş ekranı ve yeni vitrin: Arin her silahı ustası gibi tutuyor",
+  "Oyuna müzik ve ses efektleri geldi",
+  "Yeni Arena: taş arena, seyirciler, VS ekranı, tanrı kartları ve intikam",
+  "Tanrıların Kulesi'nin içi yenilendi, her 12 katta başka bölge",
+  "Yeni menüler, yenilgi ekranı ve sandık kartları",
+  "Performans iyileştirmeleri ve hata düzeltmeleri"],
+ en:["All 5 maps rebuilt: new ground, stone roads, houses, temples and cliffs",
+  "11 new creatures and 5 mid-size bosses waiting in their lairs",
+  "New animated title screen and new showcase: Arin holds every weapon like a master",
+  "Music and sound effects added",
+  "New Arena: stone arena, crowd, VS screen, god cards and revenge",
+  "Tower of the Gods rebuilt inside, a new region every 12 floors",
+  "New menus, defeat screen and chest cards",
+  "Performance improvements and bug fixes"]};
 (function(){let seen="";try{seen=localStorage.getItem("arin_wn")||"";}catch(e){}if(seen===WN.v)return;
  const t=setInterval(()=>{try{
   if(document.getElementById("intro")||!MAP||window.__uip||invOpen||(typeof modalOpen!=="undefined"&&modalOpen))return;clearInterval(t);

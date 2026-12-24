@@ -272,6 +272,11 @@ anchor='"Hançer": "Dagger",'
 assert anchor in out
 out=out.replace(anchor,anchor+''.join(' %s: %s,'%(json.dumps(k,ensure_ascii=False),json.dumps(v,ensure_ascii=False)) for k,v in tr.items()),1)
 
+rep1('    mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076")', '    if(window.YPST&&YPST(mb,x,z))continue;mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076")')
+# harita adı İngilizcede noktalı İ olmasın
+rep1('.name.toLocaleUpperCase("tr");oc.font=', '.name.toLocaleUpperCase(window.LANG==="en"?"en":"tr");oc.font=')
+# ipuçları "Yenilikler" penceresi kapanınca çıkar
+rep1(' if(TUTON||busyUI)return;\n if(!TUT.move)', ' if(TUTON||busyUI||document.getElementById("wnew"))return;\n if(!TUT.move)')
 # v18: giriş ekranı — kullanıcının Arin videosu (tex/intro.mp4, kesintisiz döner), çarparak inen logo, taş çubuk. Hareketler CSS ile: oyun yüklenirken takılmaz
 _i0=out.index('<div class="stg s2">');_i1=out.index('<div class="skip">',_i0)
 _sp=''.join('<i style="left:%d%%;--d:%.2fs;--t:%.2fs;--x:%dpx;--s:%.1fpx"></i>'%((k*37+7)%100,-(k*0.83)%5,3.2+(k*0.61)%2.6,(k*53)%90-45,3+(k*1.7)%4) for k in range(22))
