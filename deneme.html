@@ -2318,9 +2318,9 @@ function drawOverlay(){oc.setTransform(odpr,0,0,odpr,0,0);oc.clearRect(0,0,W,H);
   const mF=window.__mmF?__mmF():null;oc.lineWidth=mF?10:6;oc.strokeStyle=mF?mF.a:"#2c1a42";oc.beginPath();oc.arc(cx,cy,R+2,0,7);oc.stroke();
   const gr=oc.createLinearGradient(0,cy-R,0,cy+R);gr.addColorStop(0,mF?mF.b:"#ffe38a");gr.addColorStop(1,mF?mF.c:"#b9801f");oc.lineWidth=mF?5:3.5;oc.strokeStyle=gr;oc.beginPath();oc.arc(cx,cy,R+1,0,7);oc.stroke();
   oc.save();oc.translate(cx,cy);oc.rotate(-P.yaw+Math.PI);oc.fillStyle="#ffb02e";oc.strokeStyle="#4a2a00";oc.lineWidth=1.5;oc.beginPath();oc.moveTo(0,-7);oc.lineTo(5,5);oc.lineTo(0,2.5);oc.lineTo(-5,5);oc.closePath();oc.fill();oc.stroke();oc.restore();
-  const nm=(THEMES[CURR<0?0:CURR]||THEMES[0]).name.toLocaleUpperCase(window.LANG==="en"?"en":"tr");oc.font="900 10px Cinzel,serif";const tw=oc.measureText(nm).width+16,ty=cy+R-2;
-  if(mF){for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;if(k===2)continue;const X=cx+Math.cos(a)*(R+2),Z=cy+Math.sin(a)*(R+2);oc.save();oc.translate(X,Z);oc.rotate(Math.PI/4);oc.fillStyle=mF.a;oc.fillRect(-5.5,-5.5,11,11);oc.fillStyle=mF.q;oc.fillRect(-3.5,-3.5,7,7);oc.restore();}}oc.fillStyle=mF?mF.p:"#432a5c";oc.strokeStyle=mF?mF.b:"#e5b843";oc.lineWidth=2;oc.beginPath();oc.roundRect?oc.roundRect(cx-tw/2,ty,tw,17,4):oc.rect(cx-tw/2,ty,tw,17);oc.fill();oc.stroke();
-  oc.fillStyle="#ffe08a";oc.textAlign="center";oc.textBaseline="middle";oc.fillText(nm,cx,ty+9);}}
+  const nm=(THEMES[CURR<0?0:CURR]||THEMES[0]).name.toLocaleUpperCase(window.LANG==="en"?"en":"tr");oc.font="900 10px Cinzel,serif";const tw=oc.measureText(nm).width+16,ty=cy+R-2,nx=Math.min(cx,innerWidth-5-tw/2);
+  if(mF){for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;if(k===2)continue;const X=cx+Math.cos(a)*(R+2),Z=cy+Math.sin(a)*(R+2);oc.save();oc.translate(X,Z);oc.rotate(Math.PI/4);oc.fillStyle=mF.a;oc.fillRect(-5.5,-5.5,11,11);oc.fillStyle=mF.q;oc.fillRect(-3.5,-3.5,7,7);oc.restore();}}oc.fillStyle=mF?mF.p:"#432a5c";oc.strokeStyle=mF?mF.b:"#e5b843";oc.lineWidth=2;oc.beginPath();oc.roundRect?oc.roundRect(nx-tw/2,ty,tw,17,4):oc.rect(nx-tw/2,ty,tw,17);oc.fill();oc.stroke();
+  oc.fillStyle="#ffe08a";oc.textAlign="center";oc.textBaseline="middle";oc.fillText(nm,nx,ty+9);}}
  // v10: menzil çemberi (yay ve asa takılıyken Arin'in ayağının altında)
  if(!mapOpen&&!(typeof invOpen!=="undefined"&&invOpen)&&PL.dead<=0&&(EQ==="bow"||EQ==="staff")&&HASW()){const rg=curAtk().range;oc.beginPath();
   for(let i=0;i<=48;i++){const a=i/48*6.2832,q=toScreen([P.x+Math.sin(a)*rg,0.06,P.z+Math.cos(a)*rg]);if(i===0)oc.moveTo(q[0],q[1]);else oc.lineTo(q[0],q[1]);}
@@ -9078,6 +9078,9 @@ if(YZG){
 @keyframes qok{50%{box-shadow:0 0 11px rgba(150,255,110,.9)}}
 body.qsn #quest u{display:none}
 body.inv #qstrip,body.uopen #qstrip,body.mapo #qstrip,body.zig #qstrip,body.arn #qstrip{display:none}`;document.head.appendChild(c2);qOpen=false;updQuestUI();
+ // muhafız can çubuğu görünürken ortadaki yazı onun altına iner (adlar üst üste binmesin)
+ {const f=()=>{const on=+bossEl.style.opacity>0;document.body.classList.toggle("bss",on);if(on)document.documentElement.style.setProperty("--bsb",Math.round(bossEl.getBoundingClientRect().bottom+12)+"px");};new MutationObserver(f).observe(bossEl,{attributes:true,attributeFilter:["style"]});f();
+  const c=document.createElement("style");c.textContent="body.bss #toast{top:var(--bsb)!important}#bossbar{width:min(70vw,300px,calc(100vw - 148px))!important}";document.head.appendChild(c);}
  // başlangıç sandığından kılıç da çıkar
  if(!SORDER.includes("sword"))SORDER.splice(1,0,"sword");
 }
