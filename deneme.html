@@ -6657,7 +6657,7 @@ window.PKT=(()=>{
  // ---- teklifler ----
  const ofOn=k=>{const o=PK.of[k];return o&&!o.b&&now()<o.t+OF_MS;},ofList=()=>can()?["c5","c4","c3","c2","st"].filter(ofOn):[];
  const ready=k=>window.__evA?true:k==="st"?HASW()&&CHN.i[0]>=1||PROG.open[0]:PROG.open[OFF[k].r-1]&&(k!=="c4"&&k!=="c5"||rOn());
- const calm=()=>!(invOpen||modalOpen||mapOpen||chestOpen||UIP.k||CINE||window.__freeze||window.__uip||TUTON||ZG.on||adBusy||AO.ask||PL.dead>0||(chopEl&&chopEl.classList.contains("show"))||ySheet.classList.contains("show"))&&!ENEMIES.some(e=>e.state==="chase"||e.state==="attack"||(e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<6));
+ const free=()=>!(invOpen||modalOpen||mapOpen||chestOpen||CINE||window.__freeze||window.__uip||TUTON||ZG.on||adBusy||AO.ask||PL.dead>0||(chopEl&&chopEl.classList.contains("show"))||ySheet.classList.contains("show")),calm=()=>!UIP.k&&free()&&!ENEMIES.some(e=>e.state==="chase"||e.state==="attack"||(e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<6));
  let calmT=0;function ofTick(){if(!can()||!MAP)return;for(const k in OFF)if((!PK.of[k]||window.__evA&&now()>=PK.of[k].t+OF_MS)&&ready(k)){PK.of[k]={t:now(),b:0,pop:window.__evA?1:0};calmT=0;save();}
   const n=ofList().filter(k=>!PK.of[k].pop);if(!n.length)return;calmT=calm()?calmT+1:0;if(calmT<5)return;for(const k of n)PK.of[k].pop=1;save();setTab("pkt");}
  // ---- günlük ----
@@ -6689,12 +6689,12 @@ window.PKT=(()=>{
   else if(!r.fk&&r.why!=="cancel")note(L2("Satın alınamadı","Purchase failed"),L2("Para çekilmediyse biraz sonra tekrar dene. Çekildiyse paketin birazdan kendiliğinden gelir.","If you were not charged, try again in a moment. If you were, your pack will arrive by itself shortly.")+`<br><small style="opacity:.55">${String(r.msg||"").replace(/[<>&]/g,"").slice(0,110)}</small>`),need=true,nT=10;
   draw();}
  // yarım kalan ödemeler: açılışta, oyuna dönünce ve Play haber verince bakılır; her seferinde bir ödül verilir
- async function recover(f){if(rec||busy||!window.ArinPay||!MAP||window.CLD&&CLD.hold||!f&&!calm())return false;rec=true;let ok=false;
-  try{const L=await ArinPay.owned();if(busy||window.CLD&&CLD.hold||!f&&!calm())return false;need=false;
+ async function recover(f){if(rec||busy||!window.ArinPay||!MAP||window.CLD&&CLD.hold||!f&&!free())return false;rec=true;let ok=false;
+  try{const L=await ArinPay.owned();if(busy||window.CLD&&CLD.hold||!f&&!free())return false;need=false;
    for(const q of L){if(!q.paid||DN[q.id])continue;if(PK.tk.includes(q.token)){if(!KEEP(q.id)||!q.ack)done(q.id,q.token,0);continue;}if(!item(q.id,true))continue;if(ok){need=true;break;}ok=give(q.id,q.token);if(!KEEP(q.id)||!q.ack)done(q.id,q.token,6000);}
    if(ok)draw();}catch(e){need=true;nT=60;console.warn("odeme",e&&e.message||e);}finally{rec=false;}return ok;}
- setInterval(()=>{if(nT>0){nT--;return;}if(need&&window.ArinPay)recover();},1000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)need=true;});setTimeout(()=>{if(window.ArinPay&&ArinPay.onUpdate)ArinPay.onUpdate(()=>{need=true;nT=0;});},0);
+ let hk=false;setInterval(()=>{if(!hk&&window.ArinPay){hk=true;ArinPay.onUpdate(()=>{need=true;nT=0;});}if(nT>0){nT--;return;}if(need&&window.ArinPay)recover();},1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)need=true;});
  function fake(it,id){return new Promise(res=>{const d=document.createElement("div");d.id="fakepay";d.innerHTML=`<div class="fb"><small>${L2("DENEME · GERÇEK PARA ÇEKİLMEZ","TEST · NO REAL MONEY")}</small><b>${it.nm}</b><em>${price(id,it.p)}</em><div><u class="no">${L2("Vazgeç","Cancel")}</u><u class="ok">${L2("Satın al","Buy")}</u></div></div>`;document.body.appendChild(d);d.addEventListener("pointerdown",e=>e.stopPropagation());
   d.querySelector(".no").onclick=()=>{d.remove();res(false);};d.querySelector(".ok").onclick=()=>{d.remove();res(true);};});}
  function pop(t,h,cb){yOpen(`<h3 style="margin:4px 0 4px;text-align:center">${t}</h3><div class="pkl c">${h}</div><div class="big12 g">${L2("TAMAM","OK")}</div>`);const f=()=>{yClose();cb();};ySheet.querySelector(".big12").onclick=f;ySheet.querySelector(".sx").onclick=f;}
