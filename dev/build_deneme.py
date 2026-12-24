@@ -209,6 +209,10 @@ rep1('gl.useProgram(PS.p);setLit(PS,shOn);const rk=','gl.useProgram(PS.p);setLit
 rep1('float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
  'vec4 m289(vec4 x){return x-floor(x/289.0)*289.0;}vec4 perm(vec4 x){return m289((x*34.0+1.0)*x);}\nfloat hash(vec2 p){vec4 i=m289(vec4(floor(p+0.5),0.0,0.0));return fract((perm(vec4(perm(i.xxxx).x+i.y)).x+0.5)/289.0);}\nfloat noise(vec2 p){vec2 b=floor(p),f=p-b;f=f*f*(3.0-2.0*f);vec4 i=m289(vec4(b,b+1.0));vec4 h=perm(vec4(perm(i.xzxz).xy,perm(i.xzxz).xy)+i.yyww);h=fract((h+0.5)/289.0);vec2 m=mix(h.xz,h.yw,f.x);return mix(m.x,m.y,f.y);}')
 rep1('if(rw.xp)gainXP(rw.xp);else if(rw.g){','if(window.__qrw&&__qrw(r,i,rw));else if(rw.xp)gainXP(rw.xp);else if(rw.g){')
+# uzun harita adları ekranın sağından taşmasın
+rep1('tw=oc.measureText(nm).width+16,ty=cy+R-2;','tw=oc.measureText(nm).width+16,ty=cy+R-2,nx=Math.min(cx,innerWidth-5-tw/2);')
+rep1('oc.roundRect(cx-tw/2,ty,tw,17,4):oc.rect(cx-tw/2,ty,tw,17)','oc.roundRect(nx-tw/2,ty,tw,17,4):oc.rect(nx-tw/2,ty,tw,17)')
+rep1('oc.fillText(nm,cx,ty+9);','oc.fillText(nm,nx,ty+9);')
 # küçük harita: taş menüyle aynı çerçeve ve yeni harita renkleri
 rep1('const pal=THEMES.map(th=>{','const pal=THEMES.map((th,ri)=>{')
 rep1('o:mulc(g,0.55),l:hex(th.lm.c[1])};});','...(window.__mmP&&__mmP(ri)||{}),o:mulc(g,0.55),l:hex(th.lm.c[1]),...(window.__mmP&&__mmP(ri)||{})};});')

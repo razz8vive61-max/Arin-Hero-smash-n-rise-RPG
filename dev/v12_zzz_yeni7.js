@@ -48,6 +48,9 @@ if(YZG){
 @keyframes qok{50%{box-shadow:0 0 11px rgba(150,255,110,.9)}}
 body.qsn #quest u{display:none}
 body.inv #qstrip,body.uopen #qstrip,body.mapo #qstrip,body.zig #qstrip,body.arn #qstrip{display:none}`;document.head.appendChild(c2);qOpen=false;updQuestUI();
+ // muhafız can çubuğu görünürken ortadaki yazı onun altına iner (adlar üst üste binmesin)
+ {const f=()=>{const on=+bossEl.style.opacity>0;document.body.classList.toggle("bss",on);if(on)document.documentElement.style.setProperty("--bsb",Math.round(bossEl.getBoundingClientRect().bottom+12)+"px");};new MutationObserver(f).observe(bossEl,{attributes:true,attributeFilter:["style"]});f();
+  const c=document.createElement("style");c.textContent="body.bss #toast{top:var(--bsb)!important}#bossbar{width:min(70vw,300px,calc(100vw - 148px))!important}";document.head.appendChild(c);}
  // başlangıç sandığından kılıç da çıkar
  if(!SORDER.includes("sword"))SORDER.splice(1,0,"sword");
 }
