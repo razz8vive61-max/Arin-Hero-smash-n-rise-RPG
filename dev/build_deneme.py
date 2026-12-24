@@ -52,6 +52,8 @@ i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z
 out = out[:i0] + '}}' + out[i1+3:]
 # silah yükseltme görevleri yerine yetenek görevleri
 rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
+# arenada küçük harita çizilmez
+rep1('document.body.classList.contains("uopen")||PL.dead>0||!mmCanvas;', 'document.body.classList.contains("uopen")||PL.dead>0||!mmCanvas||(YZG&&window.ARN&&window.ARN.on);')
 # hasar yazıları: yeni görünümde kendi çizimi
 rep1('f.sd=Math.random()<0.5?-1:1;}if(f.num){', 'f.sd=Math.random()<0.5?-1:1;}if(window.YFLT&&window.YFLT(f))continue;if(f.num){')
 # kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
