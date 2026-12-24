@@ -17,7 +17,7 @@ window.CHFX=(()=>{
  #chop.fx .fp{animation-name:chrise}#chop.fx .fp.sx{animation-name:chrise,sgl}
  @keyframes chrise{0%{transform:translateY(46px) scale(.25);opacity:0;filter:brightness(4)}55%{opacity:1}100%{transform:none;opacity:1;filter:brightness(1)}}`;document.head.appendChild(css);
  let raf=0;
- function open({box,t,res,hc,lv,img,show}){cancelAnimationFrame(raf);const one=res.length===1,S=lv==="s",hot=lv!=="n",lvl=S?7:Math.min(6,t),pw=lvl/7,low=SETS.q===0;
+ function open({box,t,res,hc,lv,img,show}){cancelAnimationFrame(raf);if(window.__ses)window.__ses("sandik",{r:lv==="s"?.92:1});const one=res.length===1,S=lv==="s",hot=lv!=="n",lvl=S?7:Math.min(6,t),pw=lvl/7,low=SETS.q===0;
   // en değerli ödülün rengi: ışık patlamadan önce o renge döner
   const bc=S?"#ff5a2a":hot?(res.find(q=>q.hot)||res[0]).c:hc,c1=/^#[0-9a-f]{6}$/i.test(bc)?bc:hc,GO="#ffd27a",WH="#fff4d8";
   const im=new Image();im.src=img;box.classList.add("fx","show");box.innerHTML="";box.appendChild(cv);

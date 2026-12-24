@@ -2,7 +2,7 @@
 """index.html'den deneme.html üretir: ayrı kayıt alanı (canlı oyunu etkilemez) + dev/v11_*.js yamaları."""
 import json, os, re, glob, sys
 LIVE = len(sys.argv) > 1 and sys.argv[1] == 'live'
-TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js', 'v12_zzz_perfhud.js'}
+TEST_ONLY = {'v11_z_harita.js', 'v11_z_hediye.js', 'v12_z_deneme.js', 'v12_zzz_perfhud.js', 'v12_zzz_acik.js'}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dev', 'base.html'), encoding='utf-8').read()
@@ -52,6 +52,10 @@ i0 = out.index('  if(e.elite){const h=toScreen([e.x,ETYPE[e.t].hpY*e.sc+0.25,e.z
 out = out[:i0] + '}}' + out[i1+3:]
 # silah yükseltme görevleri yerine yetenek görevleri
 rep1('const CYC=["kill","elite","camp","type","wup","kill","stat","elite","type","camp","kill","wup"];', 'const CYC=["kill","elite","camp","type","stat","kill","stat","elite","type","camp","kill","stat"];')
+# arenada küçük harita çizilmez
+rep1('document.body.classList.contains("uopen")||PL.dead>0||!mmCanvas;', 'document.body.classList.contains("uopen")||PL.dead>0||!mmCanvas||(YZG&&window.ARN&&window.ARN.on);')
+# hasar yazıları: yeni görünümde kendi çizimi
+rep1('f.sd=Math.random()<0.5?-1:1;}if(f.num){', 'f.sd=Math.random()<0.5?-1:1;}if(window.YFLT&&window.YFLT(f))continue;if(f.num){')
 # kapalı bölümlerin sisi (zemin dokusunun alfa kanalı) ve zemin süsleri
 rep1(',smoothstep(0.32,0.5,bw)*0.5);a=cov*', ',smoothstep(0.32,0.5,bw)*0.5);vec2 pw=p+(vec2(noise(p*0.55+tt*0.06),noise(p*0.55+17.3-tt*0.05))-0.5)*3.0;float sec=smoothstep(0.2,0.8,1.0-texture2D(uGD,pw/uMS).a);cov=max(cov,sec*1.9);fc=mix(fc,vec3(1.1,1.02,0.89)*(0.82+0.36*nA),sec);a=cov*')
 rep1('.filter(c=>c.out);', '.filter(c=>c.out||(window.SECFOGS&&c.regs.some(q=>SECFOGS[q])));')
@@ -148,6 +152,88 @@ rep1('function loop(t){if(needResize){needResize=false;resize();}const dt=Math.m
 rep1('const d=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz);const key=ci+","+cj;', 'const d0=Math.hypot((ci+0.5)*CH-px,(cj+0.5)*CH-pz),d=d0<14.5?d0:Math.max(14.5,Math.min(d0,Math.hypot((ci+0.5)*CH-px-(P.vx||0)*1.5,(cj+0.5)*CH-pz-(P.vz||0)*1.5)+2));const key=ci+","+cj;')
 rep1('ov=document.getElementById("ov"),oc=ov.getContext("2d");', 'ov=document.getElementById("ov");let oc=ov.getContext("2d");')
 rep1('let budget=need.length&&need[0][0]<22?8:4;', 'let budget=sBud(need.length?need[0][0]:99);')
+# Arin modeline anime dövüş klipleri (x_*) eklendi: önbellek yenilensin
+assert out.count('{arin:2,')==2
+out = out.replace('{arin:2,', '{arin:4,')
+# yaratıklar 18–24 sn'de, teker teker doğar (10 sn çok hızlıydı)
+rep1('e.state="dead";e.respawn=10;fxDeath(e);', 'e.state="dead";e.respawn=18+Math.random()*6;fxDeath(e);')
+# kampın ortasında savaşan oyuncu yeniden doğmayı kilitlemesin: yer bulunamazsa daha geniş alanda aranır, yine olmazsa evine doğar
+rep1('if(!ok){e.respawn=1;continue;}}', 'if(!ok){for(let k=0;k<16&&!ok;k++){const a=Math.random()*6.283,rr=1.5+Math.random()*4.5,nx=e.camp.x+Math.cos(a)*rr,nz=e.camp.z+Math.sin(a)*rr;if(Math.hypot(nx-P.x,nz-P.z)>=1.8&&free(nx,nz)){sx=nx;sz=nz;ok=true;}}}}')
+# yaratıklar vurulmadan saldırmaz (boss, muhafız ve Arena rakibi hariç); vurulanın kampındakiler gelebilir (v12_zzq_duzelt3.js)
+rep1('if(e.state==="idle"){if(dP<4&&PL.dead===0){', 'if(e.state==="idle"){if(dP<4&&PL.dead===0&&(e.boss||e.tg||e.rv)){')
+# AUTO'da yaratık seçiliyse Arin başka türü hedef almaz (üstüne gelen hariç)
+rep1('if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;', 'if(!tg){let bs=1e9;for(const e of ENEMIES){if(e.state==="dead"||e.rise>0)continue;if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;')
+# ===== v14: orta boss'lar (dev/v12_a_yaratik.js, v12_zzs_inler.js) =====
+rep1('if((e.boss||e.tg)&&window.BOSSA)BOSSA(e);', 'if((e.boss||e.tg||e.mid)&&window.BOSSA)BOSSA(e);')
+rep1('else if(dP<=T.range+0.1){', 'else if(dP<=T.range+(e.rx||0)+0.1){')
+rep1('if(dP>T.range+0.5)e.state="chase";', 'if(dP>T.range+(e.rx||0)+0.5)e.state="chase";')
+rep1('if(e.boss){if(e.state!=="ret2"&&Math.hypot(e.x-e.hx,e.z-e.hz)>14)', 'if(e.boss||e.mid){if(e.state!=="ret2"&&(Math.hypot(e.x-e.hx,e.z-e.hz)>(e.mid?9:14)||(e.mid&&(e.state==="return"||(e.state!=="idle"&&Math.hypot(P.x-e.hx,P.z-e.hz)>13)))))')
+rep1('if(dP<0.55&&dP>0){const push=(0.55-dP);', 'const pR=e.mid?1.15:e.boss?1.2:0.55;if(dP<pR&&dP>0){const push=Math.min(0.12,pR-dP);')
+rep1('if(e.state==="dead"||e.boss)continue;const near=', 'if(e.state==="dead"||e.boss||e.mid)continue;const near=')
+rep1('if(!(e.elite||e.boss||e.tg)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);', 'if(!(e.elite||e.boss||e.tg||e.mid)||e.state==="dead")continue;const s=toScreen([e.x,0.05,e.z]);')
+rep1('const R=ppm*(e.boss?0.67*e.sc:e.tg?0.6*e.sc:0.75);', 'const R=ppm*(e.boss?0.67*e.sc:e.mid?1.7:e.tg?0.6*e.sc:0.55*e.sc);')
+rep1('if(e.tg||e.boss||e.elite){oc.fillStyle=e.tg?"#c77dff":e.boss?"#ff7a2e":"#ffd35a";', 'if(e.tg||e.boss||e.mid||e.elite){oc.fillStyle=e.tg?"#c77dff":e.boss?"#ff7a2e":e.mid?"#ff3d7f":"#ffd35a";')
+rep1('oc.arc(ex,ez,e.boss?4:3.2,0,7)', 'oc.arc(ex,ez,e.boss||e.mid?4.4:3.2,0,7)')
+rep1('showHp:0,boss:true,sc:2.7,', 'showHp:0,boss:true,sc:3.45,rx:1.4,')
+rep1('if(window.AUTOK&&AUTO.on&&!AUTOK(e)&&e.state!=="chase"&&e.state!=="attack")continue;', 'if(((window.AUTOK&&!AUTOK(e))||e.mid)&&AUTO.on&&e.state!=="chase"&&e.state!=="attack")continue;')
+# v14: boss'lar yerden kendi boyları kadar aşağıdan yavaşça çıkar; ini kapalı orta boss haritada işaretli
+rep1('rs=e.rise>0?Math.min(1,e.rise/0.7):0,sink=', 'rl=e.riseT>0&&e.rise>0?Math.min(1,e.rise/e.riseT):0,rs=!rl&&e.rise>0?Math.min(1,e.rise/0.7):0,sink=rl?rl*rl*(3-2*rl)*M3.H[name]*sc*1.08:')
+rep1('for(const e of ENEMIES){if(e.state==="dead"||COV[e.r]>0.5)continue;const ex=px(e.x),ez=pz(e.z);if(Math.hypot(ex-cx,ez-cy)>R)continue;', 'for(const e of window.MIDMK?ENEMIES.concat(MIDMK()):ENEMIES){if(e.state==="dead"||COV[e.r]>0.5)continue;const ex=px(e.x),ez=pz(e.z);if(Math.hypot(ex-cx,ez-cy)>R)continue;')
+# v14: sahne (kamera animasyonu) sürerken dünya durur; yalnız yerden çıkanlar hareket eder
+rep1('for(const e of ENEMIES){const T=ETYPE[e.t];e.flash=', 'for(const e of ENEMIES){if(CINE&&!(e.rise>0))continue;const T=ETYPE[e.t];e.flash=')
+rep1(' if(PL.hp<PL.hpMax)PL.hp=Math.min(PL.hpMax,PL.hp+PL.regen*dt);', ' if(PL.hp<PL.hpMax&&!CINE)PL.hp=Math.min(PL.hpMax,PL.hp+PL.regen*dt);')
+rep1('if(PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())', 'if(!CINE&&PL.target&&PL.atkCd<=0&&P.atk<=0&&HASW())')
+rep1(' if(P.atk>0){P.atk+=dt*ST_as()', ' if(P.atk>0&&!CINE){P.atk+=dt*ST_as()')
+# v15: Uruşa'nın oyun tarzı zemini (mat, düz renk kum katmanları; keskin kenarlı yol)
+rep1('const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;', 'const YZG=(()=>{try{return __LS.getItem("arin_yz")!=="0";}catch(e){return true;}})();\nconst VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;')
+rep1('SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:null);continue;}','BLB.push(e);SK.submit(e._sk,M,e.flash>0?[1.55,1.42,1.3]:window.__crT?__crT(e):null);continue;}')
+rep1('e.flash>0?[1.55,1.42,1.3]:window.__crT','e.flash>0?(window.__crT&&__crT(e)||[1.1,1.0,0.92]).map(v=>v*1.42):window.__crT')
+rep1('WC*0.85,wdepth)*uTint;','WC*0.85,wdepth)*uTint;${YZG?"if(rA>2.5&&rA<3.5)col*=vec3(0.40,0.52,0.48);":""}')
+rep1('GATEP=gateParts();propsSubmit();const ens=[];','GATEP=gateParts();propsSubmit();const ens=[];BLB.length=0;')
+rep1('function render(t){placeMenu();','const BLB=[];// bu karede çizilen yaratıklar (gölge için)\nfunction render(t){placeMenu();')
+rep1('draw(PT.shadow,M4.chain(M4.T(P.x,0.02,P.z),M4.S(1,1,0.85)),[0,0,0],0.16);','draw(PT.shadow,M4.chain(M4.T(P.x,0.02,P.z),M4.S(1,1,0.85)),[0,0,0],0.16);if(window.__blob)__blob(BLB);')
+rep1('try{PS=prog(SVS,SFS,["aP","aN","aU","aJ","aW"],LIT.concat(["uB"]))','const SFR=YZG?SFS.replace("uniform float uTorch;","uniform float uTorch;uniform float uRk;").replace("*fr*0.55;","*fr*0.55;{float rm=smoothstep(0.40,0.80,1.0-max(dot(n,v),0.0));c+=uRk*vec3(1.0,0.86,0.66)*rm*(0.26+0.30*clamp(n.y+0.35,0.0,1.0));}").replace("c=mix(vec3(lu),c,1.08);","c=mix(vec3(lu),c,1.08+0.12*uRk);"):SFS;try{PS=prog(SVS,SFR,["aP","aN","aU","aJ","aW"],LIT.concat(["uB","uRk"]))')
+rep1('PX=prog(SVS,SFS.replace(','PX=prog(SVS,SFR.replace(')
+rep1('LIT.concat(["uB","uDis","uDc"])','LIT.concat(["uB","uDis","uDc","uRk"])')
+rep1('gl.useProgram(PS.p);setLit(PS,shOn);','gl.useProgram(PS.p);setLit(PS,shOn);const rk=!ov&&window.__rk?__rk():0;gl.uniform1f(PS.u.uRk,rk);')
+rep1('gl.useProgram(PX.p);setLit(PX,shOn);','gl.useProgram(PX.p);setLit(PX,shOn);gl.uniform1f(PX.u.uRk,rk);')
+rep1('SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:null);m3Weapon(Mh);chars=[];}GATEP','SK.submit(M3.hero,Mh,P.flash>0?[2.2,1.3,1.2]:window.__rk&&__rk()?[1.17,1.12,1.07]:null);m3Weapon(Mh);chars=[];}GATEP')
+rep1('gl.uniform4fv(PS.u.uB,q.I.B);','gl.uniform4fv(PS.u.uB,q.I.B);gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);')
+# Kanlı Ay: Arin ve yaratıklar kendi ışığının çoğunu korur, yalnız çevre kızarır
+rep1('gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);','gl.uniform1f(PS.u.uRk,q.I===M3.hero?rk*1.8:rk);if(kn&&!ov)kanL(PS,q.I===M3.hero?1:0.62);')
+rep1('gl.uniform4fv(PX.u.uB,q.I.B);','gl.uniform4fv(PX.u.uB,q.I.B);if(kn&&!ov)kanL(PX,0.62);')
+rep1('if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);','if(WQ.length){gl.useProgram(PW.p);setLit(PW,shOn);if(kn&&!ov)kanL(PW,0.9);')
+rep1('gl.useProgram(PS.p);setLit(PS,shOn);const rk=','gl.useProgram(PS.p);setLit(PS,shOn);const kn=ENV._k>0.01,kanL=(Q,a)=>{const E=ENV._e;for(const[u,k]of[["uSky","skyL"],["uGnd","gnd"],["uSun","sun"]])gl.uniform3fv(Q.u[u],ENV[k].map((v,i)=>v+(E[k][i]*(a>0.95?1.08:1)-v)*a));gl.uniform1f(Q.u.uAmb,ENV.amb+(E.amb-ENV.amb)*a);};const rk=')
+# zemin gürültüsü: telefon ekran kartlarında komşu kareler aynı köşeye farklı değer veriyor, çizgiler basamak gibi kırılıyordu.
+# Yalnız tam sayılarla çalışan (24 bite sığan) karma her kartta aynı sonucu verir.
+rep1('float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
+ 'vec4 m289(vec4 x){return x-floor(x/289.0)*289.0;}vec4 perm(vec4 x){return m289((x*34.0+1.0)*x);}\nfloat hash(vec2 p){vec4 i=m289(vec4(floor(p+0.5),0.0,0.0));return fract((perm(vec4(perm(i.xxxx).x+i.y)).x+0.5)/289.0);}\nfloat noise(vec2 p){vec2 b=floor(p),f=p-b;f=f*f*(3.0-2.0*f);vec4 i=m289(vec4(b,b+1.0));vec4 h=perm(vec4(perm(i.xzxz).xy,perm(i.xzxz).xy)+i.yyww);h=fract((h+0.5)/289.0);vec2 m=mix(h.xz,h.yw,f.x);return mix(m.x,m.y,f.y);}')
+rep1('if(rw.xp)gainXP(rw.xp);else if(rw.g){','if(window.__qrw&&__qrw(r,i,rw));else if(rw.xp)gainXP(rw.xp);else if(rw.g){')
+# küçük harita: taş menüyle aynı çerçeve ve yeni harita renkleri
+rep1('const pal=THEMES.map(th=>{','const pal=THEMES.map((th,ri)=>{')
+rep1('o:mulc(g,0.55),l:hex(th.lm.c[1])};});','...(window.__mmP&&__mmP(ri)||{}),o:mulc(g,0.55),l:hex(th.lm.c[1]),...(window.__mmP&&__mmP(ri)||{})};});')
+rep1('else if(t===GR)col=mulc(q.g,0.6);','else if(t===GR)col=q.r||mulc(q.g,0.6);')
+rep1('oc.lineWidth=6;oc.strokeStyle="#2c1a42";','const mF=window.__mmF?__mmF():null;oc.lineWidth=mF?10:6;oc.strokeStyle=mF?mF.a:"#2c1a42";')
+rep1('gr.addColorStop(0,"#ffe38a");gr.addColorStop(1,"#b9801f");oc.lineWidth=3.5;','gr.addColorStop(0,mF?mF.b:"#ffe38a");gr.addColorStop(1,mF?mF.c:"#b9801f");oc.lineWidth=mF?5:3.5;')
+rep1('oc.fillStyle="#432a5c";oc.strokeStyle="#e5b843";oc.lineWidth=2;','if(mF){for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;if(k===2)continue;const X=cx+Math.cos(a)*(R+2),Z=cy+Math.sin(a)*(R+2);oc.save();oc.translate(X,Z);oc.rotate(Math.PI/4);oc.fillStyle=mF.a;oc.fillRect(-5.5,-5.5,11,11);oc.fillStyle=mF.q;oc.fillRect(-3.5,-3.5,7,7);oc.restore();}}oc.fillStyle=mF?mF.p:"#432a5c";oc.strokeStyle=mF?mF.b:"#e5b843";oc.lineWidth=2;')
+rep1('SK.submitStatic(m,p.M,null);}}','SK.submitStatic(m,p.M,p.tint||null);}}')
+rep1('float hcheap(vec2 uv,float k){', 'float hcheap(vec2 uv,float k){${YZG?"if(k<4.5)return noise(uv*0.18)*0.3;":""}')
+rep1(' if(rg<0.5&&uURon>0.5){vec2 tu=', """ ${YZG?`if(rg<4.5){hgt=0.0;vec3 cA=vec3(0.545,0.376,0.274),cB=vec3(0.452,0.292,0.232),cC=vec3(0.350,0.218,0.200),cD=vec3(0.610,0.436,0.314),cE=vec3(0.285,0.180,0.172),cP=vec3(0.455,0.345,0.280),cS=vec3(0.56,0.46,0.62);float rs=1.0;
+  if(rg>3.5){cA=vec3(0.545,0.590,0.670);cB=vec3(0.465,0.505,0.600);cC=vec3(0.350,0.352,0.415);cD=vec3(0.605,0.645,0.715);cE=vec3(0.285,0.285,0.350);cP=vec3(0.420,0.400,0.435);cS=vec3(0.55,0.56,0.74);rs=0.45;}
+  else if(rg>2.5){cA=vec3(0.235,0.300,0.215);cB=vec3(0.215,0.222,0.222);cC=vec3(0.185,0.158,0.215);cD=vec3(0.300,0.375,0.235);cE=vec3(0.125,0.145,0.135);cP=vec3(0.285,0.280,0.225);cS=vec3(0.52,0.50,0.70);rs=0.0;}
+  else if(rg>1.5){cA=vec3(0.470,0.540,0.625);cB=vec3(0.400,0.470,0.565);cC=vec3(0.330,0.395,0.500);cD=vec3(0.545,0.605,0.680);cE=vec3(0.285,0.340,0.450);cP=vec3(0.440,0.490,0.570);cS=vec3(0.55,0.58,0.78);rs=0.0;}
+  else if(rg>0.5){cA=vec3(0.300,0.262,0.345);cB=vec3(0.248,0.212,0.302);cC=vec3(0.198,0.168,0.256);cD=vec3(0.375,0.322,0.380);cE=vec3(0.152,0.128,0.202);cP=vec3(0.322,0.280,0.328);cS=vec3(0.55,0.48,0.72);rs=1.25;}
+  vec2 w=uv+(vec2(noise(uv*0.34),noise(uv*0.34+17.3))-0.5)*3.4;float a1=noise(w*0.17+3.1)*0.68+noise(w*0.52)*0.32,a2=noise(w*0.21+41.7)*0.7+noise(w*0.6+9.0)*0.3;
+  vec3 s=cA;s=mix(s,cB,smoothstep(0.585,0.600,a1));s=mix(s,cC,smoothstep(0.700,0.715,a1));s=mix(s,cD,smoothstep(0.585,0.600,a2)*step(a1,0.585));
+  float rm=smoothstep(0.52,0.60,noise(uv*0.29+71.0))*(1.0-smoothstep(0.35,0.5,gd.r))*rs;float rl=sin(uv.y*7.5+noise(uv*0.55)*7.0+uv.x*0.5);s*=1.0+0.085*smoothstep(0.80,0.90,rl)*rm-0.075*smoothstep(0.80,0.90,-rl)*rm;
+  if(rg>1.5&&rg<2.5){vec2 v=vor(uv*0.5);s*=1.0-0.17*(1.0-smoothstep(0.018,0.040,v.y-v.x));}
+  else if(rg>2.5&&rg<3.5){float pd=noise(uv*0.42+53.0)*0.75+noise(uv*1.1+7.0)*0.25,pk=1.0-smoothstep(0.30,0.42,gd.r);s=mix(s,vec3(0.105,0.150,0.140),smoothstep(0.655,0.665,pd)*pk);s=mix(s,vec3(0.150,0.225,0.215),smoothstep(0.685,0.695,pd)*pk);s*=1.0+0.10*step(0.78,noise(uv*3.2))*(1.0-smoothstep(0.655,0.665,pd));}
+  float pq=gd.r+(noise(uv*2.1)-0.5)*0.10;s=mix(s,cE,smoothstep(0.36,0.38,pq)*0.75);s=mix(s,cP,smoothstep(0.47,0.49,pq));
+  s=mix(s,s*0.62,smoothstep(0.12,0.4,gd.g));s*=mix(vec3(1.0),cS,smoothstep(0.08,0.75,ao)*0.62);s*=1.0-0.13*smoothstep(0.52,0.66,noise(uv*0.075+vec2(uTime*0.022,uTime*0.009)));if(rg<0.5)s=mix(vec3(dot(s,vec3(0.3,0.59,0.11))),s,0.80)*vec3(0.89,0.85,0.94);return s;}`:""}
+ if(rg<0.5&&uURon>0.5){vec2 tu=""")
+# v14: dövüşe girmiş büyük düşman menzildeyse hedef odur; elle oynarken menzildeki muhafız küçüklerden önce gelir
+rep1('  if(!tg){let bs=1e9;for(const e of ENEMIES)', '  {const B=window.BIGF&&BIGF();if(B&&Math.hypot(B.x-P.x,B.z-P.z)<R0+ETYPE[B.t].r+0.4)tg=B;}\n  if(!tg){let bs=1e9;for(const e of ENEMIES)')
+rep1('const sc=(e.hp/e.hpMax)*10+d;', 'const sc=(e.hp/e.hpMax)*10+d-((e.boss||e.tg)&&!AUTO.on?50:0);')
 head = out.find('<head>') + len('<head>')
 out = out[:head] + ls + out[head:]
 
@@ -190,6 +276,50 @@ tr=json.load(open(os.path.join(ROOT,'dev','tr_en.json'),encoding='utf-8'))
 anchor='"Hançer": "Dagger",'
 assert anchor in out
 out=out.replace(anchor,anchor+''.join(' %s: %s,'%(json.dumps(k,ensure_ascii=False),json.dumps(v,ensure_ascii=False)) for k,v in tr.items()),1)
+
+rep1('    mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076")', '    if(window.YPST&&YPST(mb,x,z))continue;mb.bbox(x-0.18,0,z-0.18,x+0.18,1.5,z+0.18,0.04,hex("#8a8076")')
+# harita adı İngilizcede noktalı İ olmasın
+rep1('.name.toLocaleUpperCase("tr");oc.font=', '.name.toLocaleUpperCase(window.LANG==="en"?"en":"tr");oc.font=')
+# ipuçları "Yenilikler" penceresi kapanınca çıkar
+rep1(' if(TUTON||busyUI)return;\n if(!TUT.move)', ' if(TUTON||busyUI||document.getElementById("wnew"))return;\n if(!TUT.move)')
+# v18: giriş ekranı — kullanıcının Arin videosu (tex/intro.mp4, kesintisiz döner), çarparak inen logo, taş çubuk. Hareketler CSS ile: oyun yüklenirken takılmaz
+_i0=out.index('<div class="stg s2">');_i1=out.index('<div class="skip">',_i0)
+_sp=''.join('<i style="left:%d%%;--d:%.2fs;--t:%.2fs;--x:%dpx;--s:%.1fpx"></i>'%((k*37+7)%100,-(k*0.83)%5,3.2+(k*0.61)%2.6,(k*53)%90-45,3+(k*1.7)%4) for k in range(22))
+out=out[:_i0]+'<div class="stg s2"><div class="cam"><video muted playsinline loop preload="auto" poster="tex/intro.jpg" src="tex/intro.mp4" disablepictureinpicture></video><div class="alv"></div></div><div class="spk">'+_sp+'</div><div class="lg"><div class="hl"></div><img src="tex/logo.webp" alt="Arin Hero"><div class="sh"></div></div><div class="fl"></div><div class="ld"><div class="ldb"><i></i></div><div class="ldt">Yükleniyor…</div></div></div>\n '+out[_i1:]
+rep1('<div id="intro">', '''<style>
+#intro{background:#171114!important}
+#intro .s1{background:radial-gradient(ellipse at 50% 45%,#3a2c2a,#171114 75%);z-index:2}
+#intro .s2{display:block;background:#2a1a16 url(tex/intro.jpg) 50% 50%/cover;transition:opacity .45s}
+#intro .cam{--w:max(100vw,56.25vh);--w:max(100vw,56.25dvh);position:absolute;top:50%;left:calc((100vw - var(--w))*.38);width:var(--w);height:calc(var(--w)*1.7778);margin-top:calc(var(--w)*-.8889);transform-origin:44% 48%}
+#intro .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#intro .s2.on .cam{animation:inCam 7s cubic-bezier(.2,.6,.3,1) both,inHit .38s linear 1.72s}
+@keyframes inCam{from{transform:scale(1.13)}to{transform:scale(1)}}@keyframes inHit{0%,100%{translate:0 0}20%{translate:-5px 7px}45%{translate:5px -5px}70%{translate:-3px 3px}}
+#intro .alv{position:absolute;left:-14%;top:22%;width:72%;height:42%;background:radial-gradient(ellipse at 50% 50%,rgba(255,150,50,.75),rgba(255,90,20,.25) 42%,transparent 68%);mix-blend-mode:screen;opacity:0}
+#intro .s2.on .alv{animation:inAlv 3.58s ease-in-out infinite}@keyframes inAlv{0%,38%{opacity:.18}46%{opacity:.4}58%{opacity:.95}72%{opacity:.55}100%{opacity:.18}}
+#intro .spk{position:absolute;inset:0;overflow:hidden;pointer-events:none}#intro .spk i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd98a;box-shadow:0 0 8px 2px #ff7a22;opacity:0;animation:inSpk var(--t) linear var(--d) infinite}
+@keyframes inSpk{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}60%{opacity:.7}100%{transform:translate(var(--x),-78vh) scale(.3);opacity:0}}
+#intro .lg{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 3.6vh);width:min(88vw,58vh,560px);transform:translateX(-50%)}#intro .lg img{display:block;width:100%;opacity:0}
+#intro .s2.on .lg img{animation:inSlam .36s cubic-bezier(.55,0,.9,.5) 1.38s forwards,inPuls 2.4s ease-in-out 2.3s infinite}
+@keyframes inSlam{0%{opacity:0;transform:scale(3.4) rotate(-5deg)}35%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes inPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.022)}}
+#intro .lg .hl{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:2.2;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(ellipse,rgba(255,236,170,.95),rgba(255,170,60,.45) 35%,transparent 68%);opacity:0}
+#intro .s2.on .hl{animation:inHl .8s ease-out 1.72s forwards}@keyframes inHl{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+#intro .lg .sh{position:absolute;inset:0;-webkit-mask:url(tex/logo.webp) 0 0/100% 100%;mask:url(tex/logo.webp) 0 0/100% 100%;overflow:hidden}#intro .lg .sh:before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-14deg)}
+#intro .s2.on .sh:before{animation:inSh 3.2s ease-in-out 2.3s infinite}@keyframes inSh{0%{transform:translateX(-160%) skewX(-14deg)}38%,100%{transform:translateX(520%) skewX(-14deg)}}
+#intro .fl{position:absolute;inset:0;background:#fff3d0;opacity:0;pointer-events:none}#intro .s2.on .fl{animation:inFl .45s ease-out 1.72s}@keyframes inFl{0%{opacity:.6}100%{opacity:0}}
+#intro .ld{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 42px);width:min(78vw,340px);margin-left:calc(min(78vw,340px)/-2)}
+#intro .ldb{height:24px;box-sizing:border-box;padding:3px;border-radius:9px;background:#1a1416;border:3px solid #d9ae66;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px #1a1416,0 5px 0 #1a1416,0 10px 18px rgba(0,0,0,.45);overflow:hidden}
+#intro .ldb i{width:100%!important;transform:scaleX(0);transform-origin:0 50%;border-radius:4px;background:linear-gradient(#ffe08a,#f0a02c 55%,#b86414);box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+#intro .s2.on .ldb i{animation:inLd 4.3s ease-in-out .4s forwards}@keyframes inLd{0%{transform:scaleX(0)}45%{transform:scaleX(.52)}70%{transform:scaleX(.74)}100%{transform:scaleX(1)}}
+#intro .ldt{margin-top:-20px;position:relative;line-height:16px;color:#fff6e2;font-size:12.5px;text-shadow:0 2px 0 #1a1416,0 0 6px #1a1416}
+#intro .skip{z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);color:rgba(255,240,214,.8);text-shadow:0 1px 3px #000,0 0 6px #1a1416}
+#intro.out{transition:opacity .55s ease-in,transform .55s ease-in;transform:scale(1.25)}
+@media (min-aspect-ratio:3/4){#intro .s2{background-size:cover}#intro .s2:before{content:"";position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.6);-webkit-backdrop-filter:blur(18px) brightness(.6)}#intro .cam{--w:56.25vh;left:calc(50vw - 28.125vh)}}
+</style>
+<div id="intro">''')
+rep1('<meta charset="utf-8">', '<meta charset="utf-8"><link rel="preload" as="image" href="tex/intro.jpg"><link rel="preload" as="image" href="tex/logo.webp">')
+rep1('T.push(setTimeout(()=>{s1.classList.add("off");},2100));', 'T.push(setTimeout(()=>{s1.classList.add("off");},1650));const vd=el.querySelector("video");')
+rep1('T.push(setTimeout(()=>s2.classList.add("on"),2450));', 'T.push(setTimeout(()=>{s2.classList.add("on");try{vd.currentTime=0;const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.style.display="none";});}catch(e){}},1800));')
+rep1('t.textContent=__T("Hazır!");},5300));T.push(setTimeout(end,5700));', 't.textContent=__T("Hazır!");},6550));T.push(setTimeout(end,6950));')
 
 if LIVE:
     # canlı: gerçek kayıt alanı (önek yok), DENEME etiketi yok

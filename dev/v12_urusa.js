@@ -15,7 +15,7 @@ updBossBar=(function(o){return function(){o();let b=null;for(const e of ENEMIES)
 
 // ---- bölümler: 0 Giriş, 1 Orta (doğu), 2 Derin (kuzey ve nehrin öte yakası) ----
 const SEC_STEP=[0,4,9];// bölüm kaçıncı görevden sonra açılır
-const SEC_N=[L2("Uruşa Girişi","Urusha Outskirts"),L2("Haydut Kampı","Bandit Camp"),L2("Eski Mezarlık ve Tapınak","Old Graveyard and Temple")];
+const SEC_N=[L2("Uruşa Girişi","Urusha Outskirts"),L2("Sırtlan Yuvası","Hyena Den"),L2("Eski Mezarlık ve Tapınak","Old Graveyard and Temple")];
 let SWX=38,SWZ=23,RVX=14,WX0=12;const SEC0={x:27.5,z:26.5};
 function secAt(x,z){if(x<0||z<0||x>=N||z>=N)return -1;if(x>=SWX)return 1;if(z<SWZ)return 2;
  // nehrin batı yakası Derin bölüme bağlı (tek köprü orada)
@@ -133,9 +133,9 @@ window.V12DECO=function(mb,x0,z0){for(const d of DECO)if(d.x>=x0&&d.x<x0+CH&&d.z
 
 // ---- yaratıklar: Giriş zayıf, Orta normal, Derin güçlü ----
 const TIER12=[{hp:0.5,dm:0.5,lv:[1,2,3],g:0.8,sc:0.88},{hp:1,dm:0.85,lv:[4,5,6],g:1.2,sc:1},{hp:2,dm:1.35,lv:[7,8,9],g:1.7,sc:1.13}];
-const CAMP12=[[0,"akrep",22,36.5],[0,"akrep",18.5,41],[0,"akrep",25,40.5],[0,"cakal",33,34],[0,"cakal",30,47],[0,"cakal",18,48],[0,"akrep",35.5,48.5],[0,"cakal",15.5,30],
- [1,"haydut",44,37.5,1],[1,"haydut",48,33],[1,"haydut",41,32],[1,"balcik",41,20],[1,"haydut",46,48.5],[1,"balcik",48,21],[1,"haydut",48,8,1],[1,"balcik",41,42],
- [2,"guard",34.5,12,1],[2,"balcik",34.5,19],[2,"guard",16,18.5],[2,"guard",24,4],[2,"hayalet",18,14.5,1],[2,"balcik",13.5,20.5],[2,"hayalet",14.5,9.5]];
+const CAMP12=[[0,"cakal",22,36.5],[0,"cakal",18.5,41],[0,"akbaba",25,40.5],[0,"cakal",33,34],[0,"akbaba",30,47],[0,"cakal",18,48],[0,"cakal",35.5,48.5],[0,"akbaba",15.5,30],
+ [1,"kup",44,37.5],[1,"balcik",48,33],[1,"kup",41,32],[1,"balcik",41,20],[1,"kup",46,48.5],[1,"balcik",48,21],[1,"kup",48,8],[1,"balcik",41,42],
+ [2,"guard",34.5,12],[2,"kup",34.5,19],[2,"engerek",16,18.5],[2,"engerek",24,4],[2,"kup",18,14.5],[2,"engerek",13.5,20.5],[2,"engerek",14.5,9.5]];
 let LOCK12=[];
 function mk12(t,s,x,z,camp,el){const T=ETYPE[t],Q=TIER12[s],base=Math.min(190,T.hp),dm=Math.min(48,T.dmg),lv=Q.lv[Math.floor(Math.random()*3)],k=1+(lv-Q.lv[1])*0.12;
  const hp=Math.round(base*Q.hp*k*(el?5:1));return{t,r:0,s12:s,lv:el?Q.lv[2]+2:lv,camp,hx:x,hz:z,x,z,yaw:Math.random()*6.28,tYaw:0,spd:0,phase:Math.random()*6,hpMax:hp,hp,dmg:Math.round(dm*Q.dm*k*(el?1.7:1)),
@@ -143,10 +143,10 @@ function mk12(t,s,x,z,camp,el){const T=ETYPE[t],Q=TIER12[s],base=Math.min(190,T.
 function near12(x,z,ok){for(let r=0;r<8;r+=0.5)for(let k=0;k<16;k++){const a=k/16*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(ok(X,Z))return[X,Z];if(!r)break;}return[x,z];}
 const wk12=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z);return secAt(x,z)===s&&walk(i,j)&&walk(i+1,j)&&walk(i-1,j)&&walk(i,j+1)&&walk(i,j-1);};
 setupSpecials=(function(o){return function(){ENEMIES=ENEMIES.filter(e=>e.r!==0);const add=[];LOCK12=[];
- for(const[s,t,cx,cz,el]of CAMP12){const[x,z]=near12(cx,cz,(a,b)=>wk12(a,b,s)&&Math.hypot(a-SHR.x,b-SHR.z)>6),camp={x,z,field:null,s};
-  for(let k=0;k<5;k++){const a=k/5*6.283+Math.random()*0.5,r=k?1+Math.random()*0.6:0.2,[ex,ez]=near12(x+Math.cos(a)*r,z+Math.sin(a)*r,(p,q)=>free(p,q)&&secAt(p,q)===s);add.push(mk12(t,s,ex,ez,camp,el&&k===0));}}
+ for(const[s,t,cx,cz,el,cn=5]of CAMP12){const[x,z]=near12(cx,cz,(a,b)=>wk12(a,b,s)&&Math.hypot(a-SHR.x,b-SHR.z)>6),camp={x,z,field:null,s};
+  for(let k=0;k<cn;k++){const a=k/cn*6.283+Math.random()*0.5,r=k?(cn>5?1.5:1)+Math.random()*0.6:0.2,[ex,ez]=near12(x+Math.cos(a)*r,z+Math.sin(a)*r,(p,q)=>free(p,q)&&secAt(p,q)===s);add.push(mk12(t,s,ex,ez,camp,el&&k===0));}}
  ENEMIES=add.concat(ENEMIES);o();LOCK12=ENEMIES.filter(e=>e.r===0&&e.s12>=SECO);ENEMIES=ENEMIES.filter(e=>!(e.r===0&&e.s12>=SECO));};})(setupSpecials);
-m3Preload=(function(o){return function(){o();if(CURR<=0)for(const t of["akrep","haydut",SECO>2?"hayalet":"akrep"])if(M3.ET[t])SK.want(M3.ET[t]);};})(m3Preload);
+m3Preload=(function(o){return function(){o();if(CURR<=0)for(const t of["cakal","akbaba","sirtlan"])if(M3.ET[t])SK.want(M3.ET[t]);};})(m3Preload);
 goldFor=(function(o){return function(e){const g=o(e);return e.s12!==undefined?Math.round(g*TIER12[e.s12].g):g;};})(goldFor);
 goldEst=(function(o){return function(e){const g=o(e);return e.s12!==undefined?Math.round(g*TIER12[e.s12].g):g;};})(goldEst);
 // ilk muhafız: oyuna ısınma bölgesi olduğu için daha kısa dövüş
@@ -172,7 +172,7 @@ function gateOpen12(s){const ck=new Set();for(const g of SGATE)if(g.s===s){g.k=0
 function openSec(s){SECO=Math.max(SECO,s+1);gateOpen12(s);const add=LOCK12.filter(e=>e.s12<SECO);LOCK12=LOCK12.filter(e=>e.s12>=SECO);for(const e of add){e.state="idle";e.rise=0.7;ENEMIES.push(e);}
  buildMinimap();const g=SGATE.filter(q=>q.s===s&&q.a===secAt(P.x,P.z)||q.s===s).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],t=s===1?PL12.camp:PL12.grave;
  CINE={t:0,s,g,to:t,fx:cam.x,fz:cam.z,hit:false};joy.on=false;joy.ix=joy.iy=0;}
-update=(function(o){return function(dt){if(!CINE){o(dt);return;}const C=CINE,b0=busy;C.t+=dt;busy=true;PL.inv=Math.max(PL.inv,0.5);const fr=[cam.x,cam.z];o(dt);busy=b0;
+update=(function(o){return function(dt){if(!CINE||CINE.cut){o(dt);return;}const C=CINE,b0=busy;C.t+=dt;busy=true;PL.inv=Math.max(PL.inv,0.5);const fr=[cam.x,cam.z];o(dt);busy=b0;
  const es=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};let a=[C.fx,C.fz],x,z;// oyuncu → geçit → yeni yer → oyuncu
  if(C.t<0.8){const k=es(C.t/0.8);x=C.fx+(C.g.x-C.fx)*k;z=C.fz+(C.g.z-C.fz)*k;}else if(C.t<1.9){x=C.g.x;z=C.g.z;}else if(C.t<3.1){const k=es((C.t-1.9)/1.2);x=C.g.x+(C.to.x-C.g.x)*k;z=C.g.z+(C.to.z-C.g.z)*k;}else if(C.t<4.2){x=C.to.x;z=C.to.z;}else{const k=es((C.t-4.2)/0.9);x=C.to.x+(P.x-C.to.x)*k;z=C.to.z+(P.z-C.to.z)*k;}
  cam.x=x;cam.z=z;
@@ -183,15 +183,15 @@ update=(function(o){return function(dt){if(!CINE){o(dt);return;}const C=CINE,b0=
 // ---- görevler ----
 const PZ_N=[L2("güneş","sun"),L2("su","water"),L2("yılan","snake"),L2("yıldız","star")];
 chainFor=(function(o){const f=function(r){if(r!==0)return o(r);if(f.c0)return f.c0;return f.c0=[
- {k:"type",t:"akrep",n:12,x:L2("Kasabaya dadanan 12 akrebi yen","Defeat the 12 scorpions troubling the town")},
+ {k:"type",t:"cakal",n:12,x:L2("Kasabaya dadanan 12 çakalı yen","Defeat the 12 jackals troubling the town")},
  {k:"find",at:"cart",x:L2("Saldırıya uğrayan kervanı bul","Find the caravan that was attacked")},
  {k:"coll",n:5,tp:2,x:L2("Kervanın etrafa saçılan 5 yükünü topla","Gather the caravan's 5 scattered crates")},
  {k:"stat",n:1,x:L2("Yetenekler'den bir özelliğini yükselt","Raise one of your stats in Skills")},
- {k:"type",t:"haydut",n:20,x:L2("Kervanı soyan haydutlardan 20 tanesini yen","Defeat 20 of the bandits who robbed the caravan")},
+ {k:"type",t:"kup",n:20,x:L2("Kervandan düşen küpler lanetlenmiş! 20 Lanetli Küp kır","The caravan's urns are cursed! Smash 20 Cursed Urns")},
  {k:"puz",at:"well",x:L2("Kuru kuyunun sırrını çöz","Solve the secret of the dry well")},
- {k:"elite",n:1,tp:3,x:L2("Aralarındaki iri yarı haydudu yen","Defeat the hulking bandit among them")},
- {k:"stat",n:2,x:L2("Özelliklerini 2 kez daha yükselt","Raise your stats 2 more times")},
- {k:"def",n:45,x:L2("Haydutlar geliyor! Sunağı 45 saniye savun","Bandits are coming! Defend the altar for 45 seconds")},
+ {k:"elite",n:1,tp:3,x:L2("Sürüsünün ortasındaki iri yarı yaratığı yen","Defeat the hulking creature amid its pack")},
+ {k:"mid",n:1,tp:6,x:L2("İnindeki Sırtlan Reisi'ni yere ser","Take down the Hyena Chief in his den")},
+ {k:"def",n:45,x:L2("Sürü intikama geliyor! Sunağı 45 saniye savun","The pack wants revenge! Defend the altar for 45 seconds")},
  {k:"find",at:"grave",x:L2("Sislerin ardındaki eski mezarlığı keşfet","Discover the old graveyard beyond the mist")},
  {k:"deep",n:30,x:L2("Mezarlık ve tapınak çevresinden 30 yaratığı temizle","Clear 30 creatures around the graveyard and temple")},
  {k:"trez",tp:4,x:L2("Gizli sandığı bul: \"Suyun öte yakasında, kimsenin yürümediği yerde\"","Find the hidden chest: \"Beyond the water, where no one walks\"")},
@@ -237,7 +237,7 @@ function pzStep(id,q,i){vib(25);const[x,z]=pzPos(q,i);
  if(q.on.every(Boolean)){for(let k=0;k<4;k++){const c=pzPos(q,k);FX.push({k:"pillar",x:c[0],y:0,z:c[1],t:0,life:1.1,r:0.6});}FX.push({k:"pillar",x:q.p.x,y:0,z:q.p.z,t:0,life:1.4,r:1.4});SHAKE=Math.max(SHAKE,0.3);q.won=true;setTimeout(()=>done0(),700);}}
 const DEF={on:false,t:0,w:0};
 function defStop(all){DEF.on=false;for(const e of ENEMIES)if(e.tmp&&e.state!=="dead"){e.state="dead";e.dead=0.001;e.respawn=1e9;if(all)fxDeath(e);}}
-function defWave(n){for(let k=0;k<n;k++){for(let t=0;t<30;t++){const a=Math.random()*6.283,r=6+Math.random()*2,x=SHR.x+Math.cos(a)*r,z=SHR.z+Math.sin(a)*r;if(!free(x,z)||secAt(x,z)!==0)continue;const e=mk12(k%3===2?"cakal":"haydut",0,x,z,{x:SHR.x,z:SHR.z+2,field:null,id:-1},false);e.tmp=true;e.state="chase";e.rise=0.5;e.lv+=2;ENEMIES.push(e);break;}}}
+function defWave(n){for(let k=0;k<n;k++){for(let t=0;t<30;t++){const a=Math.random()*6.283,r=6+Math.random()*2,x=SHR.x+Math.cos(a)*r,z=SHR.z+Math.sin(a)*r;if(!free(x,z)||secAt(x,z)!==0)continue;const e=mk12(k%3===2?"akbaba":"cakal",0,x,z,{x:SHR.x,z:SHR.z+2,field:null,id:-1},false);e.tmp=true;e.state="chase";e.rise=0.5;e.lv+=2;ENEMIES.push(e);break;}}}
 // nadir hazine: açık bölümlerden birinde ara sıra belirir
 let TRZ=null,trzT=70;
 const card12=document.createElement("div");card12.id="q12";document.body.appendChild(card12);
@@ -251,7 +251,7 @@ function tick12(dt){if(!MAP||CURR!==0){if(!(CURR>0&&CURR<ACTIVE_REGIONS))card(""
   else if(s.k==="coll"){if(CHN.p[0]===0&&CRG){CRG=0;}GOODS.forEach((g,i)=>{if(CRG&(1<<i)||Math.hypot(P.x-g[0],P.z-g[1])>1.1)return;CRG|=1<<i;try{localStorage.setItem("arin_crg",String(CRG));}catch(e){}fxSparks(g[0],0.5,g[1],14,"255,205,70",4);vib(25);addFloat(g[0],1.4,g[1],L2("Yük alındı","Crate taken"),"#ffe08a",false);done0();});}
   else if(s.k==="puz"){const q=PUZ[s.at],d=Math.hypot(P.x-q.p.x,P.z-q.p.z);if(d<6.5&&!q.won){q.t+=dt;h=`<b>${L2("Taştaki yazı","The inscription")}</b><span>${q.clue}</span>${q.t>=75?`<em>${L2("İpucu: parlayan taşa bas","Hint: step on the glowing stone")}</em>`:""}`;
     let at=-1;for(let i=0;i<q.n;i++){const[x,z]=pzPos(q,i);if(Math.hypot(P.x-x,P.z-z)<0.75)at=i;}if(at>=0&&at!==q.in)pzStep(s.at,q,at);q.in=at;}}
-  else if(s.k==="def"){const d=Math.hypot(P.x-SHR.x,P.z-SHR.z);if(!DEF.on){if(d<5&&HASW()){DEF.on=true;DEF.t=0;DEF.w=0;CHN.p[0]=0;banner(L2("Sunağı savun!","Defend the altar!"),L2("Haydutlar dört yandan geliyor","Bandits are coming from all sides"));}}
+  else if(s.k==="def"){const d=Math.hypot(P.x-SHR.x,P.z-SHR.z);if(!DEF.on){if(d<5&&HASW()){DEF.on=true;DEF.t=0;DEF.w=0;CHN.p[0]=0;banner(L2("Sunağı savun!","Defend the altar!"),L2("Çakallar dört yandan geliyor","Jackals are coming from all sides"));}}
    else{PL.healCd=1;if(d<9)DEF.t+=dt;DEF.w-=dt;if(DEF.w<=0&&DEF.t<41){DEF.w=8;defWave(3);}for(const e of ENEMIES)if(e.tmp&&(e.state==="return"||e.state==="idle"))e.state="chase";CHN.p[0]=Math.min(44.9,DEF.t);
     h=`<b>${L2("Sunağı savun","Defend the altar")} · ${Math.ceil(45-DEF.t)}</b><span>${d<9?L2("Sunaktan uzaklaşma","Stay close to the altar"):L2("Sunağa dön! Süre durdu","Return to the altar! The timer has stopped")}</span>`;if(DEF.t>=45){defStop(true);CHN.p[0]=45;done0(0);}}}
   else if(s.k==="trez"){const T=PL12.trez,d=Math.hypot(P.x-T.x,P.z-T.z),w=d<6?0:d<14?1:d<24?2:3;h=`<b>${[L2("Çok sıcak!","Burning hot!"),L2("Sıcak","Hot"),L2("Ilık","Warm"),L2("Soğuk","Cold")][w]}</b><span>${L2("Sandığa yaklaştıkça ısınırsın","You get warmer as you near the chest")}</span>`;

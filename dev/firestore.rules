@@ -25,7 +25,7 @@ service cloud.firestore {
       allow update: if (col == 'arena' || col == 'test_arena') && me(uid) && arenaOk(request.resource.data)
         && request.resource.data.lg - resource.data.lg <= 1 && resource.data.lg - request.resource.data.lg <= 1
         && (request.resource.data.cy != resource.data.cy || request.resource.data.cp - resource.data.cp <= 30);
-      allow delete: if false;
+      allow delete: if (col == 'arena' || col == 'test_arena') && me(uid); // hesabını silen oyuncu
 
       // savunma kaydı: saldıran kendi adına bir satır ekler, sahibi okur ve siler
       match /log/{id} {

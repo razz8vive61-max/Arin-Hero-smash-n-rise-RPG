@@ -5,12 +5,12 @@ const aCyc=()=>Math.floor((Date.now()-AANCH)/(72*3600e3)),aDay=()=>Math.floor((D
 const ALG=[["Tahta","Wood","#9b6a3a"],["Bronz","Bronze","#cd7f32"],["Demir","Iron","#8a939e"],["Gümüş","Silver","#d5dce4"],["Altın","Gold","#f2c14e"],["Platin","Platinum","#7fe3d6"],["Elmas","Diamond","#7ab8ff"],["Usta","Master","#b07cff"],["Efsane","Legend","#ff6a4a"],["Göksel","Celestial","#fff2b0"]];
 const ATOP=27;// basamak 0..26 = 9 lig × III-II-I, 27 = Göksel (bölünmez)
 const aLgI=s=>Math.min(9,Math.floor(s/3)),aLgName=s=>{const L=ALG[aLgI(s)];return L2(L[0],L[1])+(s>=ATOP?"":" "+["III","II","I"][s%3]);},aLgCol=s=>ALG[aLgI(s)][2];
-const aBadge=(s,sz)=>`<span class="albg" style="--c:${aLgCol(s)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.34)}px">${s>=ATOP?"★":["III","II","I"][s%3]}</span>`;
+let aBadge=(s,sz)=>`<span class="albg" style="--c:${aLgCol(s)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.34)}px">${s>=ATOP?"★":["III","II","I"][s%3]}</span>`;
 let ALS={day:-1,used:0,buy:0,cl:[]};try{const v=JSON.parse(localStorage.getItem("arin_arena")||"null");if(v)Object.assign(ALS,v);}catch(e){}
 const alsSave=()=>{try{localStorage.setItem("arin_arena",JSON.stringify(ALS));}catch(e){}};
 const alsDay=()=>{if(ALS.day!==aDay()){ALS.day=aDay();ALS.used=0;ALS.buy=0;alsSave();}};
 const aLeft=()=>{alsDay();return AFREE+ALS.buy-ALS.used;};
-const aOpen=()=>!!(PROG&&PROG.open&&PROG.open[0]);
+const aOpen=()=>!!(window.__evA||PROG&&PROG.open&&PROG.open[0]);
 const ARN={on:false,t:0,o:null,e:null,res:null,back:null,me:null,opps:null,st:"",err:"",rk:null,rkT:0,log:null,view:"",rfT:0,busy:false};window.ARN=ARN;
 // ---- kendi Arin'inin kopyası (rakiplerin karşısına bu çıkar) ----
 // gerçek saniyelik hasar: savaşta verdiğin hasar ölçülür (kombolar, özel vuruşlar dahil); veri yoksa formülden tahmin
@@ -82,7 +82,7 @@ function aHud(){const h=ahEl,e=ARN.e,o=ARN.o;h.querySelector(".an1").textContent
 function aFinish(win,why){if(ARN.res)return;ARN.wait=false;avEl.className="";ARN.res={win,why};PL.target=null;if(ARN.e&&ARN.e.state!=="dead"){ARN.e.state="ret2";ARN.e.atk=0;}if(win){riseK("255,214,90","255,244,206",1);vib([40,30,90]);}banner(win?L2("ZAFER!","VICTORY!"):L2("YENİLGİ","DEFEAT"),why);setTimeout(aEnd,1700);}
 function aEnd(){if(!ARN.on)return;const r=ARN.res||{win:false,why:""},o=ARN.o,b=ARN.back;ENEMIES=ENEMIES.filter(x=>x!==ARN.e);ARN.e=null;ARN.on=false;document.body.classList.remove("arn");fadeEl.innerHTML="";fadeEl.style.opacity=1;window.__freeze=true;
  setTimeout(()=>{P.x=b[0];P.z=b[1];P.vx=P.vz=0;P.spd=0;cam.x=P.x;cam.z=P.z;PL.hp=PL.hpMax;PL.dead=0;PL.inv=2;PL.target=null;AUTO.ax=P.x;AUTO.az=P.z;FLOW=null;ENVS=null;updRegion(0.6);THEMES[ZR].name=ZNM;DISC[ZR]=false;COV[ZR]=1;save();streamChunks(60);window.__freeze=false;fadeEl.style.opacity=0;
-  const up=o&&(o.lg>(ARN.me?ARN.me.lg:0)||o.pw>aPw()*1.15),dp=r.win?20+(up?10:0):-8,w=r.win?{g:evRd(evAvg(hiR())*12)}:{};if(r.win)evGive(w);
+  const up=o&&(o.lg>(ARN.me?ARN.me.lg:0)||o.pw>aPw()*1.15),dp=r.win?(o&&o.rvg?35:20+(up?10:0)):-8,w=r.win?{g:evRd(evAvg(hiR())*12)}:{};if(r.win)evGive(w);
   if(ARN.me){const m=ARN.me;m.cp=Math.max(0,(m.cp|0)+dp);m.dp=Math.max(0,(m.dp|0)+dp);if(r.win)m.w=(m.w|0)+1;else m.l=(m.l|0)+1;aSave();if(o&&!o.bot)aLog(o,r.win);}
   ARN.opps=null;setTimeout(()=>{aResult(r,dp,w);EVN="arn";if(aOpen())aFind();},450);},420);}
 const arEl=document.createElement("div");arEl.id="ares";document.body.appendChild(arEl);arEl.addEventListener("pointerdown",e=>e.stopPropagation());
@@ -121,7 +121,7 @@ const aBad=/amk|aq\b|orospu|piç|pic\b|sik|yarra|göt|got\b|ibne|fuck|shit|bitch
 evHome=(o=>function(){const h=o();if(!aOpen())return h;const me=ARN.me,t=me?`${aLgName(me.lg)} · ${me.cp|0} ${L2("puan","pts")}`:L2("Başka oyuncuların Arin'leriyle dövüş","Fight other players' Arins");
  return evCard("arn","ar",L2("Arena","Arena"),t+` · <em>${aLeft()}/${AFREE+ALS.buy}</em>`,[L2("GİR","ENTER")],aLeft()>0)+h;})(evHome);
 function aHTML(){const me=ARN.me,c=aCycLeft(),hd=`<div class="evb"><u class="b back">‹</u><div><b>Arena</b><small>${L2("Döngü bitimine","Cycle ends in")} <u data-at>${mmss(c)}</u></small></div></div>`;
- if(PROF.nick.charAt(0)==="#")return hd+`<div class="anm"><b>${L2("Arenada görünecek adını seç","Choose your arena name")}</b><div class="nkrow"><input id="anin" maxlength="16" placeholder="${L2("Adın","Your name")}"><b class="save asv">${L2("Kaydet","Save")}</b></div><small class="aer"></small></div>`;
+ if(PROF.nick.charAt(0)==="#")return hd+`<div class="anm">${window.ANMH?ANMH():""}<b>${L2("Arenada görünecek adını seç","Choose your arena name")}</b><div class="nkrow"><input id="anin" maxlength="16" placeholder="${L2("Adın","Your name")}"><b class="save asv">${L2("Kaydet","Save")}</b></div><small class="aer"></small></div>`;
  if(!me)return hd+`<div class="anl">${ARN.st==="err"?L2("Sunucuya bağlanılamadı. İnternetini kontrol et.","Couldn't reach the server. Check your connection.")+`<div class="big12 g arty" style="margin-top:12px">${L2("TEKRAR DENE","RETRY")}</div>`:L2("Arena yükleniyor…","Loading arena…")}</div>`;
  const left=aLeft(),cb=ABUY,can=ALS.buy<ABUYMAX;
  const rk=ARN.rk,ri=rk?rk.findIndex(x=>x.id===CLD.uid):-1;
@@ -151,7 +151,7 @@ renderPanel=(o=>function(k){if(k!=="etk"||EV!=="arn")return o.apply(this,argumen
  if(top>=0)bd.scrollTop=top;})(renderPanel);
 setInterval(()=>{if(UIP.k==="etk"&&EV==="arn"){const t=PAN.etk.querySelector("[data-at]");if(t)t.textContent=mmss(aCycLeft());}},1000);
 // açılış duyurusu: Uruşa bitince bir kez
-{let was=aOpen();setInterval(()=>{const n=aOpen();if(n&&!was){setTimeout(()=>banner(L2("Arena açıldı!","Arena unlocked!"),L2("Etkinlik sekmesinde başka oyuncularla dövüş","Fight other players in the Events tab")),3200);}was=n;},2000);}
+{let was=aOpen();setInterval(()=>{const n=aOpen();if(n&&!was&&!window.__evA){setTimeout(()=>banner(L2("Arena açıldı!","Arena unlocked!"),L2("Etkinlik sekmesinde başka oyuncularla dövüş","Fight other players in the Events tab")),3200);}was=n;},2000);}
 {const css=document.createElement("style");css.textContent=`
  .evc.ar{background:linear-gradient(100deg,#8a1d2c,#2a0d18);border-color:#ffb070}.ar .ea{background:radial-gradient(circle at 50% 50%,rgba(255,120,80,.5),transparent 66%)}.ar .ea:after{content:"⚔";position:absolute;left:0;right:0;top:50%;margin-top:-30px;text-align:center;font:900 52px/60px system-ui;color:#ffe0b0;text-shadow:0 0 18px rgba(255,140,80,.9),0 3px 0 #5a1a0c}
  .albg{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;font-weight:900;font-family:var(--fN);color:#1b1029;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000));border:2px solid rgba(255,255,255,.85);box-shadow:0 0 12px var(--c),0 3px 0 rgba(0,0,0,.45)}
@@ -178,9 +178,9 @@ setInterval(()=>{if(UIP.k==="etk"&&EV==="arn"){const t=PAN.etk.querySelector("[d
  body.arn #quest,body.arn #qpan,body.arn #q12,body.arn #adof,body.arn #gate,body.arn #tpbtn,body.arn #sbtn,body.arn #khud{visibility:hidden!important}`;document.head.appendChild(css);}
 // ---- Blender'da yapılan Arena (models/x/arena.glb): kum zemin, kızıl duvar, kuzeyde tribünler, güneyde giriş, mangallar ----
 const AMG=[-67.5,-22.5,22.5,67.5,112.5,157.5,202.5,247.5].map(a=>a*Math.PI/180).filter(a=>!(Math.abs(Math.cos(a)*10.3)<2.6&&Math.sin(a)<0));
-propsSubmit=(o=>function(){o();if(!ARN.on)return;const m=SK.want("x/arena");if(!m)return;const[cx,cz]=zMid();if(!ARN.M)ARN.M=M4.T(cx,groundY(cx,cz),cz);SK.submitStatic(m,ARN.M,[0.6,0.58,0.58]);})(propsSubmit);
-aGo=(o=>function(op){SK.want("x/arena");return o(op);})(aGo);
-updCombat=(o=>function(dt){o(dt);if(!ARN.on)return;ARN.fx=(ARN.fx||0)-dt;if(ARN.fx>0)return;ARN.fx=0.12;const[cx,cz]=zMid(),gy=groundY(cx,cz);
+propsSubmit=(o=>function(){o();if(!ARN.on||YZG)return;const m=SK.want("x/arena");if(!m)return;const[cx,cz]=zMid();if(!ARN.M)ARN.M=M4.T(cx,groundY(cx,cz),cz);SK.submitStatic(m,ARN.M,[0.6,0.58,0.58]);})(propsSubmit);
+aGo=(o=>function(op){if(!YZG)SK.want("x/arena");return o(op);})(aGo);
+updCombat=(o=>function(dt){o(dt);if(!ARN.on||YZG)return;ARN.fx=(ARN.fx||0)-dt;if(ARN.fx>0)return;ARN.fx=0.12;const[cx,cz]=zMid(),gy=groundY(cx,cz);
  for(const a of AMG){if(Math.random()<0.45)continue;const x=cx+Math.cos(a)*10.3,z=cz-Math.sin(a)*10.3;spr(KC.flame,x+(Math.random()-0.5)*0.15,gy+1.95,z,0.35,0.12,0.5,{col:"255,150,60",vy:1.2,a:0.9,kp:1});}})(updCombat);
 // Arena'da sıcak gün batımı ışığı (kulenin mor gecesi yerine), kum ve kızıl taş doğru renginde görünsün
 updRegion=(o=>function(dt){o(dt);if(!ARN.on)return;ENV=Object.assign({},ENVR[0],{tint:[1,1,1]});})(updRegion);

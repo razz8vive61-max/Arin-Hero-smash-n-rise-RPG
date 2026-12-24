@@ -15,15 +15,16 @@ const ADS = LIVE ? { live: true, units: {
   kenar: 'ca-app-pub-2629776957230544/5061305581'
 } } : { live: false };
 const FILES = ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'privacy.html'];
-const DIRS = ['models', 'tex', 'lib'];
+const DIRS = ['models', 'tex', 'ses', 'lib'];
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f));
+for (const f of fs.readdirSync(path.join(__dirname, 'icons'))) fs.copyFileSync(path.join(__dirname, 'icons', f), path.join(WWW, f));
 fs.copyFileSync(path.join(ROOT, GAME), path.join(WWW, 'index.html'));
 // Heavy originals that the game no longer loads (it uses the light copies in models/m and models/z).
-const SKIP = new Set(['l', 'n', 'p', 'arin.glb', 'clay.glb', 'salt.glb', 'guard.glb', 'urusa.glb', 'karakum.glb', 'tuz.glb', 'sazlik.glb', 'hayasa.glb'].map(f => path.join(ROOT, 'models', f)));
-for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true, filter: f => !SKIP.has(f) });
+const SKIP = new Set(['n', 'p', 'arin.glb', 'clay.glb', 'salt.glb', 'guard.glb', 'urusa.glb', 'karakum.glb', 'tuz.glb', 'sazlik.glb', 'hayasa.glb'].map(f => path.join(ROOT, 'models', f)));
+for (const d of DIRS) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true, filter: f => !SKIP.has(f) && !/[\\/]models[\\/]w[\\/](bow\d|s_bow)\.glb$/.test(f) });
 
 // The service worker is for the web version only; the app ships its files inside.
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');

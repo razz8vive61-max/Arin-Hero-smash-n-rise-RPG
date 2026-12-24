@@ -11,7 +11,7 @@ const KFX=(()=>{
   Q={p,vp:gl.getUniformLocation(p,"uVP"),t:gl.getUniformLocation(p,"uTex")};
   const im=new Image();im.onload=()=>{try{tex=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);ready=true;}catch(e){console.warn("kfx",e);}};im.src="tex/efekt.jpg";
  }catch(e){console.warn("kfx",e);return null;}
- const vb=gl.createBuffer(),MX=420,D=new Float32Array(MX*60);let n=0,E,R,U,F;
+ const vb=gl.createBuffer(),MX=760,D=new Float32Array(MX*60);let n=0,E,R,U,F;
  const cc={},rgb=s=>cc[s]||(cc[s]=s.split(",").map(v=>+v/255)),add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
  const PAD=0.012;
  // dört köşe: c merkez, X/Y yarı eksenler (doku sağ / yukarı)
@@ -25,9 +25,12 @@ const KFX=(()=>{
  function up(x,y,z,w,h,cell,col,al,op=0,pull=0.25){const l=Math.hypot(R[0],R[2])||1;quad([x-F[0]*pull,y+h/2,z-F[2]*pull],[R[0]/l*w,0,R[2]/l*w],[0,h/2,0],cell,col,al,op);}
  // iki nokta arası şerit (doku boyuna)
  function seg(a,b,w,cell,col,al,op=0){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];let s=[d[1]*F[2]-d[2]*F[1],d[2]*F[0]-d[0]*F[2],d[0]*F[1]-d[1]*F[0]];const l=Math.hypot(s[0],s[1],s[2]);if(l<1e-4)return;quad(m,[s[0]/l*w,s[1]/l*w,s[2]/l*w],[d[0]/2,d[1]/2,d[2]/2],cell,col,al,op);}
+ // düz renkli dört köşe (dokunun dolu noktası): çizgi film şekilleri için
+ function poly(a,b,c,d,col,al){if(n>=MX||al<=0.004)return;const u=(KC.dot%8+0.5)/8,v=((KC.dot>>3)+0.5)/4;let o=n*60;for(const p of[a,b,c,a,c,d]){D[o]=p[0];D[o+1]=p[1];D[o+2]=p[2];D[o+3]=u;D[o+4]=v;D[o+5]=1;D[o+6]=col[0];D[o+7]=col[1];D[o+8]=col[2];D[o+9]=al;o+=10;}n++;}
+ const GX={poly,bb,gr,up,seg,get R(){return R;},get U(){return U;},get F(){return F;}};
  const eo=q=>1-Math.pow(1-q,3),fd=(q,k=0.45)=>q<k?1:Math.max(0,1-(q-k)/(1-k));
  const WARM=[1,0.6,0.16],WH=[1,0.93,0.72];
- function one(p,now){const q=p.t/p.life,k=p.k,c=p.col?rgb(p.col):WARM;
+ function one(p,now){const q=p.t/p.life,k=p.k;if(p.yv){if(!(p.dl>0)&&q<=1&&window.YVF[k])window.YVF[k](p,q,GX);return;}const c=p.col?rgb(p.col):WARM;
   if(k==="sp"){if(p.dl>0)return;const s=p.s0+(p.s1-p.s0)*eo(q),al=(p.a||1)*Math.min(1,q*(p.fi||12))*fd(q,p.h||0.35),rot=(p.rot||0)+(p.vr||0)*p.t,y=p.y+(p.vy||0)*p.t,sa=p.sa?p.sa*p.t+p.x:0,x=(p.sa?Math.cos(sa)*p.z:p.x+(p.vx||0)*p.t)+(p.fo?P.x:0),z=(p.sa?Math.sin(sa)*p.z:p.z+(p.vz||0)*p.t)+(p.fo?P.z:0);
    if(p.m==="gr")gr(x,y,z,s,p.c,c,al,rot,p.op||0,p.fl||1);else if(p.m==="up")up(x,y,z,s,s*(p.sy||2),p.c,c,al,p.op||0);else bb(x,y,z,s,p.c,c,al,rot,p.op||0,p.sy||1,p.pl===undefined?0.7:p.pl);return;}
   if(k==="soul"){if(p.dl>0)return;// ruh: önce yükselir, sonra kıvrılarak Arin'e akar
@@ -60,11 +63,11 @@ const KFX=(()=>{
  function draw(){if(!ready||invOpen||!MAP)return;const now=performance.now()/1000;E=eye;F=nrm([tgt[0]-E[0],tgt[1]-E[1],tgt[2]-E[2]]);R=nrm([-F[2],0,F[0]]);U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];n=0;
   const t=WEAP.tier,keep=0.2+t*0.03,hi=SETS.q>0;
   // koyu/örten olanlar önce, ışıklar üstte
-  for(const p of FX)if(p.op||p.k==="smoke")one(p,now);
-  if(P.atk>0||VFX.tr[0].length)trail(VFX.tr[0],rgb(vfxCol(0)),now,keep,0.8+t*0.06);if(EQ==="dagger")trail(VFX.tr[1],rgb(vfxCol(1)),now,keep,0.8+t*0.06);
-  for(const p of FX)if(!p.op&&p.k!=="smoke"&&p.k!=="chunk")one(p,now);
+  for(const p of FX)if((p.op||p.k==="smoke")&&!p.yv||p.k==="catlak"||p.k==="sok"||p.k==="toz")one(p,now);
+  if((P.atk>0||VFX.tr[0].length)&&!(YZG&&(EQ==="sword"||EQ==="hammer")))trail(VFX.tr[0],rgb(vfxCol(0)),now,keep,0.8+t*0.06);if(EQ==="dagger")trail(VFX.tr[1],rgb(vfxCol(1)),now,keep,0.8+t*0.06);
+  for(const p of FX)if(!p.op&&p.k!=="smoke"&&p.k!=="chunk"||p.yv&&p.k!=="catlak"&&p.k!=="sok"&&p.k!=="toz")one(p,now);
   if(HASW()&&PL.dead<=0){const c=rgb(vfxCol(0));if(EQ==="staff"&&VFX.orb)bb(VFX.orb[0],VFX.orb[1],VFX.orb[2],0.2+t*0.02,KC.glow,c,0.75,0,0,1,0.1);else if(t>=4&&EQ!=="bow")for(let i=0;i<(EQ==="dagger"?2:1);i++){const p=VFX.tip[i];if(p)bb(p[0],p[1],p[2],0.2+t*0.015,KC.glow,rgb(vfxCol(i)),0.4+0.1*Math.sin(now*4),0,0,1,0.1);}else if(t>=4&&P.bowW)bb(P.bowW[0],P.bowW[1],P.bowW[2],0.5,KC.glow,c,0.35,0,0,1,0.1);}
-  for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg)||e.state==="dead"||e.rise>0||Math.hypot(e.x-cam.x,e.z-cam.z)>18)continue;const sc=e.sc||1,r=e.boss?0.5*sc:e.tg?0.48*sc:0.7,c=e.boss?[1,0.28,0.16]:e.tg?[0.75,0.4,1]:[1,0.72,0.2];gr(e.x,0.06,e.z,r/0.6,KC.ring,c,0.55+0.15*Math.sin(now*3),0,0.4);}
+  for(const e of ENEMIES){if(!(e.elite||e.boss||e.tg||e.mid)||e.state==="dead"||e.rise>0||Math.hypot(e.x-cam.x,e.z-cam.z)>18)continue;const sc=e.sc||1,r=e.boss?0.5*sc:e.mid?1.5:e.tg?0.48*sc:0.52*sc,c=e.boss||e.mid?[1,0.28,0.16]:e.tg?[0.75,0.4,1]:[1,0.72,0.2];gr(e.x,0.06,e.z,r/0.6,KC.ring,c,0.55+0.15*Math.sin(now*3),0,0.4);}
   // gökten inen ışık (asa bitirişi): renkli şimşek
   for(const b of VFX.bm){const c=rgb(vfxCol(0)),al=Math.max(0,1-Math.max(0,b.t-0.3)/0.45),f=Math.min(1,b.t/0.1),j=Math.floor(now*22);for(let k=0;k<3;k++){const h=3.1,y0=k*h+(1-f)*9;up(b.x+(k?Math.sin(j*3+k)*0.1:0),y0,b.z,(j+k)%2?0.95:-0.95,h,KC.bolt,c,al*1.3,0,0.4);}
    up(b.x,0,b.z,0.9,10,KC.streak,c,al*0.7);if(b.hit){gr(b.x,0.1,b.z,1.9,KC.el,c,al*1.3,j*0.7);gr(b.x,0.11,b.z,2.2,KC.wob,c,al*0.8,now*3);bb(b.x,0.6,b.z,1.5,KC.cross,WH,al);}}

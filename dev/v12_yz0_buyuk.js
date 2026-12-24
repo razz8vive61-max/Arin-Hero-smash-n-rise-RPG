@@ -46,7 +46,7 @@ function growWorld(m){const O=m.obj,G0_=m.g,W0=m.W,L0=m.regions.map(r=>({ox:r.ox
  Object.assign(m,{W,H:W,g,obj,lm,reg});
  // sabitler yeni ölçüye geçer
  const mv=(p,a,b)=>{p[a]=UX.up(Math.floor(p[a]))+(p[a]-Math.floor(p[a]));p[b]=UZ.up(Math.floor(p[b]))+(p[b]-Math.floor(p[b]));},gt=(q,ox,oz,o2x,o2z)=>{const t=q.t;t[0]=o2x+UX.up(t[0]-ox);t[1]=o2z+UZ.up(t[1]-oz);t[2]=o2x+UX.last(t[2]-ox);t[3]=o2z+UZ.last(t[3]-oz);q.x=(t[0]+t[2]+1)/2;q.z=(t[1]+t[3]+1)/2;};
- for(const k in PL12)mv(PL12[k],"x","z");for(const q of GOODS)mv(q,0,1);for(const q of SGATE)gt(q,0,0,0,0);for(const c of CAMP12)mv(c,2,3);CAMP12.push([0,"akrep",28.5,59.8],[1,"haydut",60.2,21.5,2]);SWX=UX.up(SWX);SWZ=UZ.up(SWZ);RVX=18;WX0=15;SEC0.x=UX.pt(27.5);SEC0.z=UZ.pt(26.5);
+ for(const k in PL12)mv(PL12[k],"x","z");for(const q of GOODS)mv(q,0,1);for(const q of SGATE)gt(q,0,0,0,0);for(const c of CAMP12)mv(c,2,3);CAMP12.push([0,"cakal",28.5,59.8],[1,"kup",60.2,21.5]);SWX=UX.up(SWX);SWZ=UZ.up(SWZ);RVX=18;WX0=15;SEC0.x=UX.pt(27.5);SEC0.z=UZ.pt(26.5);
  for(let r=1;r<RG.length;r++){const G=RG[r],R=m.regions[r],o=G.ox,p=G.oz,cut=G.cut;G.ox=R.ox;G.oz=R.oz;G.vx=UX.up(G.vx);G.hz=UZ.up(G.hz);G.cut=(x,z)=>cut(UX.bk(x),UZ.bk(z));for(const k in G.pl)mv(G.pl[k],0,1);for(const q of G.goods)mv(q,0,1);G.gw.forEach((q,i)=>{q[0]=G.ox+G.goods[i][0];q[1]=G.oz+G.goods[i][1];});for(const q of G.G)gt(q,o,p,G.ox,G.oz);
   if(RSPOT[r]){const s=RSPOT[r];if(s.boss){const L=R.L;s.boss=null;}s.tg=ptR(r,"tg");}for(const k of["puz","seal"])if(PZR[r]&&PZR[r][k])Object.assign(PZR[r][k].p,ptR(r,k));}
  // duvarlar yeni hatta örülür

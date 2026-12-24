@@ -14,7 +14,7 @@ window.fbInit=fbInit;
 function cldPack(){const m={};for(let i=0;i<RLS.length;i++){const k=RLS.key(i);if(!k||k.indexOf(LSP)!==0)continue;const q=k.slice(LSP.length);if(!/^(arin_|stc3d_)/.test(q)||q==="arin_cld")continue;m[q]=RLS.getItem(k);}return m;}
 const cldHash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+":"+s.length;};
 async function cldSave(force){try{const f=await fbInit();const m=cldPack(),d=JSON.stringify(m),h=cldHash(d);if(!force&&h===CLD.h)return true;
- const S=f.S;await S.setDoc(S.doc(f.db,(CLD.test?"test_users":"users"),f.uid),{d,ct:Date.now(),t:S.serverTimestamp(),lv:LV.l,v:1});CLD.h=h;CLD.t=Date.now();CLD.st="ok";CLD.err="";return true;}
+ const S=f.S;await S.setDoc(S.doc(f.db,(CLD.test?"test_users":"users"),f.uid),{d,ct:Date.now(),t:S.serverTimestamp(),lv:LV.l,v:1,dv:window.__cldDev&&__cldDev()||""});CLD.h=h;CLD.t=Date.now();CLD.st="ok";CLD.err="";return true;}
  catch(e){CLD.st="err";CLD.err=String(e&&e.message||e);return false;}}
 window.cldSave=cldSave;
 // ilk açılışta biraz bekle (oyun yüklensin), sonra 3 dakikada bir ve arka plana geçince

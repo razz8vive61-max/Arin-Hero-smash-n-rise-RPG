@@ -27,9 +27,9 @@ window.PKT=(()=>{
  stepReward=(o=>function(r,i){const w=o(r,i);if(bv){if(w.xp)w.xp=Math.round(w.xp*mul());if(w.g)w.g=Math.round(w.g*mul());}return w;})(stepReward);
  // ---- teklifler ----
  const ofOn=k=>{const o=PK.of[k];return o&&!o.b&&now()<o.t+OF_MS;},ofList=()=>can()?["c5","c4","c3","c2","st"].filter(ofOn):[];
- const ready=k=>k==="st"?HASW()&&CHN.i[0]>=1||PROG.open[0]:PROG.open[OFF[k].r-1]&&(k!=="c4"&&k!=="c5"||rOn());
+ const ready=k=>window.__evA?true:k==="st"?HASW()&&CHN.i[0]>=1||PROG.open[0]:PROG.open[OFF[k].r-1]&&(k!=="c4"&&k!=="c5"||rOn());
  const calm=()=>!(invOpen||modalOpen||mapOpen||chestOpen||UIP.k||CINE||window.__freeze||window.__uip||TUTON||ZG.on||adBusy||AO.ask||PL.dead>0||(chopEl&&chopEl.classList.contains("show"))||ySheet.classList.contains("show"))&&!ENEMIES.some(e=>e.state==="chase"||e.state==="attack"||(e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<6));
- let calmT=0;function ofTick(){if(!can()||!MAP)return;for(const k in OFF)if(!PK.of[k]&&ready(k)){PK.of[k]={t:now(),b:0,pop:0};calmT=0;save();}
+ let calmT=0;function ofTick(){if(!can()||!MAP)return;for(const k in OFF)if((!PK.of[k]||window.__evA&&now()>=PK.of[k].t+OF_MS)&&ready(k)){PK.of[k]={t:now(),b:0,pop:window.__evA?1:0};calmT=0;save();}
   const n=ofList().filter(k=>!PK.of[k].pop);if(!n.length)return;calmT=calm()?calmT+1:0;if(calmT<5)return;for(const k of n)PK.of[k].pop=1;save();setTab("pkt");}
  // ---- günlük ----
  const freeOk=()=>PK.dg!==day(),cardOk=()=>PK.card.n>0&&PK.card.day!==day();

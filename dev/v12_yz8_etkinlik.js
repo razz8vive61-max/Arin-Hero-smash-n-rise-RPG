@@ -7,9 +7,9 @@ const evIc=w=>{const o=[],a=(h,n)=>o.push(`<span class="evw">${h}<b>${n}</b></sp
 let PASS={lv:{f:[],p:[]},sp:{f:[],p:[]},pl:false,ps:false};try{const v=JSON.parse(localStorage.getItem("arin_pass")||"null");if(v&&v.lv&&v.sp)PASS=v;}catch(e){}
 const passSave=()=>{try{localStorage.setItem("arin_pass",JSON.stringify(PASS));}catch(e){}};
 const SPN=[[5,10,16,23,31,40,51,64,80,100],[105,120,137,156,177,200,223,248,273,300],[330,362,395,430,465,500,537,575,612,650]];
-const PDEF={lv:{n:60,at:i=>(i+1)*5,cur:()=>LV.l,paid:()=>PASS.pl,show:()=>LV.l>=5,nm:()=>L2("Seviye Bileti","Level Pass"),
+const PDEF={lv:{n:60,at:i=>(i+1)*5,cur:()=>LV.l,paid:()=>PASS.pl,show:()=>LV.l>=5||!!window.__evA,nm:()=>L2("Seviye Bileti","Level Pass"),
   f:i=>{const l=(i+1)*5;return l%50===0?{s:1}:l%10===0?{d:20}:{k:3};},p:i=>{const l=(i+1)*5;return l%50===0?{s:3}:l%10===0?{s:1}:{k:5,d:30};},u:()=>L2("Sv","Lv")},
- sp:{n:30,at:i=>SPN[Math.floor(i/10)][i%10],cur:()=>SHAPI.SPC.tot,paid:()=>PASS.ps,show:()=>SHAPI.SPC.tot>0,nm:()=>L2("S Bileti","S Pass"),f:i=>({s:[1,2,3][Math.floor(i/10)]}),p:i=>({s:[2,5,10][Math.floor(i/10)]}),u:()=>""}};
+ sp:{n:30,at:i=>SPN[Math.floor(i/10)][i%10],cur:()=>SHAPI.SPC.tot,paid:()=>PASS.ps,show:()=>SHAPI.SPC.tot>0||!!window.__evA,nm:()=>L2("S Bileti","S Pass"),f:i=>({s:[1,2,3][Math.floor(i/10)]}),p:i=>({s:[2,5,10][Math.floor(i/10)]}),u:()=>""}};
 const pReach=k=>{const D=PDEF[k],c=D.cur();let n=0;while(n<D.n&&D.at(n)<=c)n++;return n;};
 const pWait=k=>{const D=PDEF[k];if(!D.show())return 0;const n=pReach(k);let w=0;for(let i=0;i<n;i++){if(!PASS[k].f.includes(i))w++;if(D.paid()&&!PASS[k].p.includes(i))w++;}return w;};
 function pTake(k,row,i){const D=PDEF[k];if(i>=pReach(k)||PASS[k][row].includes(i)||(row==="p"&&!D.paid()))return null;PASS[k][row].push(i);const w=D[row](i);evGive(w);passSave();return w;}
@@ -68,7 +68,7 @@ const KAN={on:false,left:0,k:0,force:0};window.KAN=KAN;let KP={day:"",n:0,got:[]
 const kanSave=()=>{try{localStorage.setItem("arin_kan",JSON.stringify(KP));}catch(e){}},KMS=[50,150,300,600,1000];
 const kanRew=i=>{const r=hiR();return[{g:evRd(evAvg(r)*60)},{k:5,t:5*TP_MUL[r]},{d:25,g:evRd(evAvg(r)*120)},rOn()?{run:2,d:15}:{jew:1,d:15},{s:1,d:30}][i];};
 function kanDay(){if(KP.day!==evDay()){KP={day:evDay(),n:0,got:[]};kanSave();}}
-function kanClock(){const now=Date.now(),d=new Date(now),m=(d.getHours()%2)*3600+d.getMinutes()*60+d.getSeconds();if(KAN.force>now)return{on:true,left:(KAN.force-now)/1000};return m<1200?{on:true,left:1200-m}:{on:false,left:7200-m};}
+function kanClock(){const now=Date.now(),d=new Date(now),m=(d.getHours()%2)*3600+d.getMinutes()*60+d.getSeconds();if(KAN.force>now)return{on:true,left:(KAN.force-now)/1000};if(window.__kanOff&&__kanOff())return{on:false,left:7200-m};return m<1200?{on:true,left:1200-m}:{on:false,left:7200-m};}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),q=s%60,p=v=>String(v).padStart(2,"0");return(h?h+":"+p(m):m)+":"+p(q);};
 const kEl=document.createElement("div");kEl.id="khud";kEl.innerHTML=`<i></i><div><b></b><span></span></div>`;document.body.appendChild(kEl);kEl.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();EVN="kan";setTab("etk");});
 setInterval(()=>{if(!MAP)return;kanDay();const c=kanClock(),was=KAN.on;KAN.on=c.on&&HASW();KAN.left=c.left;if(KAN.on&&!was&&!ZG.on){banner(L2("Kan Ayı yükseldi!","The Blood Moon rises!"),L2("Altın ve ganimet iki kat, yaratıklar öfkeli","Double gold and loot, creatures are enraged"));vib([60,40,120]);}
@@ -79,15 +79,15 @@ damagePlayer=(o=>function(a){o(KAN.on&&!ZG.on?Math.round(a*1.2):a);})(damagePlay
 onKill=(o=>function(e){o(e);if(!KAN.on||e.zg)return;kanDay();const n=e.boss?25:e.tg?15:e.elite?5:1,a=KP.n;KP.n+=n;kanSave();if(n>1)addFloat(e.x,2.6,e.z,"+"+n+L2(" kan damlası"," blood drops"),"#ff6a7a",false);
  const q=KMS.findIndex(v=>a<v&&KP.n>=v);if(q>=0){banner(L2("Kan Ayı ödülün hazır!","Blood Moon reward ready!"),L2("Etkinlik sekmesinden al","Claim it in the Events tab"));vib([40,30,80]);evDot();}})(onKill);
 // gökyüzü yavaşça kızarır
-updRegion=(o=>function(dt){o(dt);KAN.k+=((KAN.on&&!ZG.on?1:0)-KAN.k)*Math.min(1,dt*1.2);const k=KAN.k;if(k<0.01)return;const m=(a,b)=>a.map((v,i)=>v*(1+(b[i]-1)*k)),E=ENV;ENV=Object.assign({},E,{sky:m(E.sky,[0.5,0.2,0.28]),skyL:m(E.skyL,[0.82,0.48,0.66]),gnd:m(E.gnd,[0.75,0.45,0.55]),sun:m(E.sun,[0.8,0.45,0.5])});})(updRegion);
+updRegion=(o=>function(dt){o(dt);KAN.k+=((KAN.on&&!ZG.on?1:0)-KAN.k)*Math.min(1,dt*1.2);const k=KAN.k;if(k<0.01)return;const m=(a,b)=>a.map((v,i)=>v*(1+(b[i]-1)*k)),E=ENV;ENV=Object.assign({},E,{_k:k,_e:E,sky:m(E.sky,[0.5,0.2,0.28]),skyL:m(E.skyL,[0.82,0.48,0.66]),gnd:m(E.gnd,[0.75,0.45,0.55]),sun:m(E.sun,[0.8,0.45,0.5])});})(updRegion);
 // ================= Etkinlik ekranı =================
 const evDot=()=>{const b=bbar.querySelector('b[data-k="etk"]');if(!b)return;b.classList.remove("soon");let d=b.querySelector(".gdot");if(!d){d=document.createElement("i");d.className="gdot";b.appendChild(d);}const on=pWait("lv")||pWait("sp")||(LV.l>=5&&zDayOk())||KMS.some((v,i)=>KP.n>=v&&!KP.got.includes(i));d.style.display=on?"block":"none";};
 const evCard=(id,art,nm,tx,bt,dot)=>`<div class="evc ${art}" data-ev="${id}">${dot?'<i class="edt"></i>':""}<div class="ea"></div><div class="ex"><b>${nm}</b><span>${tx}</span></div><div class="big12 ${bt[1]||"g"}">${bt[0]}</div></div>`;
 function evHome(){const c=kanClock(),kd=KMS.some((v,i)=>KP.n>=v&&!KP.got.includes(i)),L=[];
- if(LV.l>=5)L.push(evCard("zig","zg",L2("Tanrıların Kulesi","Tower of the Gods"),ZIG.best?L2(`En iyi kat: ${ZIG.best}`,`Best floor: ${ZIG.best}`):L2("Kat kat yüksel, sonu yok","Climb floor by floor, there is no end"),[L2("GİR","ENTER")],zDayOk()));
+ if(LV.l>=5||window.__evA)L.push(evCard("zig","zg",L2("Tanrıların Kulesi","Tower of the Gods"),ZIG.best?L2(`En iyi kat: ${ZIG.best}`,`Best floor: ${ZIG.best}`):L2("Kat kat yüksel, sonu yok","Climb floor by floor, there is no end"),[L2("GİR","ENTER")],zDayOk()));
  L.push(evCard("kan","kn",L2("Kan Ayı","Blood Moon"),c.on?`<em>${L2("ŞİMDİ AÇIK","ACTIVE NOW")}</em> · <u data-kt>${mmss(c.left)}</u>`:`${L2("Başlamasına","Starts in")} <u data-kt>${mmss(c.left)}</u>`,[L2("BAK","VIEW"),c.on?"g":""],kd));
  for(const k of["lv","sp"])if(PDEF[k].show()){const n=pReach(k),D=PDEF[k];L.push(evCard(k,"p"+k,D.nm(),L2(`${n} / ${D.n} basamak`,`${n} / ${D.n} steps`),[L2("AÇ","OPEN")],pWait(k)));}
- if(LV.l<5)L.push(`<div class="evn">${LOCK}<span>${L2("5. seviyede yeni sürprizler açılır","New surprises unlock at level 5")}</span></div>`);return L.join("");}
+ if(LV.l<5&&!window.__evA)L.push(`<div class="evn">${LOCK}<span>${L2("5. seviyede yeni sürprizler açılır","New surprises unlock at level 5")}</span></div>`);return L.join("");}
 function zigHTML(){const s=zStart(),nx=[];for(let f=ZIG.best+1;f<=ZIG.best+6;f++)nx.push(`<div class="zr ${f%5===0?"bs":""}"><b>${f}</b><div>${evIc(zRew(f))}</div></div>`);const d=zDayOk();
  return`<div class="evb"><u class="b back">‹</u><div><b>${L2("Tanrıların Kulesi","Tower of the Gods")}</b><small>${L2("Süre dolmadan kattaki herkesi yen, yukarı çık","Defeat everyone on the floor before time runs out")}</small></div></div><div class="evh zg"><div class="ea"></div><div class="zb"><small>${L2("EN İYİ KAT","BEST FLOOR")}</small><b>${ZIG.best}</b></div></div>
   <div class="cmp"><span>${L2("Günlük kule hazinesi","Daily tower treasure")}</span><div class="evg s">${ZIG.best?evIc(zDaily()):L2("Önce 1. katı geç","Clear floor 1 first")}</div>${ZIG.best?`<div class="big12 ${d?"g":"off"} zday">${d?L2("AL","CLAIM"):"✓"}</div>`:""}</div>
