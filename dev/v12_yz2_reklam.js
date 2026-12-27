@@ -14,9 +14,9 @@ function adHold(b){adBusy=b;if(b){adWt.innerHTML=`<i></i><b>${L2("Reklam yüklen
  try{if(window.__adSes)window.__adSes(b);}catch(e){console.warn("adses",e);}}
 // reklam açılmazsa: her ekranın üstünde görünen yazı ve kısa hata kodu (banner mağaza açıkken gizli kalıyordu)
 const adEr=document.createElement("div");adEr.id="aderr";document.body.appendChild(adEr);
-function adErr(){const c=window.ArinAds&&window.ArinAds.lastCode?window.ArinAds.lastCode():"",none=c==="3-3";
- adEr.innerHTML=`<b>${L2("Reklam yüklenemedi","Ad could not load")}</b><span>${none?L2("Şu an uygun reklam yok, biraz sonra tekrar dene","No ad right now, please try again later"):L2("İnternetini değiştirip tekrar dene","Try again on another internet connection")}</span><small></small>`;
- adEr.querySelector("small").textContent=c?L2("Hata kodu: ","Error code: ")+c:"";adEr.className="show";clearTimeout(adEr._t);adEr._t=setTimeout(()=>{adEr.className="";},6000);}
+function adErr(){const c=window.ArinAds&&window.ArinAds.lastCode?window.ArinAds.lastCode():"",none=c==="3-3",A=window.ArinAds,net=!!(A&&A.netError&&A.netError()),why=/-X$/.test(c)&&A.lastError?String(A.lastError()).replace(/^[^:]*: /,"").slice(0,90):"";
+ adEr.innerHTML=`<b>${L2("Reklam yüklenemedi","Ad could not load")}</b><span>${none?L2("Şu an uygun reklam yok, biraz sonra tekrar dene","No ad right now, please try again later"):net?L2("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene","Could not connect. Check your internet and try again"):L2("Bir sorun oldu, biraz sonra tekrar dene","Something went wrong, please try again later")}</span><small></small>`;
+ adEr.querySelector("small").textContent=c?L2("Hata kodu: ","Error code: ")+c+(why?" · "+why:""):"";adEr.className="show";clearTimeout(adEr._t);adEr._t=setTimeout(()=>{adEr.className="";},6000);}
 async function watchAd(cb,place){if(adBusy)return;adHold(true);let ok=false;
  try{if(window.ArinAds)ok=await window.ArinAds.rewarded(place||"sandik",{wait:15000,shown(){adWt.className="show ac";}});else if(window.__v12){adWt.className="";ok=await fakeAd();}}catch(e){ok=false;}finally{adHold(false);}
  if(ok)cb();else if(window.ArinAds&&!(window.ArinAds.cancelled&&window.ArinAds.cancelled()))adErr();}

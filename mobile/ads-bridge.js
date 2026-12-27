@@ -33,11 +33,31 @@
   // Consent (Google UMP): the state is refreshed at launch, the form itself only opens
   // when the player first chooses to watch an ad, and only where the law requires it.
   function refresh() { return AdMob.requestConsentInfo({}).then(take); }
-  var first = refresh().then(function () { if (canAsk) return init(); }).then(null, function () {});
+  // Up to 3 tries of 4 s each (stays under the 15 s limit); callers share a run in progress.
+  // A late answer still counts: take() sets canAsk whenever it arrives.
+  var asking = null;
+  function refreshTry() {
+    if (asking) return asking;
+    function go(left) {
+      return new Promise(function (ok, no) {
+        var t = setTimeout(function () { no({ code: 'T', message: 'consent request timed out' }); }, 4000);
+        refresh().then(function (i) { clearTimeout(t); ok(i); }, function (e) { clearTimeout(t); no(e); });
+      }).then(null, function (e) {
+        if (canAsk) return;
+        if (left <= 1) throw e;
+        return new Promise(function (r) { setTimeout(r, 600); }).then(function () { if (!canAsk) return go(left - 1); });
+      });
+    }
+    asking = go(3);
+    var clear = function () { asking = null; };
+    asking.then(clear, clear);
+    return asking;
+  }
+  refreshTry().then(function () { if (canAsk) return init(); }).then(null, function () {});
   function consent(form) {
-    return first.then(function () {
+    return Promise.resolve().then(function () {
       if (canAsk) return;
-      return refresh().then(function () { if (canAsk) return;
+      return refreshTry().then(function () { if (canAsk) return;
         form(true); // the player is reading the form: no time limit
         return AdMob.showConsentForm().then(take).then(function () { form(false); }, function (e) { form(false); throw e; }); })
         .then(null, function (e) { if (LIVE) throw e; }); // Google's test app id has no form of its own
@@ -48,6 +68,8 @@
     live: LIVE,
     lastError: function () { return lastError; },
     lastCode: function () { return lastCode; },
+    // true only when the failure really looks like a connection problem
+    netError: function () { return lastCode === '3-2' || /-T$/.test(lastCode) || (/-X$/.test(lastCode) && /making request|network|internet|connect|time[d ]*out|unable to resolve|host/i.test(lastError)); },
     cancelled: function () { return cancelled; },
     privacyNeeded: function () { return privacy; },
     privacy: function () { return AdMob.showPrivacyOptionsForm().then(refresh).then(function () {}, function () {}); },
@@ -76,7 +98,8 @@
       // If the "closed" event never comes: the game has the focus again (or is being touched), so the ad is gone.
       function onBlur() { left = true; back = 0; }
       function onTouch(e) { if (shown && e.isTrusted) setTimeout(closed, 1500); }
-      function listen(n, f) { return AdMob.addListener(n, f).then(function (s) { if (over) { if (s && s.remove) s.remove(); } else subs.push(s); }); }
+      // C.Plugins.X.addListener returns a plain { remove }, not a promise (native-bridge.js).
+      function listen(n, f) { return Promise.resolve(AdMob.addListener(n, f)).then(function (s) { if (over) { if (s && s.remove) s.remove(); } else subs.push(s); }); }
       giveUp = function () { if (!shown) end(false, '', true); };
       arm();
       consent(function (open) { if (open) clearTimeout(timer); else arm(); })
