@@ -7,11 +7,11 @@
  const VOL={m1:.42,m2:.4,m3:.42,m4:.44,m5:.4,d_boss:.5,d_mini:.46,d_arena:.46,d_kule:.42,d_kan:.44};
  let cx=null,buf=null,out=null,armed=false,live=0;const lastT={},cnt={},lastI={},LOG=[];
  const now=()=>performance.now();
- function arm(){if(armed){if(cx&&cx.state==="suspended"&&!document.hidden)cx.resume().catch(()=>{});return;}armed=true;
+ function arm(){if(armed){if(cx&&cx.state==="suspended"&&!document.hidden&&!adBusy)cx.resume().catch(()=>{});return;}armed=true;
   try{cx=new(window.AudioContext||window.webkitAudioContext)();out=cx.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.attack.value=.003;out.release.value=.18;out.connect(cx.destination);
    fetch(DIR+"efekt.mp3").then(r=>r.arrayBuffer()).then(a=>cx.decodeAudioData(a,b=>{buf=b;},()=>{}));cx.resume&&cx.resume().catch(()=>{});}catch(e){cx=null;}}
  // x,z verilirse sesin yeri ve uzaklığı duyulur
- function play(k,o={}){if(!SETX.sfx||!cx||!buf||document.hidden)return;const q=K[k],V=SP[k],t=now();if(!q||!V)return;if(t-(lastT[k]||-1e9)<q[1]||(cnt[k]||0)>=q[2]||live>=10)return;
+ function play(k,o={}){if(!SETX.sfx||!cx||!buf||document.hidden||adBusy)return;const q=K[k],V=SP[k],t=now();if(!q||!V)return;if(t-(lastT[k]||-1e9)<q[1]||(cnt[k]||0)>=q[2]||live>=10)return;
   let v=q[0]*(o.v||1),pan=0;if(o.x!==undefined){const dx=o.x-P.x,d=Math.hypot(dx,o.z-P.z);v*=Math.max(0,1-d/20);if(v<.02)return;pan=Math.max(-.6,Math.min(.6,dx/14));}
   lastT[k]=t;let i=Math.floor(Math.random()*V.length);if(V.length>1&&i===lastI[k])i=(i+1)%V.length;lastI[k]=i;
   const s=cx.createBufferSource(),g=cx.createGain(),r=(o.r||1)*(k==="seviye"||k==="gorev"?1:.95+Math.random()*.1);s.buffer=buf;s.playbackRate.value=r;g.gain.value=v;s.connect(g);
@@ -43,7 +43,7 @@
   if(hold&&now()<holdT)return hold;hold=null;if(KAN.on)return"d_kan";return"m"+(Math.max(0,Math.min(4,CURR))+1);}
  let lt=now(),pre=-1;
  function tick(){const t=now(),dt=Math.min(.5,(t-lt)/1000);lt=t;if(!armed||!MAP)return;ambTick();
-  if(document.hidden||!SETX.mus){for(const n in TR)if(TR[n].on){stopT(TR[n]);TR[n].v=0;}want=null;return;}
+  if(document.hidden||adBusy||!SETX.mus){for(const n in TR)if(TR[n].on){stopT(TR[n]);TR[n].v=0;}want=null;return;}
   if(CURR>=0&&CURR<5&&CURR!==pre){pre=CURR;load("g"+(CURR+1));load("i"+(CURR+1));}
   want=pick();if(want)start(want);
   duck+=((t<duckT?0:1)-duck)*Math.min(1,dt*(t<duckT?9:1.6));
@@ -52,7 +52,8 @@
    if(n!==want&&T.v<=0){stopT(T);if(fight)T.a[T.i].currentTime=0;continue;}
    if(e.paused&&!T.tm)go(e);const left=LEN[n]-e.currentTime;if(!T.tm&&left<.6)T.tm=setTimeout(()=>swap(T),Math.max(0,left*1000));}}
  setInterval(tick,120);
- document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();try{cx&&cx.suspend();}catch(e){}}else if(cx)cx.resume().catch(()=>{});});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();try{cx&&cx.suspend();}catch(e){}}else if(cx&&!adBusy)cx.resume().catch(()=>{});});
+ window.__adSes=b=>{tick();if(!cx)return;if(b)cx.suspend().catch(()=>{});else if(!document.hidden)cx.resume().catch(()=>{});};
  for(const n of["pointerdown","touchend","keydown","click"])addEventListener(n,arm,{capture:true,passive:true});
  // ---- düğme sesi ----
  addEventListener("click",ev=>{let e=ev.target;for(let i=0;e&&e.nodeType===1&&i<5;i++,e=e.parentElement){if(e.tagName==="BUTTON"||e.onclick||(e.parentElement&&e.parentElement.id==="bbar")){play("tik");return;}}},{capture:true,passive:true});

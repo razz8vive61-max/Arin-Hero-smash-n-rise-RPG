@@ -8,8 +8,18 @@ const adsOn=()=>!!(window.ArinAds||window.__v12);
 const adLeft=i=>{adDay();return AD_LIM[i]-ADS.c[i];};
 let adBusy=false;
 const VID='<svg class="vid" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3" fill="#fff" stroke="#2a0d06" stroke-width="1.6"/><path d="M10 8.6l5.4 3.4L10 15.4z" fill="#c0392b"/></svg>';
-async function watchAd(cb,place){if(adBusy)return;adBusy=true;let ok=false;try{ok=window.ArinAds?await window.ArinAds.rewarded(place||"sandik"):window.__v12?await fakeAd():false;}catch(e){ok=false;}adBusy=false;
- if(ok)cb();else if(window.ArinAds&&!(window.ArinAds.cancelled&&window.ArinAds.cancelled()))banner(L2("Reklam yüklenemedi","Ad not available"),L2("Biraz sonra tekrar dene","Please try again later"));}
+const adWt=document.createElement("div");adWt.id="adwait";document.body.appendChild(adWt);for(const n of["pointerdown","touchstart","click"])adWt.addEventListener(n,e=>e.stopPropagation());
+// reklam boyunca oyun ve bütün sesler durur (gPause: adBusy; ses: __adSes); reklam 15 sn içinde gelmezse oyun kendiliğinden sürer
+function adHold(b){adBusy=b;if(b){adWt.innerHTML=`<i></i><b>${L2("Reklam yükleniyor…","Loading ad…")}</b><u>${L2("Vazgeç","Cancel")}</u>`;adWt.querySelector("u").onclick=()=>{if(window.ArinAds&&window.ArinAds.giveUp)window.ArinAds.giveUp();};adWt.className="show";}else adWt.className="";
+ try{if(window.__adSes)window.__adSes(b);}catch(e){console.warn("adses",e);}}
+// reklam açılmazsa: her ekranın üstünde görünen yazı ve kısa hata kodu (banner mağaza açıkken gizli kalıyordu)
+const adEr=document.createElement("div");adEr.id="aderr";document.body.appendChild(adEr);
+function adErr(){const c=window.ArinAds&&window.ArinAds.lastCode?window.ArinAds.lastCode():"",none=c==="3-3";
+ adEr.innerHTML=`<b>${L2("Reklam yüklenemedi","Ad could not load")}</b><span>${none?L2("Şu an uygun reklam yok, biraz sonra tekrar dene","No ad right now, please try again later"):L2("İnternetini değiştirip tekrar dene","Try again on another internet connection")}</span><small></small>`;
+ adEr.querySelector("small").textContent=c?L2("Hata kodu: ","Error code: ")+c:"";adEr.className="show";clearTimeout(adEr._t);adEr._t=setTimeout(()=>{adEr.className="";},6000);}
+async function watchAd(cb,place){if(adBusy)return;adHold(true);let ok=false;
+ try{if(window.ArinAds)ok=await window.ArinAds.rewarded(place||"sandik",{wait:15000,shown(){adWt.className="show ac";}});else if(window.__v12){adWt.className="";ok=await fakeAd();}}catch(e){ok=false;}finally{adHold(false);}
+ if(ok)cb();else if(window.ArinAds&&!(window.ArinAds.cancelled&&window.ArinAds.cancelled()))adErr();}
 function fakeAd(){return new Promise(res=>{const d=document.createElement("div");d.id="fakead";d.innerHTML=`<div class="fb"><b>${L2("DENEME REKLAMI","TEST AD")}</b><span>${L2("Gerçek reklam burada açılacak","The real ad will play here")}</span><i><u></u></i><em>5</em><s>✕</s></div>`;document.body.appendChild(d);d.addEventListener("pointerdown",e=>e.stopPropagation());window.__uip=true;
  const t0=performance.now();let done=false;const end=ok=>{if(done)return;done=true;clearInterval(iv);d.remove();window.__uip=!!UIP.k;res(ok);};
  const iv=setInterval(()=>{const q=(performance.now()-t0)/5000;d.querySelector("u").style.width=Math.min(100,q*100)+"%";d.querySelector("em").textContent=Math.max(0,Math.ceil(5-q*5));if(q>=1)end(true);},100);d.querySelector("s").onclick=()=>end(false);});}
@@ -36,6 +46,9 @@ setInterval(()=>{if(document.hidden||!MAP||adBusy||!adsOn())return;const ui=invO
  if(AO.left>0){if(ui||AO.ask)return;AO.left-=0.25;const s=Math.ceil(AO.left),i=adEl.querySelector(".tmr i"),t=adEl.querySelector(".tmr span");if(i)i.style.width=AO.left/30*100+"%";if(t)t.textContent=s+"s";adEl.classList.toggle("hur",s<=10);if(AO.left<=0)adHide();return;}
  if(ui||ADS.off>=AD_OFF||!HASW())return;AO.t+=0.25;if(AO.t>=180&&!ENEMIES.some(e=>(e.boss||e.tg||e.mid)&&e.state!=="dead"&&Math.hypot(e.x-P.x,e.z-P.z)<14))adOffer();},250);
 {const css=document.createElement("style");css.textContent=`
+ #aderr{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:99998;width:min(82vw,330px);box-sizing:border-box;display:none;flex-direction:column;gap:7px;padding:18px 16px;border-radius:14px;text-align:center;color:#fff;background:linear-gradient(#51464a,#251f22);border:2px solid #e2bd84;box-shadow:0 8px 30px rgba(0,0,0,.6);pointer-events:none}#aderr.show{display:flex}#aderr b{font:800 18px/1.25 var(--fT);color:#ffd35a}#aderr span{font:600 14px/1.4 var(--fN)}#aderr small{font:700 13px/1.2 var(--fN);opacity:.8}
+ #adwait{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(14,8,10,.82);color:#fff;touch-action:none}#adwait.show{display:flex}#adwait.ac{background:#0e080a}#adwait.ac>*{display:none}
+ #adwait i{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,226,170,.25);border-top-color:#ffd35a;animation:rspin 1s linear infinite}#adwait b{font:800 19px/1.3 var(--fT)}#adwait u{text-decoration:none;font:800 15px/1 var(--fN);padding:13px 26px;border-radius:12px;background:#51464a;border:2px solid #e2bd84;cursor:pointer}
  #adof{position:fixed;left:8px;top:calc(50% - 8px);width:66px;z-index:9;display:none;text-align:center;cursor:pointer;touch-action:none}#adof.show{display:block;animation:adin .5s cubic-bezier(.3,1.6,.5,1)}
  body.inv #adof,body.uopen #adof,body.mapo #adof,body.inv #adask,body.uopen #adask{display:none!important}
  #adof .ray{position:absolute;left:50%;top:27px;width:96px;height:96px;margin:-48px;border-radius:50%;background:repeating-conic-gradient(rgba(255,226,120,.75) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 66%);mask:radial-gradient(circle,#000 20%,transparent 66%);animation:rspin 9s linear infinite}

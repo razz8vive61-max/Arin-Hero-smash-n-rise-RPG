@@ -8,8 +8,14 @@
 
   var LIVE = CFG.live === true;
   var TEST_ID = 'ca-app-pub-3940256099942544/5224354917'; // Google test rewarded unit
-  var lastError = '', cancelled = false, privacy = false, canAsk = false, inited = null;
+  var lastError = '', lastCode = '', cancelled = false, privacy = false, canAsk = false, inited = null, giveUp = null, ready = {};
 
+  // Short code the player can send us: step number + Google's own error number (3-3 = no ad right now, 3-2 = network, x-T = no answer in time).
+  var STEPS = { 'İZİN': 1, 'BAŞLATMA': 2, 'YÜKLEME': 3, 'DİNLEME': 4, 'GÖSTERME': 5 };
+  function codeOf(stage, e) {
+    var c = e && e.code != null && e.code !== '' ? String(e.code) : 'X';
+    return (STEPS[stage] || 0) + '-' + c.slice(0, 24);
+  }
   function errText(stage, e) {
     var m = (e && (e.message || e.errorMessage || e.code)) || String(e);
     return stage + ': ' + m;
@@ -28,10 +34,12 @@
   // when the player first chooses to watch an ad, and only where the law requires it.
   function refresh() { return AdMob.requestConsentInfo({}).then(take); }
   var first = refresh().then(function () { if (canAsk) return init(); }).then(null, function () {});
-  function consent() {
+  function consent(form) {
     return first.then(function () {
       if (canAsk) return;
-      return refresh().then(function () { if (!canAsk) return AdMob.showConsentForm().then(take); })
+      return refresh().then(function () { if (canAsk) return;
+        form(true); // the player is reading the form: no time limit
+        return AdMob.showConsentForm().then(take).then(function () { form(false); }, function (e) { form(false); throw e; }); })
         .then(null, function (e) { if (LIVE) throw e; }); // Google's test app id has no form of its own
     }).then(function () { if (LIVE && !canAsk) throw new Error('no consent'); });
   }
@@ -39,26 +47,63 @@
   window.ArinAds = {
     live: LIVE,
     lastError: function () { return lastError; },
+    lastCode: function () { return lastCode; },
     cancelled: function () { return cancelled; },
     privacyNeeded: function () { return privacy; },
     privacy: function () { return AdMob.showPrivacyOptionsForm().then(refresh).then(function () {}, function () {}); },
-    // place: "sandik" (chests) or "kenar" (side offer). Resolves true only if the reward was earned.
-    rewarded: function (place) {
+    // place: "sandik" (chests) or "kenar" (side offer). Always settles; true only if the reward was earned.
+    // h.wait: ms allowed for each silent step before the ad is on screen; h.shown(): the ad is on screen.
+    // After settling, a late ad is kept for the next time and never pops up over the game.
+    rewarded: function (place, h) {
+      h = h || {};
       var id = LIVE ? (CFG.units[place] || CFG.units.sandik) : TEST_ID;
-      var stage = 'İZİN', closed, sub;
-      lastError = ''; cancelled = false;
-      var gone = new Promise(function (r) { closed = r; });
-      return consent().then(function () { stage = 'BAŞLATMA'; return init(); })
-        .then(function () { stage = 'YÜKLEME'; return AdMob.prepareRewardVideoAd({ adId: id, isTesting: !LIVE, immersiveMode: true }); })
-        .then(function () { return AdMob.addListener('onRewardedVideoAdDismissed', closed); })
-        .then(function (s) { sub = s; stage = 'GÖSTERME'; return AdMob.showRewardVideoAd(); })
-        .then(function () { return gone; }) // reward earned: give it when the ad is closed, not behind it
-        .then(function () { return true; }, function (e) {
-          cancelled = !!e && e.code === 'REWARDED_AD_CANCELLED';
-          lastError = errText(stage, e); return false;
+      var stage = 'İZİN', subs = [], over = false, shown = false, earned = false, left = false, back = 0, timer = 0, poll = 0, settle;
+      lastError = ''; lastCode = ''; cancelled = false;
+      var result = new Promise(function (r) { settle = r; });
+      function end(ok, err, quiet) {
+        if (over) return;
+        over = true; giveUp = null;
+        clearTimeout(timer); clearInterval(poll);
+        window.removeEventListener('blur', onBlur); document.removeEventListener('pointerdown', onTouch, true);
+        subs.forEach(function (s) { try { if (s && s.remove) s.remove(); } catch (e) {} });
+        cancelled = !!quiet; if (err) lastError = err;
+        settle(ok);
+      }
+      function arm() { clearTimeout(timer); if (!over) timer = setTimeout(function () { lastCode = (STEPS[stage] || 0) + '-T'; end(earned, stage + ': zaman aşımı'); }, h.wait || 15000); }
+      function step(name) { if (over) throw new Error('over'); stage = name; arm(); }
+      function onShown() { if (shown || over) return; shown = true; clearTimeout(timer); if (h.shown) try { h.shown(); } catch (e) {} }
+      function closed() { end(earned, '', !earned); }
+      // If the "closed" event never comes: the game has the focus again (or is being touched), so the ad is gone.
+      function onBlur() { left = true; back = 0; }
+      function onTouch(e) { if (shown && e.isTrusted) setTimeout(closed, 1500); }
+      function listen(n, f) { return AdMob.addListener(n, f).then(function (s) { if (over) { if (s && s.remove) s.remove(); } else subs.push(s); }); }
+      giveUp = function () { if (!shown) end(false, '', true); };
+      arm();
+      consent(function (open) { if (open) clearTimeout(timer); else arm(); })
+        .then(function () { step('BAŞLATMA'); return init(); })
+        .then(function () {
+          step('YÜKLEME');
+          if (ready[id] && Date.now() - ready[id] < 3000000) return;
+          return AdMob.prepareRewardVideoAd({ adId: id, isTesting: !LIVE, immersiveMode: true }).then(function () { ready[id] = Date.now(); });
         })
-        .then(function (ok) { if (sub && sub.remove) sub.remove(); return ok; });
-    }
+        .then(function () { step('DİNLEME'); return listen('onRewardedVideoAdDismissed', closed); })
+        .then(function () { return listen('onRewardedVideoAdShowed', onShown); })
+        .then(function () { return listen('onRewardedVideoAdReward', function () { earned = true; onShown(); }); })
+        .then(function () {
+          step('GÖSTERME'); delete ready[id];
+          window.addEventListener('blur', onBlur); document.addEventListener('pointerdown', onTouch, true);
+          poll = setInterval(function () {
+            if (!shown || !left) return;
+            if (document.hidden || !document.hasFocus()) { back = 0; return; }
+            if (++back >= 12) closed();
+          }, 250);
+          return AdMob.showRewardVideoAd({ adId: id });
+        })
+        .then(function () { earned = true; onShown(); }) // the reward is given when the ad is closed, not behind it
+        .then(null, function (e) { if (!over) lastCode = codeOf(stage, e); end(false, errText(stage, e), !!e && e.code === 'REWARDED_AD_CANCELLED'); });
+      return result;
+    },
+    giveUp: function () { if (giveUp) giveUp(); }
   };
   window.ArinAds.showRewarded = window.ArinAds.rewarded;
 })();
